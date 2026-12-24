@@ -1,0 +1,41 @@
+{
+  "name": "macOS Calculator Deterministic QA Smoke (Background-Mode Compatible)",
+  "platform": "macos",
+  "target_app": "Calculator",
+  "steps": [
+    {
+      "step_id": "S1_DIGIT_7",
+      "action": "click",
+      "selector": {
+        "role": "button",
+        "name": "7"
+      },
+      "expected_change": "micro",
+      "settle_ms": 60
+    },
+    {
+      "step_id": "S2_DIGIT_8",
+      "action": "click",
+      "selector": {
+        "role": "button",
+        "name": "8"
+      },
+      "expected_change": "micro",
+      "settle_ms": 60
+    }
+  ],
+  "reobserve_assertions": [
+    {
+      "assertion_id": "A1_FRAME_VALID",
+      "kind": "frame_non_blank",
+      "must_pass": true
+    },
+    {
+      "assertion_id": "A2_DISPLAY_78",
+      "kind": "ocr_contains",
+      "expected": "78",
+      "roi_norm": [0.0, 0.0, 1.0, 0.35],
+      "must_pass": true
+    }
+  ]
+}

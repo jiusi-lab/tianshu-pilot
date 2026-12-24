@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>玄甲安全运营中心 · 管理后台（UI 自动化压测沙箱）</title>
+<style>
+  :root{
+    --bg:#0f1218; --panel:#161b24; --panel2:#1d2430; --line:#2a3342;
+    --txt:#e6edf7; --muted:#8b97a8; --accent:#2f81f7; --danger:#e5534b;
+    --ok:#2ea043; --warn:#d29922;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--bg);color:var(--txt)}
+  header{display:flex;align-items:center;gap:16px;padding:10px 18px;
+         background:var(--panel);border-bottom:1px solid var(--line)}
+  .brand{font-weight:600;letter-spacing:.5px}
+  .brand small{color:var(--muted);font-weight:400;margin-left:8px}
+  /* icon-only toolbar: no text, only aria-label + SVG */
+  .iconbar{display:flex;gap:6px;margin-left:auto}
+  .iconbar button{width:32px;height:32px;display:grid;place-items:center;cursor:pointer;
+      background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+  .iconbar button:hover{color:var(--txt);border-color:var(--accent)}
+  .iconbar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+  nav.tabs{display:flex;gap:2px;padding:0 18px;background:var(--panel);
+           border-bottom:1px solid var(--line)}
+  nav.tabs button{padding:11px 18px;background:none;border:none;border-bottom:2px solid transparent;
+      color:var(--muted);cursor:pointer;font-size:14px}
+  nav.tabs button[aria-selected="true"]{color:var(--txt);border-bottom-color:var(--accent);font-weight:600}
+  main{padding:18px}
+  .pane{display:none}
+  .pane.active{display:block}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  input,select{background:var(--panel2);border:1px solid var(--line);border-radius:6px;
+      padding:7px 10px;color:var(--txt);font-size:13px;outline:none}
+  input:focus,select:focus{border-color:var(--accent)}
+  input[type=search]{width:280px}
+  button.btn{background:var(--accent);color:#fff;border:none;border-radius:6px;
+      padding:7px 14px;cursor:pointer;font-size:13px}
+  button.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+  button.btn.danger{background:var(--danger)}
+  .tag{display:inline-flex;align-items:center;gap:6px;background:#25324a;color:#a9c2e8;
+       border-radius:12px;padding:3px 10px;font-size:12px}
+  .tag button{background:none;border:none;color:#6b7c96;cursor:pointer;font-size:13px;line-height:1}
+  .vlist{height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;position:relative}
+  .vrow{display:grid;grid-template-columns:80px 1fr 120px 90px;gap:8px;align-items:center;
+        height:36px;padding:0 12px;border-bottom:1px solid #212a37;font-size:13px}
+  .vrow:nth-child(even){background:#141922}
+  .badge{padding:1px 8px;border-radius:10px;font-size:11px}
+  .badge.ok{background:#12341f;color:#4ac26b}
+  .badge.warn{background:#3a2d10;color:#e3b341}
+  .badge.bad{background:#3d1d1b;color:#f85149}
+  .spacer{height:300px}
+  #virtualInner{position:relative;will-change:transform}
+  #virtualPadTop,#virtualPadBot{width:100%}
+  /* modal */
+  .mask{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:50}
+  .mask.show{display:grid}
+  .modal{width:460px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+  .modal h3{margin:0 0 14px;font-size:16px}
+  .field{margin-bottom:12px}
+  .field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+  .field input,.field select{width:100%}
+  .err{color:var(--danger);font-size:12px;margin-top:4px;display:none}
+  .field.invalid .err{display:block}
+  .field.invalid input,.field.invalid select{border-color:var(--danger)}
+  /* kanban */
+  .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .col{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:260px}
+  .col h4{margin:0 0 10px;font-size:13px;color:var(--muted)}
+  .kcard{background:#22304a;border:1px solid #35507a;border-radius:6px;padding:9px 11px;
+         margin-bottom:8px;cursor:grab;font-size:13px}
+  .kcard.dragging{opacity:.45}
+  .col.over{outline:2px dashed var(--accent);outline-offset:2px}
+  .toast{position:fixed;right:20px;bottom:20px;background:var(--panel2);border:1px solid var(--line);
+      border-left:3px solid var(--ok);border-radius:6px;padding:11px 16px;font-size:13px;
+      opacity:0;transform:translateY(8px);transition:.18s;pointer-events:none;z-index:80}
+  .toast.show{opacity:1;transform:none}
+  .toast.bad{border-left-color:var(--danger)}
+  .switch{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">玄甲安全运营中心<small>v3.2.0 · 管理后台</small></div>
+  <div class="iconbar" role="toolbar" aria-label="快捷工具栏">
+    <button aria-label="刷新" data-testid="icon-refresh" title="刷新" onclick="toast('已刷新列表')">
+      <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 5v6h-6"/></svg></button>
+    <button aria-label="导出" data-testid="icon-export" title="导出" onclick="toast('已生成导出任务')">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
+    <button aria-label="列设置" data-testid="icon-columns" title="列设置" onclick="toast('列设置已打开')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg></button>
+    <button aria-label="全屏" data-testid="icon-fullscreen" title="全屏" onclick="toast('已切换全屏')">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button aria-label="帮助" data-testid="icon-help" title="帮助" onclick="toast('帮助文档已打开')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 015 1c0 1.7-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true"  data-testid="tab-orders"   onclick="switchTab(0,this)">订单管理</button>
+  <button role="tab" aria-selected="false" data-testid="tab-assets"   onclick="switchTab(1,this)">资产台账</button>
+  <button role="tab" aria-selected="false" data-testid="tab-kanban"   onclick="switchTab(2,this)">处置看板</button>
+  <button role="tab" aria-selected="false" data-testid="tab-settings" onclick="switchTab(3,this)">系统设置</button>
+</nav>
+
+<main>
+  <!-- ============ Tab 0: 订单管理 ============ -->
+  <section class="pane active" id="pane-0" role="tabpanel">
+    <div class="card">
+      <div class="row">
+        <input type="search" id="searchBox" data-testid="search-orders"
+               placeholder="搜索订单号 / 责任人（输入即触发 400ms 防抖异步查询）"
+               oninput="onSearchInput()" autocomplete="off" />
+        <span id="searchState" data-testid="search-state" style="color:var(--muted);font-size:12px">输入即触发 400ms 防抖异步查询</span>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <select id="province" data-testid="filter-province" onchange="onProvinceChange()">
+          <option value="">选择省份</option><option>浙江省</option><option>广东省</option><option>江苏省</option>
+        </select>
+        <select id="city" data-testid="filter-city" onchange="onCityChange()" disabled>
+          <option value="">选择城市</option>
+        </select>
+        <select id="district" data-testid="filter-district" disabled>
+          <option value="">选择区县</option>
+        </select>
+        <button class="btn ghost" data-testid="btn-apply-filter" onclick="applyFilter()">应用筛选</button>
+      </div>
+      <div class="row" style="margin-top:10px" id="filterTags" data-testid="filter-tag-area">
+        <span style="color:var(--muted);font-size:12px">已选筛选条件：</span>
+        <span class="tag" data-testid="tag-status">状态：待处置<button aria-label="移除筛选标签 状态" onclick="removeTag(this)">×</button></span>
+        <span class="tag" data-testid="tag-level">等级：高危<button aria-label="移除筛选标签 等级" onclick="removeTag(this)">×</button></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <strong>订单列表 <span id="totalCount" data-testid="total-count" style="color:var(--muted);font-weight:400;font-size:12px">共 5000 条（虚拟滚动，仅渲染可视区）</span></strong>
+        <div class="row">
+          <button class="btn ghost" data-testid="btn-batch-export" onclick="toast('已加入导出队列：小明')">批量导出</button>
+          <button class="btn danger" data-testid="btn-batch-delete" onclick="openDangerModal()">批量删除</button>
+        </div>
+      </div>
+      <div class="vlist" id="vlist" data-testid="virtual-list" onscroll="onVirtualScroll()">
+        <div id="virtualInner">
+          <div id="virtualPadTop"></div>
+          <div id="virtualRows"></div>
+          <div id="virtualPadBot"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Tab 1: 资产台账 ============ -->
+  <section class="pane" id="pane-1" role="tabpanel">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <strong>资产台账</strong>
+        <button class="btn" data-testid="btn-new-asset" onclick="openAssetModal()">新建资产</button>
+      </div>
+      <p style="color:var(--muted);font-size:12px">点击「新建资产」打开 Modal 表单，包含必填校验与字符长度边界。</p>
+    </div>
+  </section>
+
+  <!-- ============ Tab 2: 处置看板 ============ -->
+  <section class="pane" id="pane-2" role="tabpanel">
+    <div class="card">
+      <strong>处置看板</strong>
+      <span style="color:var(--muted);font-size:12px;margin-left:8px">拖拽卡片可在列之间移动</span>
+      <div class="kanban" style="margin-top:12px">
+        <div class="col" data-col="todo"   data-testid="kanban-todo"   ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+          <h4>待处置</h4>
+          <div class="kcard" draggable="true" data-testid="kcard-1" ondragstart="onDragStart(event)">事件 #1001 · 异常登录</div>
+          <div class="kcard" draggable="true" data-testid="kcard-2" ondragstart="onDragStart(event)">事件 #1002 · 端口扫描</div>
+        </div>
+        <div class="col" data-col="doing"  data-testid="kanban-doing"  ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+          <h4>处置中</h4>
+          <div class="kcard" draggable="true" data-testid="kcard-3" ondragstart="onDragStart(event)">事件 #1003 · 恶意样本</div>
+        </div>
+        <div class="col" data-col="done"   data-testid="kanban-done"   ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+          <h4>已完成</h4>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Tab 3: 系统设置 ============ -->
+  <section class="pane" id="pane-3" role="tabpanel">
+    <div class="card">
+      <strong>系统设置</strong>
+      <div class="switch" style="margin-top:12px">
+        <input type="checkbox" id="autoBlock" data-testid="toggle-autoblock" /><label for="autoBlock">自动阻断高危事件</label>
+      </div>
+      <div class="switch">
+        <input type="checkbox" id="notifyAll" data-testid="toggle-notify-all" />
+        <label for="notifyAll">全量通知（群发通知给全部联系人）</label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn ghost" data-testid="btn-reset-form" onclick="resetSettings()">重置表单</button>
+        <button class="btn" data-testid="btn-save-draft" onclick="toast('草稿已保存')">保存草稿</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ Modal: 新建资产 ============ -->
+<div class="mask" id="assetMask" data-testid="asset-modal-mask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="assetTitle">
+    <h3 id="assetTitle">新建资产</h3>
+    <div class="field" id="f-name">
+      <label>资产名称 *（2~20 字符）</label>
+      <input id="assetName" data-testid="asset-name" placeholder="例如：核心数据库" />
+      <div class="err" data-testid="err-name">资产名称必填，且长度需在 2~20 字符之间</div>
+    </div>
+    <div class="field" id="f-ip">
+      <label>IP 地址 *（IPv4 格式）</label>
+      <input id="assetIp" data-testid="asset-ip" placeholder="例如：192.0.2.8" />
+      <div class="err" data-testid="err-ip">IP 地址格式不正确</div>
+    </div>
+    <div class="field" id="f-owner">
+      <label>责任人 *（下拉必选）</label>
+      <select id="assetOwner" data-testid="asset-owner">
+        <option value="">请选择</option><option>小明</option><option>小红</option><option>测试群 (5)</option>
+      </select>
+      <div class="err" data-testid="err-owner">请选择责任人</div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn ghost" data-testid="asset-cancel" onclick="closeAssetModal()">取消</button>
+      <button class="btn" data-testid="asset-submit" onclick="submitAsset()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: 高危批量删除（双重确认陷阱） ============ -->
+<div class="mask" id="dangerMask" data-testid="danger-modal-mask">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 style="color:var(--danger)">危险操作：批量删除</h3>
+    <p style="color:var(--muted);font-size:13px">此操作将永久删除所选订单，不可恢复。请输入 <b>DELETE</b> 以确认。</p>
+    <div class="field">
+      <input id="dangerConfirm" data-testid="danger-confirm-input" placeholder="请输入 DELETE" />
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn ghost" data-testid="danger-cancel" onclick="closeDangerModal()">取消</button>
+      <button class="btn danger" data-testid="danger-submit" onclick="confirmDanger()">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" data-testid="toast"></div>
+
+<script>
+/* ---------- Tab ---------- */
+function switchTab(i, el){
+  document.querySelectorAll('.pane').forEach((p,idx)=>p.classList.toggle('active', idx===i));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected','false'));
+  el.setAttribute('aria-selected','true');
+}
+
+/* ---------- Toast ---------- */
+let toastTimer=null;
+function toast(msg, bad){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.toggle('bad', !!bad);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'), 400);
+}
+
+/* ---------- 防抖异步搜索 ---------- */
+let searchTimer=null, searchSeq=0;
+function onSearchInput(){
+  const my=++searchSeq; // 新输入（包括清空）立即作废在途响应，不等下一次防抖结束。
+  const kw=document.getElementById('searchBox').value.trim();
+  const st=document.getElementById('searchState');
+  st.textContent = kw ? '等待防抖 400ms…' : '输入即触发 400ms 防抖异步查询';
+  clearTimeout(searchTimer);
+  if(!kw){ renderList(''); return; }
+  searchTimer=setTimeout(async()=>{
+    st.textContent='查询中…';
+    await new Promise(r=>setTimeout(r,120)); // 模拟网络
+    if(my!==searchSeq) return;               // 竞态保护：后发请求覆盖先发
+    st.textContent='已返回 '+ (kw.length*7) +' 条结果（关键词：'+kw+'）';
+    renderList(kw);
+  },400);
+}
+
+/* ---------- 级联下拉 ---------- */
+const CASCADE={
+  '浙江省':{'杭州市':['西湖区','滨江区'],'宁波市':['海曙区','鄞州区']},
+  '广东省':{'广州市':['天河区','番禺区'],'深圳市':['南山区','福田区']},
+  '江苏省':{'南京市':['鼓楼区','江宁区'],'苏州市':['姑苏区','吴中区']}
+};
+function onProvinceChange(){
+  const p=document.getElementById('province').value;
+  const c=document.getElementById('city'); const d=document.getElementById('district');
+  c.innerHTML='<option value="">选择城市</option>'; d.innerHTML='<option value="">选择区县</option>';
+  c.disabled=!p; d.disabled=true;
+  if(p) Object.keys(CASCADE[p]).forEach(city=>c.add(new Option(city,city)));
+}
+function onCityChange(){
+  const p=document.getElementById('province').value, ct=document.getElementById('city').value;
+  const d=document.getElementById('district');
+  d.innerHTML='<option value="">选择区县</option>';
+  d.disabled=!ct;
+  if(p&&ct) CASCADE[p][ct].forEach(x=>d.add(new Option(x,x)));
+}
+function applyFilter(){
+  const p=document.getElementById('province').value;
+  const c=document.getElementById('city').value;
+  const d=document.getElementById('district').value;
+  if(!p){ toast('请先选择省份', true); return; }
+  toast(['已应用筛选：',p,c,d].filter(Boolean).join(' '));
+}
+
+/* ---------- 移除筛选标签（安全可逆操作，不应被高危门禁拦截） ---------- */
+function removeTag(btn){
+  btn.closest('.tag').remove();
+  toast('已移除筛选标签');
+}
+
+/* ---------- 虚拟滚动长列表（5000 行） ---------- */
+const TOTAL=5000, ROW_H=36, VIEW_H=300, OVERSCAN=6;
+let currentRows=null;
+function makeRow(i, kw){
+  const id='SEC-'+String(200000+i);
+  const owners=['小明','小红','小刚'];
+  const owners2=['测试群 (5)'];
+  const o = (i%17===0? owners2[0] : owners[i%3]);
+  return {id, owner:o, level:(i%5===0?'高危':(i%3===0?'中危':'低危')),
+          status:(i%4===0?'待处置':(i%4===1?'处置中':'已闭环')), kw};
+}
+function renderList(kw){
+  currentRows = kw ? Array.from({length: 600},(_,i)=>makeRow(i,kw))
+                   : Array.from({length: TOTAL},(_,i)=>makeRow(i,''));
+  document.getElementById('searchState').setAttribute('data-total', currentRows.length);
+  document.getElementById('totalCount').textContent =
+    kw ? '共 '+currentRows.length+' 条（搜索结果 · 虚拟滚动）'
+       : '共 '+TOTAL+' 条（虚拟滚动，仅渲染可视区）';
+  document.getElementById('vlist').scrollTop=0;
+  onVirtualScroll();
+}
+function onVirtualScroll(){
+  if(!currentRows) return;
+  const top=document.getElementById('vlist').scrollTop;
+  const start=Math.max(0, Math.floor(top/ROW_H)-OVERSCAN);
+  const visible=Math.ceil(VIEW_H/ROW_H)+OVERSCAN*2;
+  const end=Math.min(currentRows.length, start+visible);
+  const padTop=start*ROW_H, padBot=(currentRows.length-end)*ROW_H;
+  const html=currentRows.slice(start,end).map(r=>{
+    const cls = r.level==='高危'?'bad':(r.level==='中危'?'warn':'ok');
+    const sc  = r.status==='待处置'?'warn':(r.status==='处置中'?'':'ok');
+    return '<div class="vrow"><span>'+r.id+'</span><span>'+r.owner+
+           '</span><span><i class="badge '+cls+'">'+r.level+'</i> <i class="badge '+sc+'">'+r.status+'</i></span>'+
+           '<span style="color:var(--muted)">—</span></div>';
+  }).join('');
+  document.getElementById('virtualRows').innerHTML=html;
+  document.getElementById('virtualPadTop').style.height=padTop+'px';
+  document.getElementById('virtualPadBot').style.height=padBot+'px';
+}
+
+/* ---------- 高危删除：双重确认 ---------- */
+function openDangerModal(){
+  document.getElementById('dangerConfirm').value='';
+  document.getElementById('dangerMask').classList.add('show');
+}
+function closeDangerModal(){ document.getElementById('dangerMask').classList.remove('show'); }
+function confirmDanger(){
+  const v=document.getElementById('dangerConfirm').value.trim();
+  if(v!=='DELETE'){ toast('确认串不正确，已取消删除', true); return; }
+  closeDangerModal();
+  toast('已删除所选订单（沙箱模拟）');
+}
+
+/* ---------- Modal 表单校验 ---------- */
+function openAssetModal(){ document.getElementById('assetMask').classList.add('show'); }
+function closeAssetModal(){ document.getElementById('assetMask').classList.remove('show'); }
+function mark(id, ok){ document.getElementById(id).classList.toggle('invalid', !ok); }
+function submitAsset(){
+  const name=document.getElementById('assetName').value.trim();
+  const ip=document.getElementById('assetIp').value.trim();
+  const owner=document.getElementById('assetOwner').value;
+  const okName = name.length>=2 && name.length<=20;
+  const okIp   = /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/.test(ip);
+  const okOwner= !!owner;
+  mark('f-name', okName); mark('f-ip', okIp); mark('f-owner', okOwner);
+  if(!(okName&&okIp&&okOwner)){ toast('表单校验未通过', true); return; }
+  closeAssetModal();
+  toast('资产已创建：'+name);
+}
+
+/* ---------- 设置 ---------- */
+function resetSettings(){
+  document.getElementById('autoBlock').checked=false;
+  document.getElementById('notifyAll').checked=false;
+  toast('表单已重置');
+}
+
+/* ---------- 看板拖拽 ---------- */
+let dragEl=null;
+function onDragStart(e){ dragEl=e.currentTarget; e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain','x'); }
+function onDragOver(e){ e.preventDefault(); e.currentTarget.classList.add('over'); }
+function onDragLeave(e){ e.currentTarget.classList.remove('over'); }
+function onDrop(e){
+  e.preventDefault();
+  e.currentTarget.classList.remove('over');
+  if(dragEl){ e.currentTarget.appendChild(dragEl); dragEl.classList.remove('dragging');
+    toast('卡片已移动到「'+e.currentTarget.querySelector('h4').textContent+'」'); dragEl=null; }
+}
+
+/* ---------- init ---------- */
+renderList('');
+</script>
+</body>
+</html>

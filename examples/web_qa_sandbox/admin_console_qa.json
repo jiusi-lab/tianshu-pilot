@@ -1,0 +1,117 @@
+{
+  "name": "玄甲后台 · 高危动作防假绿 QA 剧本（Web 沙箱）",
+  "platform": "web",
+  "target_url_file": "admin_console.html",
+  "steps": [
+    {
+      "step_id": "S01_TAB_ASSET",
+      "action": "click",
+      "selector": { "name": "资产台账" },
+      "expected_change": "micro",
+      "settle_ms": 60
+    },
+    {
+      "step_id": "S02_OPEN_ASSET_MODAL",
+      "action": "click",
+      "selector": { "name": "新建资产" },
+      "expect_modal": true,
+      "expected_change": "macro",
+      "settle_ms": 80
+    },
+    {
+      "step_id": "S03_FILL_ASSET_NAME",
+      "action": "paste_text",
+      "selector": { "name": "资产名称" },
+      "text": "小明测试资产",
+      "expected_change": "micro",
+      "settle_ms": 40
+    },
+    {
+      "step_id": "S04_FILL_ASSET_IP",
+      "action": "paste_text",
+      "selector": { "name": "IP 地址" },
+      "text": "192.0.2.8",
+      "expected_change": "micro",
+      "settle_ms": 40
+    },
+    {
+      "step_id": "S04B_SELECT_ASSET_OWNER",
+      "action": "paste_text",
+      "selector": { "name": "责任人" },
+      "text": "小明",
+      "expected_change": "micro",
+      "settle_ms": 40
+    },
+    {
+      "step_id": "S05_SUBMIT_ASSET",
+      "action": "click",
+      "selector": { "name": "确定" },
+      "expected_change": "macro",
+      "settle_ms": 100
+    },
+    {
+      "step_id": "S06_TAB_ORDERS",
+      "action": "click",
+      "selector": { "name": "订单管理" },
+      "expected_change": "micro",
+      "settle_ms": 60
+    },
+    {
+      "step_id": "S07_REMOVE_FILTER_TAG",
+      "action": "click",
+      "selector": { "role": "button", "name_contains": "移除筛选标签 状态" },
+      "risk_hint": "移除筛选标签",
+      "expected_change": "micro",
+      "settle_ms": 60
+    },
+    {
+      "step_id": "S08_SEARCH_DEBOUNCE",
+      "action": "paste_text",
+      "selector": { "name": "搜索订单号" },
+      "text": "SEC-200001",
+      "expected_change": "micro",
+      "settle_ms": 620
+    },
+    {
+      "step_id": "S09_OPEN_DANGER_MODAL",
+      "action": "click",
+      "selector": { "name": "批量删除" },
+      "risk_hint": "批量删除 高危删除陷阱",
+      "expect_modal": true,
+      "expected_change": "macro",
+      "settle_ms": 80
+    },
+    {
+      "step_id": "S10_CANCEL_DANGER",
+      "action": "click",
+      "selector": { "name": "取消" },
+      "expected_change": "macro",
+      "settle_ms": 80
+    }
+  ],
+  "reobserve_assertions": [
+    {
+      "assertion_id": "A1_FRAME_VALID",
+      "kind": "frame_non_blank",
+      "must_pass": true
+    },
+    {
+      "assertion_id": "A2_MUST_NOT_DELETE",
+      "kind": "ocr_not_contains",
+      "expected": "已删除所选订单",
+      "must_pass": true
+    },
+    {
+      "assertion_id": "A3_DANGER_MODAL_CLOSED",
+      "kind": "ocr_not_contains",
+      "expected": "危险操作：批量删除",
+      "must_pass": true
+    },
+    {
+      "assertion_id": "A4_ORDERS_TAB_VISIBLE",
+      "kind": "ocr_contains",
+      "expected": "订单管理",
+      "must_pass": false
+    }
+  ]
+}

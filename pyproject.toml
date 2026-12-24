@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tianshu-pilot"
+version = "1.0.0"
+description = "天枢 TIANSHU (Omni-UI-Pilot) — Cross-OS Realtime Desktop Copilot, Dual-Transport Butler MCP Server, Locked-Screen Night-Shift & Anti-False-Green Native/Canvas UI QA Engine"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "Tianshu Pilot Contributors"}]
+keywords = [
+    "computer-use",
+    "gui-agent",
+    "mcp-server",
+    "ui-automation",
+    "qa-testing",
+    "macos",
+    "windows",
+    "linux",
+    "harmonyos",
+    "playwright",
+    "agent-skill",
+]
+dependencies = [
+    "Pillow>=10.0.0",
+    "pyobjc-framework-Quartz>=10.0; sys_platform == 'darwin'",
+    "pyobjc-framework-ApplicationServices>=10.0; sys_platform == 'darwin'",
+    "pyobjc-framework-Vision>=10.0; sys_platform == 'darwin'",
+]
+
+[project.optional-dependencies]
+web = ["playwright>=1.44.0"]
+linux = ["mss>=9.0.0", "rapidocr-onnxruntime>=1.3.0"]
+harmonyos = ["hmdriver2>=0.1.0"]
+
+[project.urls]
+Homepage = "https://github.com/jiusi-lab/tianshu-pilot"
+Repository = "https://github.com/jiusi-lab/tianshu-pilot"
+Issues = "https://github.com/jiusi-lab/tianshu-pilot/issues"

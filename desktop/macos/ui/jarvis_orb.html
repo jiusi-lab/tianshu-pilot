@@ -1,0 +1,1816 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>天枢 · TIANSHU Mark-IV Cantina FUI Quantum Hologram</title>
+<style>
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent !important;
+    color: #f8fafc;
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .stage {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* =====================================================================
+     UNIFIED APPLE VISIONOS × STARK ADAPTIVE OPTICAL LENS
+     ===================================================================== */
+  .optical-lens {
+    width: 404px;
+    max-width: 404px;
+    max-height: 232px;
+    padding: 10px 15px 9px;
+    position: absolute;
+    top: 50%;
+    right: 254px;
+    border-radius: 15px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(155deg, rgba(10, 16, 28, 0.88) 0%, rgba(7, 11, 20, 0.82) 100%);
+    border: 1px solid rgba(148, 214, 255, 0.24);
+    box-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 0 24px rgba(56, 189, 248, 0.08);
+    will-change: transform, opacity;
+    transform-origin: right center;
+    opacity: 1;
+    transform: translate3d(0, -50%, 0) scale(1);
+    transition:
+      opacity 0.17s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.20s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body[data-side="left"] .optical-lens {
+    right: auto;
+    left: 254px;
+    transform-origin: left center;
+  }
+  body[data-surface="light"] .optical-lens {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.90) 0%, rgba(244, 248, 255, 0.86) 100%);
+    border: 1px solid rgba(14, 116, 144, 0.24);
+    box-shadow:
+      0 16px 38px rgba(15, 23, 42, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      0 0 22px rgba(14, 165, 233, 0.10);
+  }
+  body[data-expanded="0"] .optical-lens {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(16px, -50%, 0) scale(0.94);
+    transition:
+      opacity 0.12s ease-out,
+      transform 0.13s ease-out,
+      visibility 0s linear 0.13s;
+  }
+  body[data-expanded="0"][data-side="left"] .optical-lens {
+    transform: translate3d(-16px, -50%, 0) scale(0.94);
+  }
+
+  /* Delicate 1px Gold-to-Cyan Top Optical Specular Filament */
+  .optical-lens::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 18px;
+    right: 46px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.85), rgba(56, 189, 248, 0.68), transparent);
+  }
+  body[data-surface="light"] .optical-lens::before {
+    background: linear-gradient(90deg, rgba(217, 119, 6, 0.80), rgba(2, 132, 199, 0.68), transparent);
+  }
+
+  .lens-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+  .lens-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    white-space: nowrap;
+    padding-left: 4px;
+    margin-left: -4px;
+  }
+  .l-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.9);
+    flex-shrink: 0;
+  }
+  body[data-state="listening"] .l-dot {
+    background: #38bdf8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.95);
+    animation: pulseDot 0.95s ease-in-out infinite;
+  }
+  body[data-state="working"] .l-dot {
+    background: #06b6d4;
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.95);
+    animation: pulseDot 0.6s ease-in-out infinite;
+  }
+  body[data-state="speaking"] .l-dot {
+    background: #fbbf24;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.95);
+    animation: pulseDot 0.75s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.45); opacity: 0.48; }
+  }
+  .l-title {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(186, 230, 253, 0.92);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  body[data-surface="light"] .l-title { color: #0369a1; }
+
+  .head-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .l-ctx {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 550;
+    letter-spacing: 0.03em;
+    color: rgba(203, 213, 225, 0.78);
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.10);
+    border: 1px solid rgba(148, 163, 184, 0.20);
+    max-width: 98px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body[data-surface="light"] .l-ctx {
+    color: #475569;
+    background: rgba(15, 23, 42, 0.045);
+    border-color: rgba(15, 23, 42, 0.10);
+  }
+
+  .l-vp {
+    display: none;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .l-vp.show { display: inline-flex; align-items: center; gap: 3px; }
+  .l-vp.ok { color: #6ee7b7; background: rgba(16, 185, 129, 0.10); border: 1px solid rgba(52, 211, 153, 0.24); }
+  .l-vp.block { color: #fb7185; background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(251, 113, 133, 0.34); }
+  .l-vp.ptt { color: #7dd3fc; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.34); }
+  body[data-surface="light"] .l-vp.ok { color: #047857; background: rgba(5, 150, 105, 0.075); border-color: rgba(5, 150, 105, 0.22); }
+  body[data-surface="light"] .l-vp.block { color: #be123c; background: rgba(244, 63, 94, 0.08); border-color: rgba(225, 29, 72, 0.28); }
+  body[data-surface="light"] .l-vp.ptt { color: #0369a1; background: rgba(2, 132, 199, 0.09); border-color: rgba(2, 132, 199, 0.28); }
+
+  /* 5-Step Siri Voiceprint Enrollment Strip */
+  .enroll-strip {
+    display: none;
+    flex-shrink: 0;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.20);
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  body[data-surface="light"] .enroll-strip { border-top-color: rgba(15, 23, 42, 0.10); }
+  body[data-enrolling="1"] .enroll-strip { display: flex; }
+  body[data-enrolling="1"] .lens-cmd { display: none !important; }
+  .enroll-dots { display: inline-flex; align-items: center; gap: 6px; }
+  .e-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(148, 163, 184, 0.32);
+    transition: all 0.22s ease;
+  }
+  .e-dot.done { background: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.7); }
+  .e-dot.cur { background: #38bdf8; transform: scale(1.25); box-shadow: 0 0 10px rgba(56, 189, 248, 0.85); }
+  .e-dot.warn { background: #f59e0b; transform: scale(1.3); box-shadow: 0 0 10px rgba(245, 158, 11, 0.9); }
+  body[data-enrolling="1"] .lens-body {
+    max-height: none;
+    overflow: visible;
+    display: block;
+    -webkit-line-clamp: unset;
+  }
+  .lens-meta.warn {
+    color: #fbbf24 !important;
+    white-space: normal;
+    line-height: 1.4;
+  }
+  body[data-surface="light"] .lens-meta.warn { color: #b45309 !important; }
+
+  .mini-icon {
+    border: none;
+    background: transparent;
+    color: rgba(148, 163, 184, 0.80);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    transition: background 0.14s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s ease, transform 0.10s ease;
+  }
+  .mini-icon:hover { background: rgba(56, 189, 248, 0.16); color: #ffffff; }
+  .mini-icon:active { transform: scale(0.90); }
+  .mini-icon.muted { opacity: 0.45; }
+  body[data-surface="light"] .mini-icon { color: #64748b; }
+  body[data-surface="light"] .mini-icon:hover { background: rgba(2, 132, 199, 0.12); color: #0f172a; }
+
+  .lens-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+    font-size: 13px;
+    font-weight: 450;
+    line-height: 1.52;
+    color: rgba(248, 250, 252, 0.96);
+    word-break: break-word;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.32) transparent;
+  }
+  .lens-body::-webkit-scrollbar { width: 4px; }
+  .lens-body::-webkit-scrollbar-track { background: transparent; }
+  .lens-body::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.32); border-radius: 999px; }
+  body[data-surface="light"] .lens-body { color: #0f172a; }
+
+  /* Structured Editorial Speech Card Typography (Restrained Apple × Stark Hierarchy) */
+  .sp-lead {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.44;
+    letter-spacing: -0.01em;
+    color: rgba(248, 250, 252, 0.98);
+  }
+  .sp-lead.short { font-size: 13.5px; font-weight: 550; }
+  body[data-surface="light"] .sp-lead { color: #0f172a; }
+  .sp-em-ok, .sp-em-warn, .sp-em-err { font-weight: 650; white-space: nowrap; }
+  .sp-em-ok { color: #6ee7b7; }
+  .sp-em-warn { color: #fcd34d; }
+  .sp-em-err { color: #fda4af; }
+  body[data-surface="light"] .sp-em-ok { color: #047857; }
+  body[data-surface="light"] .sp-em-warn { color: #b45309; }
+  body[data-surface="light"] .sp-em-err { color: #be123c; }
+
+  .sp-para {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.44;
+    color: rgba(203, 213, 225, 0.90);
+  }
+  body[data-surface="light"] .sp-para { color: #334155; }
+
+  .sp-list {
+    margin-top: 5.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5px;
+  }
+  .sp-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    line-height: 1.40;
+    color: rgba(226, 232, 240, 0.92);
+  }
+  body[data-surface="light"] .sp-item { color: #1e293b; }
+  .sp-item-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .sp-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #38bdf8;
+    margin-top: 6px;
+    flex-shrink: 0;
+    opacity: 0.9;
+  }
+  body[data-surface="light"] .sp-dot { background: #0284c7; }
+
+  .sp-next {
+    margin-top: 6px;
+    padding: 4.5px 8.5px;
+    border-radius: 2px 7px 7px 2px;
+    border-left: 2px solid #38bdf8;
+    background: rgba(56, 189, 248, 0.08);
+    font-size: 11.5px;
+    line-height: 1.40;
+    color: rgba(224, 242, 254, 0.94);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .sp-next-ic { color: #fbbf24; font-family: var(--mono); font-weight: 700; flex-shrink: 0; }
+  body[data-surface="light"] .sp-next {
+    border-left-color: #0284c7;
+    background: rgba(2, 132, 199, 0.055);
+    color: #0f3a57;
+  }
+  body[data-surface="light"] .sp-next-ic { color: #d97706; }
+
+  .sp-code {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0 3.5px;
+    border-radius: 3.5px;
+    background: rgba(148, 163, 184, 0.14);
+    color: #bae6fd;
+    white-space: nowrap;
+  }
+  body[data-surface="light"] .sp-code {
+    background: rgba(15, 23, 42, 0.055);
+    color: #0369a1;
+  }
+
+  /* Restrained Right-Aligned Linear/Apple Micro Status Tags */
+  .sp-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 550;
+    padding: 1px 5.5px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .sp-badge.ok { color: #6ee7b7; background: rgba(16, 185, 129, 0.09); border-color: rgba(52, 211, 153, 0.20); }
+  .sp-badge.warn { color: #fcd34d; background: rgba(245, 158, 11, 0.09); border-color: rgba(251, 191, 36, 0.20); }
+  .sp-badge.err { color: #fda4af; background: rgba(244, 63, 94, 0.09); border-color: rgba(251, 113, 133, 0.20); }
+  .sp-badge.neutral { color: #cbd5e1; background: rgba(148, 163, 184, 0.09); border-color: rgba(148, 163, 184, 0.18); }
+  body[data-surface="light"] .sp-badge.ok { color: #047857; background: rgba(5, 150, 105, 0.065); border-color: rgba(5, 150, 105, 0.18); }
+  body[data-surface="light"] .sp-badge.warn { color: #b45309; background: rgba(217, 119, 6, 0.065); border-color: rgba(217, 119, 6, 0.18); }
+  body[data-surface="light"] .sp-badge.err { color: #be123c; background: rgba(225, 29, 72, 0.065); border-color: rgba(225, 29, 72, 0.18); }
+  body[data-surface="light"] .sp-badge.neutral { color: #475569; background: rgba(15, 23, 42, 0.04); border-color: rgba(15, 23, 42, 0.10); }
+
+  .lens-meta {
+    flex-shrink: 0;
+    margin-top: 5px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: rgba(148, 163, 184, 0.82);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body[data-surface="light"] .lens-meta {
+    color: #64748b;
+    border-top-color: rgba(15, 23, 42, 0.07);
+  }
+
+  /* Integrated Whisper Command Line & Minimal Ghost Controls (visible when expanded via click / ⌥Space) */
+  .lens-cmd {
+    display: none;
+    flex-shrink: 0;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    flex-direction: column;
+    gap: 7px;
+  }
+  body[data-surface="light"] .lens-cmd { border-top-color: rgba(15, 23, 42, 0.10); }
+  body[data-whisper="1"] .lens-cmd { display: flex; }
+
+  .cmd-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cmd-chevron {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: #38bdf8;
+    flex-shrink: 0;
+  }
+  body[data-surface="light"] .cmd-chevron { color: #0284c7; }
+  .whisper-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #ffffff;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    caret-color: #38bdf8;
+    user-select: text;
+    -webkit-user-select: text;
+    min-width: 0;
+  }
+  body[data-surface="light"] .whisper-input { color: #0f172a; caret-color: #0284c7; }
+  .whisper-input::placeholder { color: rgba(148, 163, 184, 0.72); }
+  .cmd-kbd {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: rgba(148, 163, 184, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    padding: 1px 4.5px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .cmd-send {
+    border: none;
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6.5px;
+    border-radius: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.13s ease, color 0.13s ease, transform 0.10s ease;
+  }
+  .cmd-send:hover { background: rgba(56, 189, 248, 0.36); color: #fff; }
+  .cmd-send:active { transform: scale(0.92); }
+  body[data-surface="light"] .cmd-send { background: rgba(2, 132, 199, 0.12); color: #0369a1; }
+  body[data-surface="light"] .cmd-send:hover { background: rgba(2, 132, 199, 0.24); color: #0c4a6e; }
+
+  .lens-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .act-group { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .g-btn {
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.045);
+    color: rgba(226, 232, 240, 0.86);
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 3.5px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3.5px;
+    white-space: nowrap;
+    transition: background 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, color 0.14s ease, transform 0.10s ease;
+  }
+  .g-btn:hover { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #fff; }
+  .g-btn:active { transform: scale(0.94); }
+  .g-btn.on { color: #34d399; border-color: rgba(52, 211, 153, 0.42); background: rgba(16, 185, 129, 0.14); }
+  body[data-surface="light"] .g-btn {
+    border-color: rgba(15, 23, 42, 0.10);
+    background: rgba(15, 23, 42, 0.04);
+    color: #334155;
+  }
+  body[data-surface="light"] .g-btn:hover { background: rgba(2, 132, 199, 0.10); border-color: rgba(2, 132, 199, 0.38); color: #0369a1; }
+  body[data-surface="light"] .g-btn.on { color: #047857; border-color: rgba(16, 185, 129, 0.42); background: rgba(16, 185, 129, 0.10); }
+
+  /* Physically Anchored Equator Photon Fiber (docks directly onto outer FUI telemetry ring) */
+  .photon-tether {
+    position: absolute;
+    top: 50%;
+    right: 210px;
+    width: 44px;
+    height: 24px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    opacity: 1;
+    transform: translate3d(0, -50%, 0);
+    transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body[data-side="left"] .photon-tether {
+    right: auto;
+    left: 210px;
+    transform: translate3d(0, -50%, 0) scaleX(-1);
+  }
+  body[data-expanded="0"] .photon-tether {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(10px, -50%, 0) scale(0.85);
+  }
+  body[data-expanded="0"][data-side="left"] .photon-tether {
+    transform: translate3d(-10px, -50%, 0) scaleX(-1) scale(0.85);
+  }
+
+  /* 100% Pure Uncluttered Sculptural 3D J.A.R.V.I.S. Sphere (outer rings click-through, 68px circular glowing core hit target!) */
+  .core-wrap {
+    width: 240px;
+    height: 240px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    background: transparent;
+  }
+  body[data-side="left"] .core-wrap {
+    right: auto;
+    left: 0;
+  }
+  .core-hit {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    cursor: grab;
+    background: transparent;
+    z-index: 3;
+  }
+  .core-hit:active, body[data-dragging="1"] .core-hit { cursor: grabbing; }
+  .lens-id { cursor: grab; }
+  .lens-id:active { cursor: grabbing; }
+  #coreCanvas {
+    width: 240px;
+    height: 240px;
+    display: block;
+    background: transparent;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body data-state="idle" data-theme="hybrid" data-surface="dark" data-side="right" data-expanded="0" data-whisper="0">
+  <div class="stage">
+    <div class="optical-lens" id="opticalLens">
+      <div class="lens-head">
+        <div class="lens-id">
+          <span class="l-dot"></span>
+          <span class="l-title" id="kickerTxt">TIANSHU · READY</span>
+        </div>
+        <div class="head-right">
+          <span class="l-vp" id="vpBadge"></span>
+          <span class="l-ctx" id="ctxTag">AMBIENT</span>
+          <button class="mini-icon" id="btnSurface" title="切换镜片明暗（自动适配桌面）">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button class="mini-icon" id="btnTts" title="开关磁性男声播报与全息微音效">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <button class="mini-icon" id="btnDismiss" title="收起面板 (Esc)">
+            <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="lens-body" id="speechTxt">叫一声「天枢」，或按 ⌥Space 直接吩咐。</div>
+      <div class="lens-meta" id="subTxt">全双工语音就绪 · 按住右 Option 可工位对讲</div>
+
+      <div class="enroll-strip" id="enrollStrip">
+        <div class="enroll-dots" id="enrollDots">
+          <span class="e-dot cur"></span><span class="e-dot"></span><span class="e-dot"></span><span class="e-dot"></span><span class="e-dot"></span>
+        </div>
+        <div style="display:inline-flex;gap:6px">
+          <button class="g-btn" id="btnRedoEnroll" style="display:none">重说上句</button>
+          <button class="g-btn" id="btnCancelEnroll">取消录入</button>
+        </div>
+      </div>
+
+      <div class="lens-cmd">
+        <div class="cmd-line">
+          <span class="cmd-chevron">&gt;_</span>
+          <input class="whisper-input" id="whisperInput" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="跟天枢说话或下指令… (Enter 执行)" />
+          <span class="cmd-kbd">⌥Space</span>
+          <button class="cmd-send" id="btnSend" title="发送">↵</button>
+        </div>
+        <div class="lens-actions">
+          <div class="act-group">
+            <button class="g-btn" id="btnScreenQA" title="零打字一键看屏排障">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>看屏诊断</span>
+            </button>
+            <button class="g-btn" id="btnVoice" title="开关端侧全双工语音唤醒">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <span id="btnVoiceTxt">语音</span>
+            </button>
+          </div>
+          <div class="act-group">
+            <button class="g-btn" id="btnVoiceprint" title="录入或开关主人声纹认主（办公室防串音）">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span id="btnVpTxt">录声纹</span>
+            </button>
+            <button class="g-btn" id="btnReEnrollVp" style="display:none" title="重新录制 5 句主人声纹">重录</button>
+            <button class="g-btn" id="btnTheme" title="切换磁核光谱：金青 / 熔金 / 电青">金青</button>
+            <button class="g-btn" id="btnConsole" title="打开 OmniPilot 主控制台">控制台</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <svg class="photon-tether" viewBox="0 0 44 24">
+      <defs>
+        <linearGradient id="tg" gradientUnits="userSpaceOnUse" x1="2" y1="12" x2="42" y2="12">
+          <stop offset="0%" stop-color="rgba(56,189,248,0.68)" />
+          <stop offset="100%" stop-color="rgba(245,158,11,0.95)" />
+        </linearGradient>
+      </defs>
+      <line x1="2" y1="12" x2="41" y2="12" stroke="url(#tg)" stroke-width="1.5" />
+      <circle cx="2" cy="12" r="2.1" fill="#38bdf8" />
+      <circle cx="41" cy="12" r="2.5" fill="#fbbf24" />
+    </svg>
+
+    <div class="core-wrap" id="coreWrap">
+      <canvas id="coreCanvas" width="480" height="480"></canvas>
+      <div class="core-hit" id="coreHit" title="单击语音对话 · 双击打开主控台 · 按住中心拖拽移动"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const canvas = document.getElementById("coreCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height, CX = W / 2, CY = H / 2;
+
+  // Dual-Mode Holographic Palettes: luminous Stark FUI plasma on BOTH Dark & Light Desktops
+  // (Light Desktop projects a smooth sapphire-obsidian refractive micro-field behind the core so lasers glow crisp & bright, ZERO muddy brown!)
+  const THEMES = {
+    hybrid: {
+      label: "金青",
+      dark: {
+        coreInner: [255,254,245], coreMid: [251,191,36], coreOuter: [234,88,12], corona: [56,189,248],
+        goldA: [254,240,138], goldB: [245,158,11], cyanA: [125,224,255], cyanB: [34,211,238],
+        gyroA: [56,189,248], gyroB: [251,191,36], waveA: [56,214,255], waveB: [253,224,71]
+      },
+      light: {
+        coreInner: [255,254,245], coreMid: [251,191,36], coreOuter: [234,88,12], corona: [34,211,238],
+        goldA: [253,224,71], goldB: [245,158,11], cyanA: [103,232,249], cyanB: [14,165,233],
+        gyroA: [56,189,248], gyroB: [251,191,36], waveA: [56,214,255], waveB: [253,224,71]
+      }
+    },
+    gold: {
+      label: "熔金",
+      dark: {
+        coreInner: [255,253,240], coreMid: [251,191,36], coreOuter: [217,119,6], corona: [245,158,11],
+        goldA: [254,240,138], goldB: [245,158,11], cyanA: [253,224,71], cyanB: [249,115,22],
+        gyroA: [253,224,71], gyroB: [245,158,11], waveA: [254,240,138], waveB: [245,158,11]
+      },
+      light: {
+        coreInner: [255,253,240], coreMid: [251,191,36], coreOuter: [217,119,6], corona: [245,158,11],
+        goldA: [254,240,138], goldB: [245,158,11], cyanA: [253,224,71], cyanB: [249,115,22],
+        gyroA: [253,224,71], gyroB: [245,158,11], waveA: [254,240,138], waveB: [245,158,11]
+      }
+    },
+    cyan: {
+      label: "电青",
+      dark: {
+        coreInner: [245,252,255], coreMid: [56,189,248], coreOuter: [2,132,199], corona: [34,211,238],
+        goldA: [224,242,254], goldB: [56,189,248], cyanA: [165,243,252], cyanB: [14,165,233],
+        gyroA: [125,211,252], gyroB: [34,211,238], waveA: [165,243,252], waveB: [34,211,238]
+      },
+      light: {
+        coreInner: [245,252,255], coreMid: [56,189,248], coreOuter: [2,132,199], corona: [34,211,238],
+        goldA: [224,242,254], goldB: [56,189,248], cyanA: [165,243,252], cyanB: [14,165,233],
+        gyroA: [125,211,252], gyroB: [34,211,238], waveA: [165,243,252], waveB: [34,211,238]
+      }
+    },
+    cyber: {
+      label: "量子绿",
+      dark: {
+        coreInner: [240,253,248], coreMid: [16,185,129], coreOuter: [6,95,70], corona: [34,211,238],
+        goldA: [110,231,183], goldB: [16,185,129], cyanA: [56,189,248], cyanB: [14,165,233],
+        gyroA: [52,211,153], gyroB: [34,211,238], waveA: [110,231,183], waveB: [56,189,248]
+      },
+      light: {
+        coreInner: [240,253,248], coreMid: [16,185,129], coreOuter: [6,95,70], corona: [34,211,238],
+        goldA: [110,231,183], goldB: [16,185,129], cyanA: [56,189,248], cyanB: [14,165,233],
+        gyroA: [52,211,153], gyroB: [34,211,238], waveA: [110,231,183], waveB: [56,189,248]
+      }
+    }
+  };
+
+  const STATE_CFG = {
+    idle:      { radius: 68, speed: 0.30, jitter: 0.03, glow: 0.78, arcAlpha: 0.54, synAlpha: 0.42, waveAmp: 2.6 },
+    listening: { radius: 92, speed: 0.90, jitter: 0.14, glow: 1.00, arcAlpha: 0.86, synAlpha: 0.68, waveAmp: 15.0 },
+    working:   { radius: 88, speed: 2.35, jitter: 0.20, glow: 1.12, arcAlpha: 0.96, synAlpha: 0.84, waveAmp: 11.0 },
+    speaking:  { radius: 96, speed: 1.08, jitter: 0.20, glow: 1.08, arcAlpha: 0.90, synAlpha: 0.74, waveAmp: 18.0 },
+  };
+
+  let curState = "idle";
+  let curTheme = "hybrid";
+  let curSurface = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+  let whisperOpen = false;
+  let expanded = false;
+  let ttsEnabled = true;
+  let voiceRunning = false;
+  let vpEnrolled = false;
+  let vpEnabled = false;
+  let enrolling = false;
+  let contextApp = "";
+  let liveRms = 0.0;
+  let liveRmsTs = 0;
+  let isComposing = false;
+  let lastClickTs = 0;
+  let hoveringCore = false;
+  let corePressed = false;
+  let coreDragging = false;
+  let targetTiltX = 0, targetTiltY = 0;
+  const spring = { hover: 0, press: 0, bounce: 0, tiltX: 0, tiltY: 0 };
+  const perfStats = { frameMsSum: 0, frameCnt: 0, lastFpsTs: performance.now(), fps: 30, paintCount: 0, avgRenderMs: 0.8 };
+
+  const phys = { radius: 68, speed: 0.30, jitter: 0.03, glow: 0.78, arcAlpha: 0.54, synAlpha: 0.42, waveAmp: 2.6 };
+
+  function postNative(action, extra) {
+    try {
+      const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jarvis;
+      if (h) h.postMessage(Object.assign({ action }, extra || {}));
+    } catch (e) {}
+  }
+
+  // Zero-asset synthesized Stark Micro-Acoustics (strictly deferred off click critical path so first tap is <1ms!)
+  let audioCtx = null;
+  function playStarkTone(kind) {
+    if (!ttsEnabled) return;
+    setTimeout(() => {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const seq = kind === "wake"
+          ? [[523.25, 0.00, 0.16, 0.04], [783.99, 0.04, 0.20, 0.035], [1046.5, 0.08, 0.24, 0.025]]
+          : kind === "lock"
+          ? [[659.25, 0.00, 0.10, 0.035], [987.77, 0.045, 0.15, 0.03]]
+          : kind === "retry"
+          ? [[349.23, 0.00, 0.12, 0.04], [261.63, 0.09, 0.18, 0.035]]
+          : [[440.0, 0.00, 0.12, 0.03], [293.66, 0.05, 0.15, 0.02]];
+        for (const [freq, off, dur, vol] of seq) {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(freq, now + off);
+          g.gain.setValueAtTime(0.0001, now + off);
+          g.gain.exponentialRampToValueAtTime(vol, now + off + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + off + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now + off); o.stop(now + off + dur + 0.02);
+        }
+      } catch (e) {}
+    }, 0);
+  }
+
+  // Mark-IV Cantina Creative FUI × Quantum Geodesic Sphere (84 Fibonacci nodes + 3 orthogonal 3D gimbals + 18 synaptic photons)
+  const nodes = [], golden = Math.PI * (3 - Math.sqrt(5)), totalNodes = 84;
+  for (let i = 0; i < totalNodes; i++) {
+    const y = 1 - (i / (totalNodes - 1)) * 2, r = Math.sqrt(Math.max(0, 1 - y * y)), theta = golden * i;
+    const shell = i % 3 === 0 ? 0.86 : (i % 3 === 1 ? 0.64 : 0.42);
+    nodes.push({
+      bx: Math.cos(theta) * r * shell, by: y * shell, bz: Math.sin(theta) * r * shell, shell,
+      isCyan: (i % 3 !== 0),
+      phase: (i * 0.61) % (Math.PI * 2),
+      size: shell > 0.8 ? 2.4 : (shell > 0.6 ? 1.85 : 1.35),
+    });
+  }
+  const edges = [];
+  for (let i = 0; i < nodes.length; i++) {
+    let links = 0;
+    for (let j = i + 1; j < nodes.length; j++) {
+      if (Math.hypot(nodes[i].bx - nodes[j].bx, nodes[i].by - nodes[j].by, nodes[i].bz - nodes[j].bz) < 0.46 && links < 3) {
+        edges.push([i, j, (i + j) % 2 === 0]); links++;
+      }
+    }
+  }
+  const photons = [];
+  for (let p = 0; p < 18 && edges.length > 0; p++) {
+    photons.push({ edgeIdx: (p * 7) % edges.length, pos: (p / 18), speed: 0.55 + (p % 5) * 0.16, cyan: p % 2 === 0 });
+  }
+  const gimbals = [
+    { r: 0.92, tiltX:  0.48, tiltY:  0.18, speed:  0.65, width: 1.8, segs: 3, gap: 0.34, cyan: true },
+    { r: 0.82, tiltX: -0.72, tiltY:  0.64, speed: -0.92, width: 1.7, segs: 2, gap: 0.42, cyan: false },
+    { r: 0.70, tiltX:  1.12, tiltY: -0.52, speed:  1.18, width: 1.4, segs: 4, gap: 0.28, cyan: true },
+  ];
+  const fuiArcs = [
+    { r: 1.30, speed: -0.26, width: 2.2, spans: [[0.08, 1.32], [1.85, 2.75], [3.40, 4.55], [5.10, 5.95]], useGold: false },
+    { r: 1.18, speed:  0.42, width: 1.5, spans: [[0.40, 1.95], [2.55, 3.85], [4.45, 5.65]], useGold: true },
+  ];
+
+  function rot3D(x, y, z, ax, ay) {
+    const cy = Math.cos(ay), sy = Math.sin(ay), x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+    const cx = Math.cos(ax), sx = Math.sin(ax);
+    return [x1, y * cx - z1 * sx, y * sx + z1 * cx];
+  }
+  function rgba(rgb, a) { return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`; }
+
+  function applyTheme(th) {
+    if (!THEMES[th]) th = "hybrid";
+    curTheme = th;
+    document.body.dataset.theme = th;
+    const b = document.getElementById("btnTheme");
+    if (b) b.textContent = THEMES[th].label;
+    spriteCacheKey = "";
+  }
+  function applySurface(sf) {
+    curSurface = sf === "light" ? "light" : "dark";
+    document.body.dataset.surface = curSurface;
+    spriteCacheKey = "";
+  }
+  function updateContextUI() {
+    const appL = (contextApp || "").toLowerCase();
+    const tag = document.getElementById("ctxTag");
+    const inp = document.getElementById("whisperInput");
+    if (tag && contextApp) tag.textContent = contextApp.slice(0, 12).toUpperCase();
+    if (!inp) return;
+    if (appL.includes("wechat") || appL.includes("微信")) {
+      inp.placeholder = "微信前景：说「给张三发下午好」或回车执行…";
+    } else if (appL.includes("code") || appL.includes("terminal") || appL.includes("antigravity") || appL.includes("cursor") || appL.includes("qoder")) {
+      inp.placeholder = "开发前景：诊断当前报错，或查知识库…";
+    } else if (appL.includes("chrome") || appL.includes("safari") || appL.includes("tabbit") || appL.includes("页问") || appL.includes("edge")) {
+      inp.placeholder = "浏览器前景：分析页面，或查环境登录…";
+    } else {
+      inp.placeholder = "跟天枢说话或下指令… (Enter 执行)";
+    }
+  }
+
+  function syncLensHitRect() {
+    const lens = document.getElementById("opticalLens");
+    if (!lens || !expanded) {
+      postNative("setLensRect", { x: 0, y: 0, w: 0, h: 0 });
+      return;
+    }
+    // Wait until NSPanel has resized to expanded width before caching resting rect
+    if (window.innerWidth < 420) return;
+    const lw = Math.round(lens.offsetWidth);
+    const lh = Math.round(lens.offsetHeight);
+    if (lw < 40 || lh < 40) return;
+    const lx = Math.round(lens.offsetLeft);
+    const ly = Math.round(lens.offsetTop - lh * 0.5);
+    postNative("setLensRect", { x: lx, y: ly, w: lw, h: lh });
+  }
+  window.addEventListener("resize", () => { if (expanded) syncLensHitRect(); });
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => { if (expanded) syncLensHitRect(); });
+    const lensEl = document.getElementById("opticalLens");
+    if (lensEl) ro.observe(lensEl);
+  }
+
+  function updateExpandLayout() {
+    const shouldExpand = whisperOpen || enrolling || curState !== "idle";
+    if (shouldExpand !== expanded) {
+      expanded = shouldExpand;
+      document.body.dataset.expanded = expanded ? "1" : "0";
+      postNative("setExpanded", { expanded, focusInput: whisperOpen && !enrolling });
+      requestAnimationFrame(syncLensHitRect);
+    } else if (whisperOpen && !enrolling) {
+      postNative("setExpanded", { expanded: true, focusInput: true });
+      requestAnimationFrame(syncLensHitRect);
+    }
+  }
+
+  function setVpBadge(kind, text) {
+    const el = document.getElementById("vpBadge");
+    if (!el) return;
+    if (!text) { el.className = "l-vp"; el.textContent = ""; return; }
+    el.className = `l-vp show ${kind}`;
+    el.textContent = text;
+  }
+
+  function formatKicker(raw) {
+    const s = String(raw || "TIANSHU · READY").trim()
+      .replace(/^(?:J\.A\.R\.V\.I\.S|JARVIS|T\.I\.A\.N\.S\.H\.U)\b/i, "TIANSHU")
+      .replace(/\s*·\s*/g, " · ")
+      .replace(/SENTINEL ALERT/i, "ALERT")
+      .replace(/SCREEN_QA/i, "VISION")
+      .replace(/DRY RUN PASS/i, "DRY RUN");
+    return s;
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function normalizeTianshuText(raw) {
+    let s = String(raw || "");
+    if (s.length < 2) return s;
+    s = s.replace(/^((?:(?:你好|嗨|嘿|呼叫|喂)[，,、\s]*)?)(?:天\s*枢\s*星|天\s*书|天\s*舒|天\s*殊|添\s*书|甜\s*书|天\s*苏|天\s*鼠|天\s*署|天\s*姝|天\s*淑|天\s*蔬|天\s*梳|天\s*树|天\s*叔|天\s*输|天\s*属|天\s*术|田\s*叔|田\s*书|填\s*书|天\s*数(?!(?:不够|太多|太少|太长|统计|计算|上限|限制))|听\s*书(?!(?:软件|模式|功能|平台|app)))(?!一样)/i, "$1天枢");
+    s = s.replace(/(?<![看像本部字])(?<!简直是)(?<!真是)(?<!都是)(?:天\s*书|天\s*舒|天\s*殊|添\s*书|甜\s*书|天\s*苏|天\s*鼠|天\s*署|天\s*姝|天\s*淑|天\s*蔬|天\s*梳|天\s*叔|填\s*书|田\s*书)(?!一样)/g, "天枢");
+    s = s.replace(/(?<![0-9.])(\d{1,3})\.00(\d)(?![0-9.])/g, "$1.10$2");
+    return s;
+  }
+
+  function addCjkLatinSpace(s) {
+    return s
+      .replace(/([\u4e00-\u9fff])([A-Za-z0-9])/g, "$1 $2")
+      .replace(/([A-Za-z0-9])([\u4e00-\u9fff])/g, "$1 $2");
+  }
+
+  function formatInlineRich(raw, opts = {}) {
+    let s = escapeHtml(addCjkLatinSpace(String(raw || "").trim()));
+    // Inline markdown bold & backtick code
+    s = s.replace(/\*\*([^*]{1,40})\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/`([^`]{1,48})`/g, '<span class="sp-code">$1</span>');
+    // Technical camelCase/snake_case/IP/model identifiers outside tags
+    s = s.replace(/(?![^<]*>)(\b(?:\d{1,3}(?:\.\d{1,3}){3}|[a-z]+[A-Z][A-Za-z0-9_]*|[a-zA-Z0-9]+_[a-zA-Z0-9_]+|gpt-image-\d|deepseek-[a-z0-9.\-]+)\b)/g, '<span class="sp-code">$1</span>');
+    // Calm typographic color emphasis in prose/lead (NO chunky sticker boxes!)
+    if (!opts.plainStatus) {
+      s = s.replace(/[“「『"](已解决|已通过|已完成|PASS|READY)[”」』"]/g, '<span class="sp-em-ok">「$1」</span>');
+      s = s.replace(/[“「『"](未关闭|待处理|不安全|外部原因|REVIEW|TIMEOUT)[”」』"]/g, '<span class="sp-em-warn">「$1」</span>');
+      s = s.replace(/[“「『"](不予解决|红字报错|未授权|FAIL|ERROR)[”」』"]/g, '<span class="sp-em-err">「$1」</span>');
+    }
+    return s.replace(/\s{2,}/g, " ").trim();
+  }
+
+  function classifyTagTone(tag) {
+    if (/^(?:已解决|已通过|已完成|已就绪|PASS|READY|正常)$/.test(tag)) return "ok";
+    if (/^(?:不予解决|失败|报错|异常|未授权|FAIL|ERROR)$/.test(tag)) return "err";
+    if (/^(?:外部原因|未关闭|待处理|不安全|待确认|REVIEW|TIMEOUT)$/.test(tag)) return "warn";
+    return "neutral";
+  }
+
+  function renderBulletRow(rawItem) {
+    // Extract trailing parenthesized status like "接口重试任务超时（已解决）" into a clean right-aligned column tag
+    const m = String(rawItem || "").trim().match(/^(.+?)\s*[（(]([^（）()]{2,8})[）)]\s*$/);
+    if (m) {
+      const mainTxt = m[1].trim();
+      const tagTxt = m[2].trim();
+      const tone = classifyTagTone(tagTxt);
+      return `<div class="sp-item"><span class="sp-item-main"><span class="sp-dot"></span><span>${formatInlineRich(mainTxt, { plainStatus: true })}</span></span><span class="sp-badge ${tone}">${escapeHtml(tagTxt)}</span></div>`;
+    }
+    return `<div class="sp-item"><span class="sp-item-main"><span class="sp-dot"></span><span>${formatInlineRich(rawItem)}</span></span></div>`;
+  }
+
+  function setSpeechRich(rawText) {
+    const el = document.getElementById("speechTxt");
+    if (!el) return;
+    const txt = String(rawText || "").trim();
+    if (!txt) { el.innerHTML = ""; return; }
+
+    // Short / conversational / enrolling prompts stay clean single-block
+    if (enrolling || txt.length <= 32 || /^[“「]/.test(txt) && txt.length <= 44) {
+      el.innerHTML = `<div class="sp-lead short">${formatInlineRich(txt)}</div>`;
+      el.scrollTop = 0;
+      return;
+    }
+
+    const lines = txt.split(/\r?\n+/).map((l) => l.trim()).filter(Boolean);
+    let lead = "";
+    const bullets = [];
+    const paras = [];
+    let nextStep = "";
+
+    const isNextSentence = (s) => /^(?:下一步|建议|你可以|如需|需要我|可以帮你|若需要)/.test(s);
+
+    if (lines.length >= 2) {
+      // Structured multi-line reply (LLM emitted explicit lines / bullets)
+      for (const ln of lines) {
+        if (/^(?:[-•·▸*]|\d+[.、)])\s*/.test(ln)) {
+          bullets.push(ln.replace(/^(?:[-•·▸*]|\d+[.、)])\s*/, "").trim());
+        } else if (isNextSentence(ln) && !nextStep) {
+          nextStep = ln;
+        } else if (!lead) {
+          lead = ln;
+        } else {
+          paras.push(ln);
+        }
+      }
+    } else {
+      // Auto-structure single-paragraph prose into Lead + Bullet Points + Next-Step Callout!
+      const sents = (txt.match(/[^。！？!?]+[。！？!?]?/g) || [txt]).map((s) => s.trim()).filter(Boolean);
+      lead = sents.shift() || txt;
+      for (const st of sents) {
+        if (isNextSentence(st) && !nextStep) {
+          nextStep = st;
+          continue;
+        }
+        // Detect dense Chinese enumeration ("分别涉及A、B、C，解决方案依次是X、Y、Z。")
+        const enumM = st.match(/^(?:.{0,10}?(?:分别(?:涉及|是|包括|为)|包括|如下|依次是|分别是)[:：]?\s*)([^，,。]+(?:、[^，,。]+){1,4})(?:[，,]\s*(?:解决方案|状态|结果)?(?:依次(?:是|为)|分别(?:是|为))[:：]?\s*([^。]+))?[。]?$/);
+        if (enumM) {
+          const leftItems = enumM[1].split("、").map((x) => x.trim()).filter(Boolean);
+          const rightItems = enumM[2] ? enumM[2].split("、").map((x) => x.trim()).filter(Boolean) : [];
+          leftItems.forEach((it, idx) => {
+            const paired = rightItems[idx] ? `${it}（${rightItems[idx]}）` : it;
+            bullets.push(paired);
+          });
+        } else {
+          paras.push(st);
+        }
+      }
+    }
+
+    const parts = [];
+    if (lead) parts.push(`<div class="sp-lead">${formatInlineRich(lead)}</div>`);
+    if (bullets.length) {
+      parts.push(`<div class="sp-list">${bullets.map((b) => renderBulletRow(b)).join("")}</div>`);
+    }
+    for (const p of paras) {
+      parts.push(`<div class="sp-para">${formatInlineRich(p)}</div>`);
+    }
+    if (nextStep) {
+      parts.push(`<div class="sp-next"><span class="sp-next-ic">→</span><span>${formatInlineRich(nextStep)}</span></div>`);
+    }
+    el.innerHTML = parts.join("");
+    el.scrollTop = 0;
+  }
+
+  function setWhisper(open, chime = false) {
+    whisperOpen = !!open;
+    document.body.dataset.whisper = whisperOpen ? "1" : "0";
+    if (whisperOpen && chime) playStarkTone("wake");
+    updateExpandLayout();
+    if (whisperOpen) {
+      if (curState === "idle") {
+        document.getElementById("kickerTxt").textContent = "TIANSHU · READY";
+        setSpeechRich("我在，请讲。直接说话或输入指令即可。");
+        document.getElementById("subTxt").textContent = voiceRunning ? "端侧语音监听中 · 22 秒追听就绪，直接开口" : "按 ⌥Space 随时召唤 · 点下方「语音」开启唤醒";
+      }
+      updateContextUI();
+      requestAnimationFrame(() => { document.getElementById("whisperInput")?.focus(); });
+    }
+  }
+
+  function applyStatePayload(data) {
+    if (!data || typeof data !== "object") return;
+    if (data.theme && THEMES[data.theme] && data.theme !== curTheme) applyTheme(data.theme);
+    if (data.surface === "light" || data.surface === "dark") applySurface(data.surface);
+    if (typeof data.context_app === "string" && data.context_app) {
+      contextApp = data.context_app; updateContextUI();
+    }
+    const prev = curState;
+    const st = STATE_CFG[data.state] ? data.state : "idle";
+    curState = st;
+    document.body.dataset.state = st;
+    if (prev !== st) {
+      if (st === "listening") playStarkTone("wake");
+      else if (st === "working") playStarkTone("lock");
+    }
+    if (data.kicker) document.getElementById("kickerTxt").textContent = formatKicker(data.kicker);
+    if (typeof data.text === "string" && data.text.length > 0) {
+      setSpeechRich(data.text);
+    }
+    if (typeof data.sub === "string" && data.sub.length > 0) {
+      document.getElementById("subTxt").textContent = data.sub;
+    }
+    if (data.route && !contextApp) document.getElementById("ctxTag").textContent = String(data.route).toUpperCase();
+    if (typeof data.rms === "number" && data.rms >= 0) {
+      liveRms = Math.min(1.5, data.rms); liveRmsTs = performance.now();
+    }
+    updateExpandLayout();
+  }
+
+  // Native Bridge called by OmniJarvisHUD.m
+  window.__jarvis = {
+    setSide(side) { document.body.dataset.side = side === "left" ? "left" : "right"; requestAnimationFrame(syncLensHitRect); },
+    setSurface(sf) { applySurface(sf); },
+    setTheme(th) { applyTheme(th); },
+    setContextApp(appName) { contextApp = String(appName || ""); updateContextUI(); },
+    setVoiceStatus(running) {
+      voiceRunning = !!running;
+      const b = document.getElementById("btnVoice"), bt = document.getElementById("btnVoiceTxt");
+      if (b) b.classList.toggle("on", voiceRunning);
+      if (bt) bt.textContent = voiceRunning ? "语音监听中" : "语音";
+    },
+    setTtsStatus(enabled) {
+      ttsEnabled = !!enabled;
+      document.getElementById("btnTts")?.classList.toggle("muted", !ttsEnabled);
+    },
+    onVoiceprintStatus(st) {
+      if (!st || typeof st !== "object") return;
+      vpEnrolled = !!st.enrolled;
+      vpEnabled = !!st.enabled;
+      const b = document.getElementById("btnVoiceprint");
+      const bt = document.getElementById("btnVpTxt");
+      const reBtn = document.getElementById("btnReEnrollVp");
+      if (b) b.classList.toggle("on", vpEnrolled && vpEnabled);
+      if (bt) bt.textContent = vpEnrolled ? (vpEnabled ? "认主开" : "认主关") : "录声纹";
+      if (reBtn) reBtn.style.display = vpEnrolled ? "inline-flex" : "none";
+      if (vpEnrolled && vpEnabled) setVpBadge("ok", "声纹认主");
+      else setVpBadge("", "");
+    },
+    onSpeakerBadge(kind, label) {
+      setVpBadge(kind || "", label || "");
+    },
+    onPttState(active, text) {
+      if (active) {
+        curState = "listening";
+        document.body.dataset.state = "listening";
+        playStarkTone("wake");
+        setVpBadge("ptt", "对讲中");
+        document.getElementById("kickerTxt").textContent = "TIANSHU · PTT 对讲";
+        document.getElementById("speechTxt").textContent = text ? `“${normalizeTianshuText(text)}”` : "按住右 Option 轻声说话，松开立刻执行…";
+        document.getElementById("subTxt").textContent = "工位对讲机模式 · 物理按键确认，无视办公室噪杂";
+        updateExpandLayout();
+      } else {
+        if (vpEnrolled && vpEnabled) setVpBadge("ok", "声纹认主");
+        else setVpBadge("", "");
+      }
+    },
+    onEnrollProgress(payload) {
+      if (!payload || typeof payload !== "object") return;
+      enrolling = !!payload.active;
+      document.body.dataset.enrolling = enrolling ? "1" : "0";
+      if (!enrolling) {
+        document.getElementById("subTxt")?.classList.remove("warn");
+        if (payload.done_text) {
+          applyStatePayload({
+            state: "speaking",
+            kicker: "TIANSHU · VOICEPRINT",
+            text: payload.done_text,
+            sub: payload.done_sub || "办公室认主已激活 · 同事喊「天枢」将被静默拦截"
+          });
+        } else {
+          applyStatePayload({ state: "idle" });
+        }
+        return;
+      }
+      curState = "listening";
+      document.body.dataset.state = "listening";
+      whisperOpen = false;
+      document.body.dataset.whisper = "0";
+      const step = Number(payload.step || 0);
+      const total = Number(payload.total || 5);
+      const isRetry = !!payload.retry;
+      document.getElementById("kickerTxt").textContent = isRetry
+        ? `声纹录入 · 第 ${Math.min(step + 1, total)}/${total} 句 · 请重说`
+        : `声纹录入 · 第 ${Math.min(step + 1, total)}/${total} 句`;
+      document.getElementById("speechTxt").textContent = `请说出：「${payload.prompt || "天枢"}」`;
+      const subEl = document.getElementById("subTxt");
+      subEl.classList.toggle("warn", isRetry);
+      if (payload.feedback) {
+        subEl.textContent = payload.feedback;
+      } else if (payload.heard) {
+        subEl.textContent = `已听到：“${normalizeTianshuText(payload.heard)}” · 请完整说完提示句`;
+      } else {
+        subEl.textContent = "端侧提取 192 维数学向量，不保留任何录音";
+      }
+      const dots = document.querySelectorAll("#enrollDots .e-dot");
+      dots.forEach((d, idx) => {
+        d.className = idx < step ? "e-dot done" : (idx === step ? (isRetry ? "e-dot warn" : "e-dot cur") : "e-dot");
+      });
+      const redoBtn = document.getElementById("btnRedoEnroll");
+      if (redoBtn) redoBtn.style.display = step > 0 ? "inline-flex" : "none";
+      if (isRetry) playStarkTone("retry");
+      else if (payload.chime) playStarkTone("lock");
+      updateExpandLayout();
+    },
+    onState(payload) { applyStatePayload(payload); },
+    onVoiceLive(payload) {
+      if (!payload || typeof payload !== "object") return;
+      if (typeof payload.rms === "number") {
+        liveRms = Math.min(1.45, Math.max(0, payload.rms * 5.8));
+        liveRmsTs = performance.now();
+      }
+      if (payload.listening_ui) {
+        const wasIdle = curState === "idle";
+        curState = "listening";
+        document.body.dataset.state = "listening";
+        if (wasIdle) playStarkTone("wake");
+        document.getElementById("kickerTxt").textContent = "TIANSHU · LISTENING";
+        if (payload.text) document.getElementById("speechTxt").textContent = `“${normalizeTianshuText(payload.text)}”`;
+        document.getElementById("subTxt").textContent = payload.follow_up
+          ? "22 秒追听窗口已锁存 · 直接说出后续指令即可"
+          : "实时声纹捕捉中 · 说完即秒速响应";
+        updateExpandLayout();
+      }
+    },
+    toggleFromHotkey(appName) {
+      if (appName) { contextApp = String(appName); updateContextUI(); }
+      if (curState === "working" || curState === "speaking") {
+        postNative("bargeIn", {});
+        playStarkTone("stop");
+        setWhisper(true, false);
+        return;
+      }
+      if (expanded || whisperOpen) {
+        curState = "idle";
+        document.body.dataset.state = "idle";
+        setWhisper(false, false);
+      } else {
+        setWhisper(true, true);
+      }
+    },
+    triggerScreenQA() {
+      submitText("帮我看一下当前屏幕，直接指出页面状态、红字报错或下一步建议");
+    },
+    stepFrame(ms) {
+      lastPaint = -9999;
+      renderFrame(typeof ms === "number" ? ms : performance.now(), true);
+    },
+    setCoreHover(v) { hoveringCore = !!v; },
+    setCorePressed(v) {
+      const wasPressed = corePressed;
+      corePressed = !!v;
+      if (wasPressed && !corePressed && !coreDragging) {
+        spring.bounce = 1.0; // Tactile spring rebound on click release!
+      }
+    },
+    setCoreDragging(v) {
+      coreDragging = !!v;
+      document.body.dataset.dragging = coreDragging ? "1" : "0";
+      if (!coreDragging) { targetTiltX = 0; targetTiltY = 0; }
+    },
+    setDragTilt(vx, vy) {
+      targetTiltY = Math.max(-0.42, Math.min(0.42, vx * 0.014));
+      targetTiltX = Math.max(-0.42, Math.min(0.42, -vy * 0.014));
+    },
+    onNativeCoreTap() {
+      // 0ms Instant single-click toggle (also cleanly exits listening state so 2nd tap ALWAYS collapses!)
+      spring.bounce = 1.0;
+      if (curState === "working" || curState === "speaking") {
+        postNative("bargeIn", {});
+        playStarkTone("stop");
+        applyStatePayload({ state: "idle", kicker: "TIANSHU · STANDBY", text: "已急停并收声。", sub: "按 ⌥Space 或喊「天枢」随时唤醒" });
+      } else if (expanded || whisperOpen) {
+        curState = "idle";
+        document.body.dataset.state = "idle";
+        setWhisper(false, false);
+      } else {
+        setWhisper(true, true);
+      }
+    },
+    getPerfMetrics() {
+      return {
+        fps: Math.round(perfStats.fps * 10) / 10,
+        avg_render_ms: Math.round(perfStats.avgRenderMs * 100) / 100,
+        hovering: hoveringCore,
+        pressed: corePressed,
+        dragging: coreDragging,
+        expanded: expanded,
+        state: curState,
+      };
+    },
+    dismissPopover() {
+      if (enrolling) return;
+      curState = "idle";
+      document.body.dataset.state = "idle";
+      setWhisper(false, false);
+    },
+    closeWhisper() {
+      curState = "idle";
+      document.body.dataset.state = "idle";
+      setWhisper(false, false);
+    }
+  };
+
+  // Whisper input submission with IME & system voice dictation homophone guard
+  const whisperInput = document.getElementById("whisperInput");
+  whisperInput.addEventListener("compositionstart", () => { isComposing = true; });
+  whisperInput.addEventListener("compositionend", () => {
+    isComposing = false;
+    const fixed = normalizeTianshuText(whisperInput.value);
+    if (fixed !== whisperInput.value) whisperInput.value = fixed;
+  });
+  whisperInput.addEventListener("input", () => {
+    if (isComposing) return;
+    const fixed = normalizeTianshuText(whisperInput.value);
+    if (fixed !== whisperInput.value) whisperInput.value = fixed;
+  });
+
+  function submitText(txt) {
+    const clean = normalizeTianshuText((txt || "").trim());
+    if (!clean) return;
+    whisperInput.value = "";
+    whisperOpen = false;
+    document.body.dataset.whisper = "0";
+    applyStatePayload({
+      state: "working",
+      kicker: "TIANSHU · EXECUTING",
+      text: `收到，正在处理：「${clean}」`,
+      sub: "正在路由意图（对话 / 看屏 / 知识库 / 桌面操控）…",
+      route: "ACT"
+    });
+    postNative("ask", { text: clean, speak: ttsEnabled });
+  }
+
+  whisperInput.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); window.__jarvis.dismissPopover(); return; }
+    if (e.key === "Enter" && !e.shiftKey) {
+      if (isComposing || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      submitText(whisperInput.value);
+    }
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && expanded && !enrolling) {
+      e.preventDefault();
+      window.__jarvis.dismissPopover();
+    }
+  });
+  document.getElementById("btnSend").addEventListener("click", () => submitText(whisperInput.value));
+  document.getElementById("btnScreenQA").addEventListener("click", () => {
+    submitText("帮我看一下当前屏幕，直接指出页面状态、红字报错或下一步建议");
+  });
+  document.getElementById("btnVoice").addEventListener("click", () => {
+    postNative("toggleVoice", { enable: !voiceRunning });
+  });
+  document.getElementById("btnVoiceprint").addEventListener("click", () => {
+    if (!vpEnrolled) {
+      postNative("startEnroll", {});
+    } else {
+      postNative("toggleVoiceprint", { enabled: !vpEnabled });
+    }
+  });
+  document.getElementById("btnReEnrollVp").addEventListener("click", () => {
+    postNative("startEnroll", {});
+  });
+  document.getElementById("btnRedoEnroll").addEventListener("click", () => {
+    postNative("redoEnroll", {});
+  });
+  document.getElementById("btnCancelEnroll").addEventListener("click", () => {
+    postNative("cancelEnroll", {});
+  });
+  document.getElementById("btnTheme").addEventListener("click", () => {
+    const order = ["hybrid", "gold", "cyan", "cyber"];
+    const next = order[(order.indexOf(curTheme) + 1) % order.length];
+    applyTheme(next);
+    postNative("setTheme", { theme: next });
+  });
+  document.getElementById("btnSurface").addEventListener("click", () => {
+    const next = curSurface === "light" ? "dark" : "light";
+    applySurface(next);
+    postNative("setSurface", { surface: next });
+  });
+  document.getElementById("btnTts").addEventListener("click", () => {
+    ttsEnabled = !ttsEnabled;
+    document.getElementById("btnTts").classList.toggle("muted", !ttsEnabled);
+    postNative("setTts", { enabled: ttsEnabled });
+  });
+  document.getElementById("btnConsole").addEventListener("click", () => postNative("openConsole", {}));
+  document.getElementById("btnDismiss").addEventListener("click", () => {
+    if (enrolling) {
+      enrolling = false;
+      document.body.dataset.enrolling = "0";
+      postNative("cancelEnroll", {});
+    }
+    whisperOpen = false;
+    document.body.dataset.whisper = "0";
+    if (curState === "working" || curState === "speaking") {
+      postNative("bargeIn", {});
+      playStarkTone("stop");
+    }
+    applyStatePayload({ state: "idle" });
+  });
+
+  // Fallback JS click/drag handlers ONLY when previewed outside native WKWebView (native macOS handles 120Hz drag + 0ms click directly in Cocoa!)
+  const coreHit = document.getElementById("coreHit");
+  const hasNativeBridge = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jarvis);
+  let downPt = null, dragged = false;
+  if (!hasNativeBridge) {
+    coreHit.addEventListener("mouseenter", () => { hoveringCore = true; });
+    coreHit.addEventListener("mouseleave", () => { hoveringCore = false; });
+    coreHit.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      downPt = { x: e.screenX, y: e.screenY };
+      dragged = false;
+      corePressed = true;
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!downPt || dragged) return;
+      if (Math.hypot(e.screenX - downPt.x, e.screenY - downPt.y) > 3) {
+        dragged = true; downPt = null; coreDragging = true;
+        postNative("startDrag", {});
+      }
+    });
+    window.addEventListener("mouseup", () => {
+      corePressed = false; coreDragging = false;
+      if (!downPt) return;
+      downPt = null;
+      if (dragged) { dragged = false; return; }
+      const now = performance.now();
+      if (now - lastClickTs < 260) {
+        lastClickTs = 0;
+        setWhisper(false, false);
+        postNative("openConsole", {});
+        return;
+      }
+      lastClickTs = now;
+      window.__jarvis.onNativeCoreTap();
+    });
+  }
+
+  // Offscreen pre-rendered radial gradient sprites (0 createRadialGradient calls per frame -> ~6x lower CPU + 30/60 FPS!)
+  let spriteCacheKey = "";
+  let bgLensSprite = null, auraSprite = null, heartSprite = null;
+  function ensureOrbSprites(th, isLight) {
+    const key = `${curTheme}:${isLight ? "L" : "D"}`;
+    if (key === spriteCacheKey && auraSprite && heartSprite) return;
+    spriteCacheKey = key;
+
+    // 1. Light-desktop soft sapphire refractive lens sprite
+    const bCan = document.createElement("canvas");
+    bCan.width = W; bCan.height = H;
+    const bCtx = bCan.getContext("2d");
+    const lensR = CX - 8;
+    const bgLens = bCtx.createRadialGradient(CX, CY, lensR * 0.08, CX, CY, lensR);
+    bgLens.addColorStop(0.00, "rgba(7, 13, 28, 0.90)");
+    bgLens.addColorStop(0.54, "rgba(9, 18, 38, 0.78)");
+    bgLens.addColorStop(0.78, "rgba(12, 26, 54, 0.44)");
+    bgLens.addColorStop(0.92, "rgba(14, 116, 144, 0.10)");
+    bgLens.addColorStop(1.00, "rgba(14, 116, 144, 0)");
+    bCtx.fillStyle = bgLens;
+    bCtx.beginPath(); bCtx.arc(CX, CY, lensR, 0, Math.PI * 2); bCtx.fill();
+    bgLensSprite = bCan;
+
+    // 2. Volumetric quantum corona aura sprite
+    const aCan = document.createElement("canvas");
+    aCan.width = W; aCan.height = H;
+    const aCtx = aCan.getContext("2d");
+    const auraR = CX - 8;
+    const aura = aCtx.createRadialGradient(CX, CY, auraR * 0.04, CX, CY, auraR);
+    aura.addColorStop(0.00, rgba(th.coreInner, 0.44));
+    aura.addColorStop(0.24, rgba(th.coreMid, 0.30));
+    aura.addColorStop(0.54, rgba(th.corona, 0.18));
+    aura.addColorStop(0.82, rgba(th.cyanB, 0.07));
+    aura.addColorStop(1.00, rgba(th.corona, 0));
+    aCtx.fillStyle = aura;
+    aCtx.beginPath(); aCtx.arc(CX, CY, auraR, 0, Math.PI * 2); aCtx.fill();
+    auraSprite = aCan;
+
+    // 3. White-hot singularity heart sprite
+    const hCan = document.createElement("canvas");
+    hCan.width = 256; hCan.height = 256;
+    const hCtx = hCan.getContext("2d");
+    const hG = hCtx.createRadialGradient(128, 128, 2, 128, 128, 124);
+    hG.addColorStop(0.00, "rgba(255,255,255,1)");
+    hG.addColorStop(0.26, rgba(th.coreInner, 0.96));
+    hG.addColorStop(0.58, rgba(th.coreMid, 0.72));
+    hG.addColorStop(0.86, rgba(th.coreOuter, 0.28));
+    hG.addColorStop(1.00, rgba(th.coreOuter, 0));
+    hCtx.fillStyle = hG;
+    hCtx.beginPath(); hCtx.arc(128, 128, 124, 0, Math.PI * 2); hCtx.fill();
+    heartSprite = hCan;
+  }
+
+  let t = 0, rotY = 0, rotX = 0.25, lastPaint = 0;
+
+  function renderFrame(now, manualOnly) {
+    // Silky 30 FPS calm idle (<2% CPU via batched canvas + cached sprites), instant 60 FPS on hover/press/drag/active!
+    const isInteractive = hoveringCore || corePressed || coreDragging || whisperOpen || curState !== "idle" || spring.hover > 0.02 || spring.press > 0.02 || spring.bounce > 0.02 || Math.abs(spring.tiltX) > 0.01 || Math.abs(spring.tiltY) > 0.01;
+    const minInterval = isInteractive ? 15 : 32;
+    if (!manualOnly && now - lastPaint < minInterval) { requestAnimationFrame(renderFrame); return; }
+    const tRender0 = performance.now();
+    const dt = Math.min(0.06, (now - lastPaint) / 1000 || 0.016);
+    lastPaint = now;
+
+    const target = STATE_CFG[curState] || STATE_CFG.idle;
+    const isLight = curSurface === "light";
+    const th = (THEMES[curTheme] || THEMES.hybrid)[isLight ? "light" : "dark"];
+    ensureOrbSprites(th, isLight);
+
+    // Smooth spring physics for tactile hover, press-squish, rebound bounce, and drag banking
+    const spK = Math.min(1, dt * 16.0);
+    spring.hover += ((hoveringCore ? 1.0 : 0.0) - spring.hover) * spK;
+    spring.press += ((corePressed ? 1.0 : 0.0) - spring.press) * Math.min(1, dt * 24.0);
+    spring.bounce *= Math.max(0, 1.0 - dt * 12.0);
+    spring.tiltX += (targetTiltX - spring.tiltX) * Math.min(1, dt * 14.0);
+    spring.tiltY += (targetTiltY - spring.tiltY) * Math.min(1, dt * 14.0);
+    if (coreDragging) { targetTiltX *= 0.88; targetTiltY *= 0.88; }
+
+    let voiceEnergy = 0;
+    if (now - liveRmsTs < 700 && liveRms > 0.02) {
+      voiceEnergy = liveRms;
+    } else if (curState === "speaking") {
+      voiceEnergy = Math.max(0.18, 0.48 + 0.34 * Math.sin(t * 7.6) * Math.cos(t * 3.3) + 0.16 * Math.sin(t * 14.8));
+    } else if (curState === "listening") {
+      voiceEnergy = 0.30 + 0.20 * Math.sin(t * 4.6) + 0.10 * Math.sin(t * 9.2);
+    } else if (curState === "working") {
+      voiceEnergy = 0.36 + 0.14 * Math.sin(t * 8.8);
+    } else {
+      voiceEnergy = 0.05 + 0.02 * Math.sin(t * 1.8) + spring.hover * 0.09 + (coreDragging ? 0.14 : 0);
+    }
+
+    const k = Math.min(1, dt * 8.5);
+    const scaleMult = 1.0 + spring.hover * 0.055 - spring.press * 0.085 + spring.bounce * 0.05;
+    phys.radius += (target.radius * (1 + voiceEnergy * 0.08) * scaleMult - phys.radius) * k;
+    phys.speed += ((target.speed + spring.hover * 0.28 + (coreDragging ? 0.65 : 0)) - phys.speed) * k;
+    phys.jitter += (target.jitter - phys.jitter) * k;
+    phys.glow += ((target.glow + spring.hover * 0.18 + (coreDragging ? 0.22 : 0)) - phys.glow) * k;
+    phys.arcAlpha += ((target.arcAlpha + spring.hover * 0.16) - phys.arcAlpha) * k;
+    phys.synAlpha += ((target.synAlpha + spring.hover * 0.14) - phys.synAlpha) * k;
+    phys.waveAmp += (target.waveAmp * (0.65 + voiceEnergy * 0.85) - phys.waveAmp) * k;
+
+    t += dt; rotY += dt * 0.56 * phys.speed; rotX = 0.28 + Math.sin(t * 0.52) * 0.16 + spring.tiltX;
+    const effRotY = rotY + spring.tiltY;
+    ctx.clearRect(0, 0, W, H);
+    const R = phys.radius;
+
+    // 0. Cached Light-Desktop Deep-Space Optical Refractive Field (0 gradient allocation!)
+    if (isLight && bgLensSprite) {
+      ctx.globalCompositeOperation = "source-over";
+      const s = Math.min(1.0, (R * 1.78) / (CX - 8));
+      const dw = W * s, dh = H * s;
+      ctx.drawImage(bgLensSprite, CX - dw * 0.5, CY - dh * 0.5, dw, dh);
+    }
+
+    ctx.globalCompositeOperation = "lighter";
+
+    // 1. Cached Volumetric Quantum Corona Sprite
+    if (auraSprite) {
+      const sA = Math.min(1.0, (R * 1.62) / (CX - 8));
+      const dwA = W * sA, dhA = H * sA;
+      ctx.globalAlpha = Math.min(1.0, phys.glow);
+      ctx.drawImage(auraSprite, CX - dwA * 0.5, CY - dhA * 0.5, dwA, dhA);
+      ctx.globalAlpha = 1.0;
+    }
+
+    // Subtle rotating FUI conical radar sweep when active
+    if (curState !== "idle" || whisperOpen) {
+      const sweepA = (t * (curState === "working" ? 2.6 : 1.15)) % (Math.PI * 2);
+      const sweepR = R * 1.38;
+      ctx.fillStyle = rgba(curState === "speaking" ? th.goldA : th.cyanA, 0.10);
+      ctx.beginPath(); ctx.moveTo(CX, CY);
+      ctx.arc(CX, CY, sweepR, sweepA, sweepA + 0.65);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // 2. Batched Outer Vernier Compass Ring (3 paths instead of 60!)
+    const vernierR = R * 1.44;
+    const vernierSpin = t * 0.14 * phys.speed;
+    const tickCount = 60;
+    if (isLight) ctx.globalCompositeOperation = "source-over";
+    const tickMajorCol = isLight ? [245, 158, 11] : th.goldA;
+    const tickMinorCol = isLight ? [2, 132, 199] : th.cyanA;
+    // Minor ticks batch
+    ctx.strokeStyle = rgba(tickMinorCol, 0.34 * phys.arcAlpha);
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    for (let i = 0; i < tickCount; i++) {
+      if (i % 5 === 0) continue;
+      const a = vernierSpin + (i / tickCount) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      ctx.moveTo(CX + ca * vernierR, CY + sa * vernierR);
+      ctx.lineTo(CX + ca * (vernierR + 2.6), CY + sa * (vernierR + 2.6));
+    }
+    ctx.stroke();
+    // Mid ticks batch
+    ctx.strokeStyle = rgba(tickMinorCol, 0.62 * phys.arcAlpha);
+    ctx.beginPath();
+    for (let i = 5; i < tickCount; i += 5) {
+      if (i % 15 === 0) continue;
+      const a = vernierSpin + (i / tickCount) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      ctx.moveTo(CX + ca * vernierR, CY + sa * vernierR);
+      ctx.lineTo(CX + ca * (vernierR + 5.2), CY + sa * (vernierR + 5.2));
+    }
+    ctx.stroke();
+    // Major ticks batch
+    ctx.strokeStyle = rgba(tickMajorCol, 0.90 * phys.arcAlpha);
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let i = 0; i < tickCount; i += 15) {
+      const a = vernierSpin + (i / tickCount) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      ctx.moveTo(CX + ca * vernierR, CY + sa * vernierR);
+      ctx.lineTo(CX + ca * (vernierR + 9.0), CY + sa * (vernierR + 9.0));
+    }
+    ctx.stroke();
+    const brkR = vernierR + 12.5;
+    ctx.strokeStyle = rgba(tickMinorCol, (isLight ? 0.72 : 0.54) * phys.arcAlpha);
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    for (let q = 0; q < 4; q++) {
+      const qa = Math.PI * 0.25 + q * Math.PI * 0.5 + Math.sin(t * 0.7) * 0.04;
+      ctx.moveTo(CX + Math.cos(qa - 0.14) * brkR, CY + Math.sin(qa - 0.14) * brkR);
+      ctx.arc(CX, CY, brkR, qa - 0.14, qa + 0.14);
+    }
+    ctx.stroke();
+    if (isLight) ctx.globalCompositeOperation = "lighter";
+
+    // 3. Counter-Rotating Machined FUI Telemetry Arcs + Leading Lock Nodes (batched!)
+    ctx.lineCap = "round";
+    for (let f = 0; f < fuiArcs.length; f++) {
+      const fa = fuiArcs[f], ar = R * fa.r, rot = t * fa.speed * (0.7 + phys.speed * 0.65);
+      const col = fa.useGold ? th.gyroB : th.gyroA;
+      ctx.strokeStyle = rgba(col, 0.70 * phys.arcAlpha);
+      ctx.lineWidth = fa.width;
+      ctx.beginPath();
+      for (let s = 0; s < fa.spans.length; s++) {
+        const a0 = fa.spans[s][0] + rot, a1 = fa.spans[s][1] + rot;
+        ctx.moveTo(CX + Math.cos(a0) * ar, CY + Math.sin(a0) * ar);
+        ctx.arc(CX, CY, ar, a0, a1);
+      }
+      ctx.stroke();
+      ctx.fillStyle = rgba(th.coreInner, 0.88 * phys.arcAlpha);
+      ctx.beginPath();
+      for (let s = 0; s < fa.spans.length; s++) {
+        const a1 = fa.spans[s][1] + rot;
+        const tx = CX + Math.cos(a1) * ar, ty = CY + Math.sin(a1) * ar;
+        ctx.moveTo(tx + 2.2, ty);
+        ctx.arc(tx, ty, 2.2, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    // 4. Batched 48-Channel Radial Audio-Spectrum Equalizer Halo (2 paths instead of 48!)
+    const eqCount = 48, eqBaseR = R * 0.98;
+    const eqAlpha = Math.min(0.92, 0.36 + voiceEnergy * 0.68 + (curState === "working" ? 0.25 : 0));
+    ctx.lineWidth = 2.0;
+    for (let pass = 0; pass < 2; pass++) {
+      const wantGold = (pass === 0);
+      ctx.strokeStyle = rgba(wantGold ? th.waveB : th.waveA, eqAlpha);
+      ctx.beginPath();
+      for (let b = 0; b < eqCount; b++) {
+        const useGoldBar = (curState === "speaking") ? (b % 3 !== 0) : (b % 4 === 0);
+        if (useGoldBar !== wantGold) continue;
+        const a = (b / eqCount) * Math.PI * 2 - t * 0.22;
+        const harm = Math.abs(Math.sin(a * 4 + t * 6.4) * 0.55 + Math.cos(a * 7 - t * 9.2) * 0.45);
+        const thinkWave = curState === "working" ? (0.45 + 0.55 * Math.max(0, Math.sin(a * 3 - t * 7.5))) : 0;
+        const barLen = 2.4 + (voiceEnergy * 24.0 * (0.35 + harm * 0.95)) + thinkWave * 11.0;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        ctx.moveTo(CX + ca * eqBaseR, CY + sa * eqBaseR);
+        ctx.lineTo(CX + ca * (eqBaseR + barLen), CY + sa * (eqBaseR + barLen));
+      }
+      ctx.stroke();
+    }
+
+    // 5. Three Orthogonal 3D Perspective Holographic Gimbals (batched per gimbal!)
+    const fov = 520;
+    for (let g = 0; g < gimbals.length; g++) {
+      const gb = gimbals[g], spin = t * gb.speed * phys.speed;
+      const segSpan = ((Math.PI * 2) / gb.segs) - gb.gap;
+      ctx.strokeStyle = rgba(gb.cyan ? th.cyanA : th.goldA, 0.76 * phys.arcAlpha);
+      ctx.lineWidth = gb.width;
+      ctx.beginPath();
+      for (let sg = 0; sg < gb.segs; sg++) {
+        const aStart = spin + sg * ((Math.PI * 2) / gb.segs);
+        for (let s = 0; s <= 18; s++) {
+          const a = aStart + (s / 18) * segSpan;
+          const [rx1, ry1, rz1] = rot3D(
+            Math.cos(a) * R * gb.r, Math.sin(a) * R * gb.r, 0,
+            gb.tiltX + rotX * 0.6, gb.tiltY + effRotY * 0.55
+          );
+          const sc = fov / (fov + rz1), px = CX + rx1 * sc, py = CY + ry1 * sc;
+          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+    }
+
+    // 6. Batched 3D Geodesic Neural Lattice + Traveling Synaptic Photon Pulses
+    const proj = new Array(nodes.length);
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i], breathe = 1 + Math.sin(t * 2.6 + n.phase) * (0.035 + phys.jitter * 0.32 + voiceEnergy * 0.14);
+      const [rx, ry, rz] = rot3D(
+        n.bx * R * breathe, n.by * R * breathe, n.bz * R * breathe,
+        rotX, effRotY + (n.shell < 0.55 ? -effRotY * 1.5 : 0)
+      );
+      const sc = fov / (fov + rz);
+      proj[i] = { x: CX + rx * sc, y: CY + ry * sc, z: rz, sc, shell: n.shell, isCyan: n.isCyan, size: n.size * sc };
+    }
+    // 4-bucket batched edges (front/back × cyan/gold -> 4 draw calls instead of ~180!)
+    ctx.lineWidth = 0.9;
+    const eBuckets = [[], [], [], []];
+    for (let e = 0; e < edges.length; e++) {
+      const p1 = proj[edges[e][0]], p2 = proj[edges[e][1]];
+      const isFront = (p1.z + p2.z) < 0;
+      const bIdx = (edges[e][2] ? 0 : 2) + (isFront ? 0 : 1);
+      eBuckets[bIdx].push(p1, p2);
+    }
+    const eStyles = [
+      rgba(th.cyanA, 0.44 * phys.synAlpha),
+      rgba(th.cyanA, 0.18 * phys.synAlpha),
+      rgba(th.goldA, 0.44 * phys.synAlpha),
+      rgba(th.goldA, 0.18 * phys.synAlpha),
+    ];
+    for (let b = 0; b < 4; b++) {
+      const arr = eBuckets[b];
+      if (!arr.length) continue;
+      ctx.strokeStyle = eStyles[b];
+      ctx.beginPath();
+      for (let i = 0; i < arr.length; i += 2) {
+        ctx.moveTo(arr[i].x, arr[i].y);
+        ctx.lineTo(arr[i + 1].x, arr[i + 1].y);
+      }
+      ctx.stroke();
+    }
+    // Batched synaptic photons (2 paths instead of 18!)
+    const photonDir = curState === "working" ? -1.8 : (curState === "speaking" ? 1.6 : 0.75);
+    for (let pass = 0; pass < 2; pass++) {
+      const wantCyan = (pass === 0);
+      ctx.fillStyle = rgba(wantCyan ? th.coreInner : th.goldA, 0.90);
+      ctx.beginPath();
+      for (let pIdx = 0; pIdx < photons.length; pIdx++) {
+        const ph = photons[pIdx];
+        if (pass === 0) ph.pos = (ph.pos + dt * ph.speed * photonDir + 10.0) % 1.0;
+        if (ph.cyan !== wantCyan) continue;
+        const ed = edges[ph.edgeIdx];
+        const aPt = proj[ed[0]], bPt = proj[ed[1]];
+        const px = aPt.x + (bPt.x - aPt.x) * ph.pos;
+        const py = aPt.y + (bPt.y - aPt.y) * ph.pos;
+        const pr = 1.9 * ((aPt.sc + bPt.sc) * 0.5);
+        ctx.moveTo(px + pr, py);
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+    // Batched nodes (3 color buckets instead of 84!)
+    const nCols = [rgba(th.cyanA, 0.74), rgba(th.coreInner, 0.84), rgba(th.goldA, 0.72)];
+    for (let bucket = 0; bucket < 3; bucket++) {
+      ctx.fillStyle = nCols[bucket];
+      ctx.beginPath();
+      for (let i = 0; i < proj.length; i++) {
+        const p = proj[i];
+        const b = p.isCyan ? 0 : (p.shell < 0.55 ? 1 : 2);
+        if (b !== bucket) continue;
+        const nr = Math.max(0.95, p.size * (0.85 + voiceEnergy * 0.34));
+        ctx.moveTo(p.x + nr, p.y);
+        ctx.arc(p.x, p.y, nr, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    // 7. Stark Arc-Reactor Inner Containment Turbine (1 batched path) & Cached White-Hot Singularity Core
+    const turbR = R * (0.43 + voiceEnergy * 0.05);
+    ctx.strokeStyle = rgba(th.cyanA, 0.78);
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    for (let seg = 0; seg < 6; seg++) {
+      const sa = -t * 1.35 * phys.speed + seg * (Math.PI / 3);
+      ctx.moveTo(CX + Math.cos(sa) * turbR, CY + Math.sin(sa) * turbR);
+      ctx.arc(CX, CY, turbR, sa, sa + 0.34);
+    }
+    ctx.stroke();
+
+    const pulse = 1.0 + 0.06 * Math.sin(t * (curState === "idle" ? 2.4 : 6.5));
+    const heartD = R * (0.38 + voiceEnergy * 0.08) * pulse * 2.0;
+    if (heartSprite) {
+      ctx.drawImage(heartSprite, CX - heartD * 0.5, CY - heartD * 0.5, heartD, heartD);
+    }
+
+    ctx.globalCompositeOperation = "source-over";
+    // Rolling performance telemetry
+    const renderMs = performance.now() - tRender0;
+    perfStats.frameMsSum += renderMs;
+    perfStats.frameCnt += 1;
+    perfStats.paintCount += 1;
+    if (now - perfStats.lastFpsTs >= 600) {
+      perfStats.fps = (perfStats.paintCount * 1000.0) / Math.max(1, now - perfStats.lastFpsTs);
+      perfStats.avgRenderMs = perfStats.frameMsSum / Math.max(1, perfStats.frameCnt);
+      perfStats.paintCount = 0;
+      perfStats.frameMsSum = 0;
+      perfStats.frameCnt = 0;
+      perfStats.lastFpsTs = now;
+    }
+    if (!manualOnly) requestAnimationFrame(renderFrame);
+  }
+
+  const sp = new URLSearchParams(location.search);
+  if (sp.get("side") === "left" || sp.get("side") === "right") {
+    document.body.dataset.side = sp.get("side");
+  }
+  applyTheme(THEMES[sp.get("theme")] ? sp.get("theme") : "hybrid");
+  applySurface(sp.get("surface") === "light" ? "light" : (sp.get("surface") === "dark" ? "dark" : curSurface));
+  if (sp.get("state") && STATE_CFG[sp.get("state")]) {
+    applyStatePayload({
+      state: sp.get("state"),
+      kicker: `TIANSHU · ${sp.get("state").toUpperCase()}`,
+      text: sp.get("text") || "我在，请讲。直接说出指令或按 ⌥Space 输入。",
+      sub: "Mark-IV 量子全息核 · Cantina FUI 光学投影"
+    });
+  }
+  if (sp.get("whisper") === "1") setWhisper(true, false);
+  renderFrame(performance.now(), true);
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>

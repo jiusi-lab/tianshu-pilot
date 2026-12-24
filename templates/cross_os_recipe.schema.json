@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OmniUiPilotCrossOsRecipe",
+  "type": "object",
+  "required": ["name", "steps", "reobserve_assertions"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "platform": {
+      "type": "string",
+      "enum": ["auto", "macos", "windows", "linux", "harmonyos", "tabbit", "web"],
+      "default": "auto"
+    },
+    "target_app": { "type": "string" },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["step_id", "action"],
+        "properties": {
+          "step_id": { "type": "string" },
+          "action": {
+            "type": "string",
+            "enum": [
+              "click",
+              "double_click",
+              "right_click",
+              "hover",
+              "scroll",
+              "drag",
+              "servo_drag",
+              "type_text",
+              "paste_text",
+              "hotkey",
+              "wait",
+              "focus_app",
+              "open_url",
+              "upload_file"
+            ]
+          },
+          "selector": {
+            "type": "object",
+            "properties": {
+              "role": { "type": "string" },
+              "name": { "type": "string" },
+              "name_contains": { "type": "string" },
+              "file_path": { "type": "string" },
+              "trigger_hint": { "type": "string" },
+              "ocr_text": { "type": "string" },
+              "roi_norm": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "below_divider_x_norm": { "type": "number", "minimum": 0.05, "maximum": 0.95 },
+              "ocr_input_below": { "type": "string" },
+              "ocr_input_right": { "type": "string" },
+              "offset_x_pt": { "type": "number" },
+              "clear_before_type": { "type": "boolean" },
+              "require_focus_change": { "type": "boolean" },
+              "closed_loop": { "type": "boolean" },
+              "som_id": { "type": "integer", "minimum": 1 },
+              "zoom_roi": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "grid_cell": { "type": "string" },
+              "grid_n": { "type": "integer", "minimum": 2, "maximum": 12 },
+              "sub_u": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+              "sub_v": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+              "template_path": { "type": "string" },
+              "lexicon_label": { "type": "string" },
+              "lexicon_file": { "type": "string" },
+              "min_confidence": { "type": "number", "minimum": 0.3, "maximum": 1.0 },
+              "index": { "type": "integer", "minimum": 0 },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "coord_space": {
+                "type": "string",
+                "enum": ["logical_desktop", "frame_px", "window_norm"]
+              },
+              "fallback_window_norm": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "to_selector": {
+            "type": "object",
+            "description": "Destination selector for `drag` action (supports same fields as `selector`)."
+          },
+          "delta_x": { "type": "number", "default": 0 },
+          "delta_y": { "type": "number", "default": 0 },
+          "duration_ms": { "type": "integer", "minimum": 20, "default": 240 },
+          "text": { "type": "string" },
+          "secret_env": {
+            "type": "string",
+            "description": "Environment variable name holding secret credential; NEVER store plaintext passwords here."
+          },
+          "keys": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "expected_change": {
+            "type": "string",
+            "enum": ["micro", "macro", "none", "any"],
+            "default": "micro"
+          },
+          "expect_window_change": { "type": "boolean", "default": false },
+          "required": { "type": "boolean", "default": true },
+          "risk_hint": { "type": "string" },
+          "settle_ms": { "type": "integer", "minimum": 10, "default": 40 },
+          "max_macro_settle_ms": { "type": "integer", "minimum": 50, "default": 220 }
+        }
+      }
+    },
+    "reobserve_assertions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["assertion_id", "kind"],
+        "properties": {
+          "assertion_id": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ui_tree_contains",
+              "ui_tree_not_contains",
+              "ocr_contains",
+              "ocr_not_contains",
+              "window_title_contains",
+              "frame_dhash_changed",
+              "frame_non_blank",
+              "canvas_edge_connected",
+              "template_present"
+            ]
+          },
+          "expected": { "type": "string" },
+          "role": { "type": "string" },
+          "min_delta": { "type": "integer", "minimum": 1, "default": 3 },
+          "must_pass": { "type": "boolean", "default": true },
+          "from_selector": { "type": "object" },
+          "to_selector": { "type": "object" },
+          "template_path": { "type": "string" },
+          "min_confidence": { "type": "number", "minimum": 0.3, "maximum": 1.0, "default": 0.78 },
+          "roi_norm": {
+            "type": "array",
+            "items": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "description": "Sample overnight locked-screen Night-Shift batch for `workbench.py night-shift run-batch --batch-file examples/nightly_tasks.json`",
+  "tasks": [
+    {
+      "id": "web_dashboard_health",
+      "goal": "打开 https://staging.example.com/dashboard 检查告警概览与最近失败任务数",
+      "platform": "web",
+      "permission_mode": "readonly"
+    },
+    {
+      "id": "web_audit_filter",
+      "goal": "打开 https://staging.example.com/audit 按最近 24 小时筛选异常记录并校验列表加载正常",
+      "platform": "web",
+      "permission_mode": "standard"
+    },
+    {
+      "id": "macos_morning_followup",
+      "goal": "解锁后在计算器中校验 128 乘以 256 并截屏留证（锁屏时自动挂入 deferred_unlock_queue 待次日补跑）",
+      "platform": "macos",
+      "app": "Calculator",
+      "permission_mode": "standard"
+    }
+  ]
+}

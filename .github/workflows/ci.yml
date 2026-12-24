@@ -1,0 +1,51 @@
+name: Tianshu Pilot CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: tianshu-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-and-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install minimal runtime dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install Pillow
+      - name: Run full unit & anti-false-green verification suite
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v
+      - name: Verify onboard-check & MCP server stdio contract
+        run: |
+          python -B scripts/workbench.py onboard-check
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | python -B scripts/omni_mcp_server.py
+      - name: Verify portable-pack zero-leak hygiene
+        run: python -B scripts/workbench.py portable-pack --output /tmp/tianshu-pilot-portable.zip
+
+  macos-app-build:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install macOS runtime dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install Pillow pyobjc-framework-Quartz pyobjc-framework-ApplicationServices pyobjc-framework-Vision
+      - name: Run full unit suite on macOS
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v
+      - name: Build native macOS desktop shell (OmniPilot.app)
+        run: bash scripts/build_macos_app.sh
