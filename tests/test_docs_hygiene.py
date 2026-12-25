@@ -20,7 +20,7 @@ PUBLIC_DOCS = [
     "references/cli-and-capabilities-ref.md",
 ]
 
-# Legacy pre-rebase internal version markers that must not reappear in v1.0.0 docs
+# Legacy pre-rebase internal version markers that must not reappear in current release docs
 STALE_VERSION_RE = re.compile(r"\bv(?:1\.[45]|2\.\d+(?:\.\d+)?|3\.\d+(?:\.\d+)?|4\.\d+(?:\.\d+)?)\b")
 # Internal/private patterns that must never leak into the public OSS repo docs
 INTERNAL_LEAK_RE = re.compile(r"(?:/Users/[A-Za-z0-9._-]+/|\d{7,11}@qq\.com|192\.168\.\d+\.\d+)")
@@ -44,6 +44,20 @@ def _extract_night_shift_actions(mcp_path: pathlib.Path) -> list[str]:
 
 
 class TestDocsHygiene(unittest.TestCase):
+    def test_current_release_and_preview_links(self) -> None:
+        tree = ast.parse((REPO_ROOT / "scripts/version.py").read_text(encoding="utf-8"))
+        version = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                       and getattr(n.targets[0], "id", "") == "OMNI_VERSION")
+        for path in ("README.md", "README.zh-CN.md", "SKILL.md", "QUICKSTART_TRIAL.md",
+                     "references/cli-and-capabilities-ref.md"):
+            text = (REPO_ROOT / path).read_text(encoding="utf-8")
+            self.assertIn("v" + version, text, path)
+            for target in re.findall(r"(?:releases/tag/v|tianshu-pilot-v|Release-v)([0-9]+[.][0-9]+[.][0-9]+)", text):
+                self.assertEqual(target, version, path)
+            if path.startswith("README"):
+                self.assertIn("docs/assets/social-preview.png", text)
+                self.assertIn("docs/assets/desktop-light.png", text)
+
     def test_no_stale_versions_or_internal_leaks(self) -> None:
         violations = []
         for rel in PUBLIC_DOCS:

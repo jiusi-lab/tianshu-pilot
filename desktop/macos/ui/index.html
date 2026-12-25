@@ -25,27 +25,27 @@
 <style>
 :root {
   color-scheme: light dark;
-  /* Unified Mark-III VisionOS × Stark Adaptive Optical Crystal Tokens */
-  --shell-top: light-dark(rgba(252, 254, 255, 0.985), rgba(10, 17, 30, 0.94));
-  --shell-bot: light-dark(rgba(239, 245, 254, 0.975), rgba(6, 11, 21, 0.91));
-  --shell-border: light-dark(rgba(14, 116, 144, 0.24), rgba(148, 214, 255, 0.22));
+  /* Desktop palette, shared by the command deck and its popovers. */
+  --shell-top: light-dark(#f5fbff, #0a192c);
+  --shell-bot: light-dark(#edf5fc, #040a15);
+  --shell-border: light-dark(#a8c6d7, #2a536a);
   --shell-inset: light-dark(rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.14));
   --sheen-gold: light-dark(rgba(217, 119, 6, 0.085), rgba(251, 191, 36, 0.075));
   --sheen-cyan: light-dark(rgba(2, 132, 199, 0.09), rgba(56, 189, 248, 0.09));
   --fil-gold: light-dark(rgba(217, 119, 6, 0.88), rgba(251, 191, 36, 0.92));
   --fil-cyan: light-dark(rgba(2, 132, 199, 0.74), rgba(56, 189, 248, 0.78));
-  --filament: linear-gradient(90deg, var(--fil-gold) 0%, var(--fil-cyan) 54%, transparent 100%);
+  --filament: linear-gradient(90deg, transparent, var(--fil-cyan) 32%, var(--fil-gold) 52%, var(--fil-cyan) 69%, transparent);
 
   --surface-recessed: light-dark(rgba(15, 23, 42, 0.042), rgba(3, 7, 18, 0.56));
-  --cmd-well-bg: light-dark(rgba(255, 255, 255, 0.88), rgba(3, 8, 19, 0.62));
+  --cmd-well-bg: light-dark(#ffffff, #030d1c);
   --cmd-well-drop: light-dark(rgba(15, 23, 42, 0.05), rgba(0, 0, 0, 0.35));
   --cmd-well-inset: light-dark(rgba(15, 23, 42, 0.04), rgba(0, 0, 0, 0.44));
   --cmd-well-shadow: 0 1px 2px var(--cmd-well-drop), inset 0 1px 2px var(--cmd-well-inset);
   --surface: light-dark(rgba(255, 255, 255, 0.78), rgba(15, 24, 42, 0.50));
   --surface-hover: light-dark(rgba(255, 255, 255, 0.96), rgba(24, 38, 64, 0.68));
   --surface-active: light-dark(#ffffff, rgba(30, 48, 78, 0.86));
-  --surface-elevated: light-dark(#ffffff, #0c1424);
-  --surface-elevated-2: light-dark(#f8fbff, #121d33);
+  --surface-elevated: light-dark(#fcfeff, #0a182b);
+  --surface-elevated-2: light-dark(#edf6fc, #11263d);
   --tile-drop: light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.26));
   --tile-hi: light-dark(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.07));
   --tile-shadow: 0 1px 3px var(--tile-drop), inset 0 1px 0 var(--tile-hi);
@@ -57,23 +57,23 @@
   --border-subtle: light-dark(rgba(15, 23, 42, 0.08), rgba(148, 214, 255, 0.095));
   --border-strong: light-dark(rgba(2, 132, 199, 0.34), rgba(56, 189, 248, 0.36));
 
-  --text: light-dark(#0f172a, #f8fafc);
-  --text-2: light-dark(#334155, #cbd5e1);
-  --muted: light-dark(#64748b, #94a3b8);
-  --placeholder: light-dark(#64748b, #8b9bb4);
+  --text: light-dark(#0c243a, #ecf8ff);
+  --text-2: light-dark(#294960, #c1d9e7);
+  --muted: light-dark(#4d687c, #9bb7ca);
+  --placeholder: light-dark(#526d80, #93adbf);
 
-  --emerald: light-dark(#059669, #34d399);
-  --emerald-ink: light-dark(#047857, #a7f3d0);
+  --emerald: light-dark(#007866, #54dec5);
+  --emerald-ink: light-dark(#006456, #a0f1dc);
   --emerald-soft: light-dark(rgba(5, 150, 105, 0.10), rgba(52, 211, 153, 0.14));
   --emerald-line: light-dark(rgba(5, 150, 105, 0.34), rgba(52, 211, 153, 0.36));
 
-  --cyan: light-dark(#0284c7, #38bdf8);
-  --cyan-ink: light-dark(#0369a1, #bae6fd);
-  --cyan-soft: light-dark(rgba(2, 132, 199, 0.10), rgba(56, 189, 248, 0.14));
-  --cyan-line: light-dark(rgba(2, 132, 199, 0.34), rgba(56, 189, 248, 0.40));
+  --cyan: light-dark(#00698b, #66def8);
+  --cyan-ink: light-dark(#005d80, #9decff);
+  --cyan-soft: light-dark(rgba(2, 119, 160, .082), rgba(83, 206, 255, .105));
+  --cyan-line: light-dark(rgba(5, 113, 146, .34), rgba(94, 218, 247, .42));
 
-  --gold: light-dark(#d97706, #fbbf24);
-  --gold-ink: light-dark(#b45309, #fde68a);
+  --gold: light-dark(#a45a00, #ffd18a);
+  --gold-ink: light-dark(#884608, #ffdea3);
   --gold-soft: light-dark(rgba(217, 119, 6, 0.10), rgba(251, 191, 36, 0.14));
   --gold-line: light-dark(rgba(217, 119, 6, 0.34), rgba(251, 191, 36, 0.38));
 
@@ -90,23 +90,23 @@
   --violet-soft: light-dark(rgba(124, 58, 237, 0.10), rgba(167, 139, 250, 0.15));
   --violet-line: light-dark(rgba(124, 58, 237, 0.30), rgba(167, 139, 250, 0.35));
 
-  --cta-top: light-dark(#0f1d33, #7dd3fc);
-  --cta-bot: light-dark(#081120, #38bdf8);
-  --cta-hover-top: light-dark(#0b3456, #bae6fd);
-  --cta-hover-bot: light-dark(#0a1e38, #7dd3fc);
+  --cta-top: light-dark(#116284, #a4f0ff);
+  --cta-bot: light-dark(#034967, #60d9f5);
+  --cta-hover-top: light-dark(#007198, #c8f7ff);
+  --cta-hover-bot: light-dark(#075476, #79e6ff);
   --cta-bg: linear-gradient(180deg, var(--cta-top) 0%, var(--cta-bot) 100%);
   --cta-bg-hover: linear-gradient(180deg, var(--cta-hover-top) 0%, var(--cta-hover-bot) 100%);
   --cta-ink: light-dark(#f8fafc, #04111f);
   --cta-border: light-dark(rgba(56, 189, 248, 0.40), rgba(224, 242, 254, 0.58));
-  --cta-drop: light-dark(rgba(15, 23, 42, 0.22), rgba(56, 189, 248, 0.28));
+  --cta-drop: light-dark(rgba(2, 45, 70, .17), rgba(0, 150, 206, .20));
   --cta-hi: light-dark(rgba(186, 230, 253, 0.28), rgba(255, 255, 255, 0.65));
   --cta-shadow: 0 2px 10px var(--cta-drop), inset 0 1px 0 var(--cta-hi);
-  --mark-top: light-dark(rgba(255, 255, 255, 0.98), rgba(15, 28, 52, 0.94));
-  --mark-bot: light-dark(rgba(224, 242, 254, 0.74), rgba(10, 18, 34, 0.86));
-  --mark-drop: light-dark(rgba(2, 132, 199, 0.14), rgba(56, 189, 248, 0.20));
-  --hud-g1: light-dark(rgba(217, 119, 6, 0.11), rgba(251, 191, 36, 0.14));
-  --hud-g2: light-dark(rgba(2, 132, 199, 0.11), rgba(56, 189, 248, 0.14));
-
+  --sky: light-dark(#c8edfb, #0b3a58);
+  --sky-edge: light-dark(#deeff9, #071a31);
+  --horizon: light-dark(#fafdff, #0c2035);
+  --sky-line: light-dark(#b6d3e3, #21415b);
+  --starlight: light-dark(#fffbeb, #fffcec);
+  --ice: light-dark(#087a9c, #a0f5ff);
   --focus-ring: light-dark(rgba(2, 132, 199, 0.65), rgba(56, 189, 248, 0.72));
   --scrim-bg: light-dark(rgba(15, 23, 42, 0.22), rgba(4, 8, 16, 0.58));
   --scroll-thumb: light-dark(rgba(15, 23, 42, 0.18), rgba(148, 214, 255, 0.20));
@@ -161,14 +161,14 @@ button:active:not(:disabled) { transform: scale(0.98); }
   position: relative;
   transition: border-color 180ms var(--ease);
 }
-/* Signature Mark-III 1.5px Gold-to-Cyan Top Optical Specular Filament */
+/* Fine reflected edge along the top of the window. */
 .shell::before {
   content: "";
   position: absolute;
   top: 0;
-  left: 24px;
-  right: 56px;
-  height: 1.5px;
+  left: 12%;
+  right: 12%;
+  height: 1px;
   background: var(--filament);
   pointer-events: none;
   z-index: 6;
@@ -179,23 +179,6 @@ button:active:not(:disabled) { transform: scale(0.98); }
     linear-gradient(155deg, var(--shell-top) 0%, var(--shell-bot) 100%);
   border-color: var(--cyan-line);
 }
-
-/* Compact Dynamic-Island Pill Mode */
-body.compact .expanded-only { display: none !important; }
-body:not(.compact) .compact-only { display: none !important; }
-
-.compact-wrap {
-  display: flex; flex-direction: column; width: 100%; height: 100%;
-}
-.compact-bar {
-  height: 52px; padding: 0 13px;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  cursor: grab; flex-shrink: 0;
-}
-body.compact.voice-expanded .compact-bar { height: 44px; }
-.compact-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-.compact-left .status-pill { max-width: none; flex: 1; min-width: 0; }
-.compact-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
 .icon-btn.voice-on {
   background: var(--emerald-soft);
@@ -208,76 +191,33 @@ body.compact.voice-expanded .compact-bar { height: 44px; }
   color: var(--emerald-ink);
 }
 
-/* Compact Dynamic-Island Live Voice Caption Strip */
-.compact-voice-strip {
-  display: none;
-  margin: 0 10px 9px;
-  padding: 5px 7px 5px 10px;
-  height: 34px;
-  border-radius: 9px;
-  background: var(--cmd-well-bg);
-  border: 1px solid var(--border);
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-body.compact.voice-expanded .compact-voice-strip { display: flex; }
-.cv-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; cursor: pointer; }
-.cv-wave {
-  display: inline-flex; align-items: center; gap: 2px; height: 12px; flex-shrink: 0;
-}
-.cv-wave i {
-  display: block; width: 2px; height: 5px; border-radius: 2px; background: var(--emerald);
-  transition: height 120ms var(--ease), background 120ms var(--ease);
-}
-.cv-wave.hearing i { background: var(--cyan); animation: cvBar 0.72s ease-in-out infinite alternate; }
-.cv-wave.hearing i:nth-child(2) { animation-delay: 0.16s; }
-.cv-wave.hearing i:nth-child(3) { animation-delay: 0.32s; }
-@keyframes cvBar {
-  from { height: 4px; opacity: 0.55; }
-  to { height: 12px; opacity: 1; }
-}
-.cv-text {
-  font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  min-width: 0; flex: 1; font-weight: 450;
-}
-.cv-text.placeholder { color: var(--muted); font-weight: 400; }
-.cv-run-btn {
-  display: none; height: 22px; padding: 0 9px; border-radius: 6px;
-  border: 1px solid var(--cta-border); background: var(--cta-bg); color: var(--cta-ink);
-  font-size: 11px; font-weight: 650; cursor: pointer; flex-shrink: 0;
-  transition: background 140ms var(--ease), transform 120ms var(--ease);
-}
-.cv-run-btn:hover { background: var(--cta-bg-hover); }
-.cv-run-btn.show { display: inline-flex; align-items: center; gap: 3px; }
-
-/* Expanded Header — Mark-III Precision Optical Chrome */
+/* Window chrome */
 .header {
-  height: 44px; padding: 0 13px;
+  height: 52px; padding: 0 16px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   border-bottom: 1px solid var(--border-subtle);
   cursor: grab;
   flex-shrink: 0;
 }
 .brand-group { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }
-.brand-mark {
-  width: 24px; height: 24px; border-radius: 7px;
-  background: linear-gradient(145deg, var(--mark-top), var(--mark-bot));
-  border: 1px solid light-dark(rgba(2, 132, 199, 0.28), rgba(56, 189, 248, 0.34));
-  box-shadow: 0 1px 6px var(--mark-drop), inset 0 1px 0 var(--tile-hi);
-  display: grid; place-items: center; flex-shrink: 0;
-}
-.shell.remote-active .brand-mark {
-  background: var(--cyan-soft); border-color: var(--cyan-line);
-}
+.brand-mark { display: grid; place-items: center; flex-shrink: 0; color: var(--cyan); }
 .brand-name {
-  font-size: 13px; font-weight: 700; letter-spacing: -0.01em;
+  font-size: 17px; font-weight: 650; letter-spacing: .075em;
   color: var(--text); white-space: nowrap; flex-shrink: 0;
-  display: inline-flex; align-items: baseline; gap: 5px;
+  display: inline-flex; align-items: baseline; gap: 7px;
 }
-.brand-en {
-  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
-  letter-spacing: 0.08em; color: var(--muted);
+.brand-en { font-size: 11px; font-weight: 650; letter-spacing: .15em; color: var(--cyan-ink); }
+#hStatus, #remoteScopeTxt, #browserScopeTxt, #rbLabel, .rb-meta {
+  min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+#remoteScopeTxt { max-width: 121px; }
+#browserScopeTxt { max-width: 140px; }
+.rb-meta { max-width: 45%; }
+#chipDaemon { margin-left: auto; }
+#hideBtn:hover { background: var(--rose-soft); border-color: var(--rose-line); color: var(--rose-ink); }
+button:disabled { cursor: default; }
+button:focus-visible, .form-input:focus-visible, .mini-input:focus-visible, .mini-select:focus-visible {
+  outline: 2px solid var(--cyan); outline-offset: 1px;
 }
 .header-sep {
   width: 1px; height: 12px; background: var(--border); flex-shrink: 0;
@@ -302,7 +242,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 .health-strip { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
 .h-chip {
   display: inline-flex; align-items: center; gap: 4px;
-  height: 24px; padding: 0 6.5px; border-radius: 7px;
+  height: 27px; padding: 0 7px; border-radius: 7px;
   font-size: 11px; font-weight: 550;
   background: transparent; border: 1px solid transparent;
   color: var(--muted); cursor: pointer; white-space: nowrap; flex-shrink: 0;
@@ -336,7 +276,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 }
 #chipVp.active svg { color: var(--emerald); }
 #chipHud.active {
-  background: linear-gradient(135deg, var(--hud-g1), var(--hud-g2));
+  background: var(--cyan-soft);
   border-color: var(--cyan-line);
   color: var(--cyan-ink);
   box-shadow: none;
@@ -349,7 +289,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 }
 
 .icon-btn {
-  width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
+  width: 28px; height: 28px; padding: 0; border-radius: 7px; flex-shrink: 0;
   border: 1px solid transparent; background: transparent; color: var(--muted);
   display: grid; place-items: center; cursor: pointer;
   transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
@@ -359,7 +299,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 
 /* Command Input Deck — Spotlight Hero */
 .cmd-deck {
-  padding: 12px 14px 10px;
+  padding: 12px 17px 10px;
   display: flex; flex-direction: column; gap: 9px;
   border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
@@ -367,26 +307,28 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 }
 .cmd-row {
   display: flex; align-items: center; gap: 8px;
-  height: 46px;
+  height: 52px;
   background: var(--cmd-well-bg);
-  border: 1px solid var(--border);
+  border: 1px solid var(--cyan-line);
   border-radius: 12px;
   padding: 5px 6px 5px 12px;
   box-shadow: var(--cmd-well-shadow);
   transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
 }
 .cmd-row:focus-within {
-  border-color: var(--cyan-line);
+  border-color: var(--cyan);
   box-shadow: var(--cmd-well-shadow), 0 0 0 3px var(--cyan-soft);
 }
 .shell.remote-active .cmd-row:focus-within {
   border-color: var(--cyan);
   box-shadow: var(--cmd-well-shadow), 0 0 0 3px var(--cyan-soft);
 }
-#cmdPromptIc { color: var(--cyan); flex-shrink: 0; }
+#cmdPromptIc { color: var(--cyan); flex-shrink: 0; width: 18px; height: 18px; }
+#runBtn, #stopBtn { height: 36px; min-width: 75px; font-size: 13px; }
+#stopBtn { background: var(--rose); color: light-dark(white, #340817); }
 .cmd-input {
   flex: 1; min-width: 0; background: transparent; border: none; outline: none;
-  color: var(--text); font-size: 13.5px; font-weight: 450; font-family: var(--font);
+  color: var(--text); font-size: 14px; font-weight: 450; font-family: var(--font);
   letter-spacing: -0.005em;
 }
 .cmd-input:focus-visible { outline: none; }
@@ -396,7 +338,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
   position: relative; display: flex; align-items: center; flex-shrink: 0;
 }
 .app-input {
-  width: 112px; height: 28px;
+  width: 115px; height: 30px;
   background: var(--surface-recessed);
   border: 1px solid var(--border-subtle);
   border-radius: 7px; padding: 0 8px; color: var(--text-2);
@@ -435,7 +377,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
   border-color: rgba(186, 230, 253, 0.45);
 }
 .btn.danger { background: #e11d48; color: #fff; border-color: transparent; font-weight: 650; }
-.btn.danger:hover { background: #f43f5e; color: #fff; }
+.btn.danger:hover:not(:disabled) { background: #be123c; color: #fff; }
 .btn.amber { background: var(--gold-soft); color: var(--gold-ink); border-color: var(--gold-line); font-weight: 600; }
 .btn.amber:hover:not(:disabled) { border-color: var(--gold); }
 .btn.tint-cyan { color: var(--cyan-ink); border-color: var(--cyan-line); background: var(--cyan-soft); }
@@ -460,23 +402,13 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
   min-width: 0;
 }
 .scope-btn {
-  height: 24px; padding: 0 7px; border-radius: 7px; border: 1px solid transparent; background: transparent;
+  height: 26px; padding: 0 8px; min-width: 0; border-radius: 6px; border: 1px solid transparent; background: transparent;
   color: var(--muted); font-size: 11.5px; font-weight: 550; cursor: pointer;
   display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
   transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
 }
 .scope-btn:hover { color: var(--text-2); }
-.scope-btn.active-local {
-  background: var(--surface-active);
-  border-color: var(--border);
-  color: var(--text);
-  box-shadow: var(--tile-shadow);
-}
-.scope-btn.active-browser {
-  background: var(--violet-soft);
-  border-color: var(--violet-line);
-  color: var(--violet-ink);
-}
+.scope-btn.active-local, .scope-btn.active-browser,
 .scope-btn.active-remote, .scope-btn.open-pop {
   background: var(--cyan-soft);
   border-color: var(--cyan-line);
@@ -597,7 +529,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 }
 .remote-banner.show { display: flex; }
 .rb-left { display: flex; align-items: center; gap: 7px; color: var(--cyan-ink); font-weight: 550; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rb-meta { font-family: var(--mono); font-size: 10.5px; color: var(--cyan-ink); flex-shrink: 0; }
+.rb-meta { font-family: var(--mono); font-size: 11px; color: var(--cyan-ink); flex-shrink: 0; }
 
 /* Unified Toolbar Popover Sheet System (Consistent Anchor, Width, Breathing Room & Trigger Caret) */
 .popover-scrim {
@@ -616,7 +548,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
   left: 50%;
   margin-left: -274px;
   width: 548px;
-  max-height: 440px;
+  --list-room: max(110px, min(438px, calc(100vh - var(--deck-bottom, 199px) - 12px)));
   overflow: visible;
   background: var(--surface-elevated);
   border: 1px solid var(--border);
@@ -625,8 +557,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
   z-index: 46;
   transform-origin: top center;
 }
-.remote-popover.form-open { max-height: 440px; }
-.remote-popover.form-open .pop-scroll { max-height: 438px; padding: 11px 12px; }
+.remote-popover.form-open .pop-scroll { padding: 11px 12px; }
 .remote-popover.form-open .rp-list-view { display: none; }
 .remote-popover::before,
 .browser-popover::before {
@@ -644,7 +575,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
   z-index: 2;
 }
 .pop-scroll {
-  max-height: 438px;
+  max-height: var(--list-room);
   overflow-y: auto;
   overflow-x: hidden;
   padding: 12px 13px;
@@ -688,7 +619,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .browser-tile .node-sub {
-  font-size: 10px; color: var(--muted); margin-top: 1px;
+  font-size: 11px; color: var(--muted); margin-top: 1px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .browser-popover .node-row { padding: 7px 9px; margin-bottom: 5px; }
@@ -698,13 +629,13 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 .browser-popover .node-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 286px; }
 .br-badge {
   width: 26px; height: 24px; border-radius: 7px; display: grid; place-items: center;
-  font-size: 10px; font-weight: 700; font-family: var(--mono); flex-shrink: 0;
+  font-size: 11px; font-weight: 700; font-family: var(--mono); flex-shrink: 0;
   background: var(--violet-soft); color: var(--violet-ink); border: 1px solid var(--violet-line);
 }
 .br-badge.desktop { background: var(--emerald-soft); color: var(--emerald-ink); border-color: var(--emerald-line); }
 .br-badge.web { background: var(--cyan-soft); color: var(--cyan-ink); border-color: var(--cyan-line); }
 .pop-sec {
-  font-size: 11px; font-weight: 600; letter-spacing: 0.01em;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
   color: var(--muted); padding: 2px 4px 6px;
   display: flex; justify-content: space-between; align-items: center;
 }
@@ -732,7 +663,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 .node-meta { min-width: 0; flex: 1; }
 .os-badge {
   width: 34px; height: 26px; border-radius: 7px; display: grid; place-items: center;
-  font-size: 9.5px; font-weight: 700; font-family: var(--mono); letter-spacing: 0.01em; flex-shrink: 0;
+  font-size: 11px; font-weight: 700; font-family: var(--mono); letter-spacing: 0.01em; flex-shrink: 0;
 }
 .os-windows { background: var(--cyan-soft); color: var(--cyan-ink); border: 1px solid var(--cyan-line); }
 .os-linux { background: var(--gold-soft); color: var(--gold-ink); border: 1px solid var(--gold-line); }
@@ -741,9 +672,9 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 .os-ios { background: rgba(59,130,246,.13); color: #1d4ed8; border: 1px solid rgba(37,99,235,.34); }
 @media (prefers-color-scheme: dark) { .os-ios { background: rgba(96,165,250,.15); color: #93c5fd; border-color: rgba(147,197,253,.35); } }
 .node-name { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
-.node-sub { font-size: 10.5px; color: var(--muted); font-family: var(--mono); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.node-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
 .node-r { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-.lat { font-size: 10.5px; font-family: var(--mono); color: var(--emerald-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lat { font-size: 11px; font-family: var(--mono); color: var(--emerald-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lat.off { color: var(--muted); }
 .del-node, .edit-node {
   border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer;
@@ -755,12 +686,12 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 .edit-node:hover { color: var(--cyan-ink); background: var(--cyan-soft); border-color: var(--cyan-line); }
 .key-node {
   border: 1px solid var(--gold-line); background: var(--gold-soft); color: var(--gold-ink);
-  cursor: pointer; font-size: 10px; font-weight: 650; padding: 2px 6px; border-radius: 5px; height: 22px;
+  cursor: pointer; font-size: 11px; font-weight: 650; padding: 2px 6px; border-radius: 5px; height: 22px;
   display: inline-flex; align-items: center;
 }
 .key-node:hover { filter: brightness(0.96); }
 .auth-chip {
-  font-size: 9.5px; font-weight: 650; padding: 1px 5px; border-radius: 5px;
+  font-size: 11px; font-weight: 650; padding: 1px 5px; border-radius: 5px;
   font-family: var(--mono); letter-spacing: 0.01em; margin-left: 5px; vertical-align: middle;
   border: 1px solid var(--border); color: var(--muted); background: var(--surface);
 }
@@ -769,32 +700,33 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 .auth-chip.key { color: var(--emerald-ink); border-color: var(--emerald-line); background: var(--emerald-soft); }
 .pending-strip {
   display: none; align-items: center; justify-content: flex-end; gap: 6px;
-  margin-top: 6px; padding: 0 2px;
+  margin: -3px 0; padding: 0 2px;
 }
 .pending-strip.show { display: flex; }
+.deferred-choice { display: inline-flex; gap: 7px; align-items: center; font-size: 12px; color: var(--text); }
+.deferred-choice[hidden] { display: none; }
+#deferredNotice { color: var(--rose-ink); font-size: 12px; }
+#deferredNotice:empty { display: none; }
 .deferred-group {
-  display: inline-flex; align-items: stretch; border-radius: 7px; overflow: hidden;
-  border: 1px solid var(--emerald-line); background: var(--emerald-soft);
+  display: inline-flex; gap: 5px; align-items: center;
 }
-.deferred-group .btn { border: none !important; border-radius: 0 !important; background: transparent !important; height: 24px; }
-.deferred-group .btn:hover { background: rgba(5, 150, 105, 0.14) !important; }
 .deferred-group .def-clear-btn {
-  width: 22px; padding: 0; border-left: 1px solid var(--emerald-line) !important;
+  width: 28px; padding: 0; color: var(--muted);
   display: inline-flex; align-items: center; justify-content: center;
 }
-.deferred-group .def-clear-btn:hover { background: var(--rose-soft) !important; color: var(--rose-ink) !important; }
+.deferred-group .def-clear-btn:hover { background: var(--rose-soft); color: var(--rose-ink); border-color: var(--rose-line); }
 .adv-policy-grid {
   display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0;
 }
 .policy-pill { height: 24px; padding: 0 9px; font-size: 11px; }
 .pill-toggle:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
-.policy-hint { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.add-hint { font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+.policy-hint { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.add-hint { font-size: 12px; color: var(--muted); line-height: 1.35; }
 .pw-wrap { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
 .pw-wrap .mini-input { width: 100%; padding-right: 52px; }
 .pw-wrap .mini-pw-btn {
   position: absolute; right: 4px; border: none; background: transparent; color: var(--muted);
-  cursor: pointer; font-size: 10.5px; padding: 2px 4px; border-radius: 4px;
+  cursor: pointer; font-size: 11px; padding: 2px 4px; border-radius: 4px;
 }
 .pw-wrap .mini-pw-btn:hover { color: var(--text); background: var(--surface-hover); }
 .pw-wrap .mini-pw-clr { right: 24px; color: var(--rose-ink); }
@@ -849,17 +781,20 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 .jev-alert.show { display: flex; }
 .jev-alert-body { min-width: 0; }
 .jev-alert-title { font-size: 12px; font-weight: 650; color: var(--gold-ink); display: flex; align-items: center; gap: 6px; }
-.jev-alert-desc { font-size: 11px; color: var(--text-2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jev-alert-desc {
+  font-size: 11px; color: var(--text-2); margin-top: 2px; line-height: 15px;
+  max-height: 30px; overflow-y: auto; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text;
+}
 
-/* Navigation Tabs — Optical Gold-Cyan Active Hairline */
+/* Navigation and health indicators */
 .nav-tabs {
   display: flex; align-items: center; gap: 4px;
-  padding: 5px 14px 0; border-bottom: 1px solid var(--border-subtle);
+  padding: 2px 17px 0; border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
 }
 .tab-btn {
   position: relative;
-  padding: 6px 10px 8px; border: none; background: transparent;
+  padding: 9px 11px 10px; border: none; background: transparent;
   color: var(--muted); font-size: 12px; font-weight: 550; cursor: pointer;
   margin-bottom: -1px;
   display: inline-flex; align-items: center; gap: 5px;
@@ -868,17 +803,17 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 .tab-btn::after {
   content: "";
   position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; border-radius: 2px;
-  background: linear-gradient(90deg, var(--gold), var(--cyan));
+  background: var(--cyan);
   opacity: 0; transform: scaleX(0.5);
   transition: opacity 160ms var(--ease), transform 180ms var(--ease);
 }
 .tab-btn:hover { color: var(--text-2); }
-.tab-btn.active { color: var(--text); font-weight: 650; }
+.tab-btn.active { color: var(--cyan-ink); font-weight: 650; }
 .tab-btn.active::after { opacity: 1; transform: scaleX(1); }
 .shell.remote-active .tab-btn.active::after { background: var(--cyan); }
 
 .body-pane {
-  flex: 1; padding: 12px 14px 14px; overflow-y: auto;
+  flex: 1; min-height: 0; padding: 13px 17px 10px; overflow-y: auto;
 }
 .body-pane::-webkit-scrollbar,
 .remote-popover::-webkit-scrollbar,
@@ -900,57 +835,72 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 
-/* Quick Actions Grid — Mark-III Precision Optical Tiles */
+/* Command activity and local shortcuts */
+#tab-control.active { display: flex; flex-direction: column; gap: 10px; }
 .quick-grid {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 3px 0; gap: 6px;
 }
 .quick-item {
-  display: flex; align-items: center; gap: 11px;
-  padding: 11px 12px; border-radius: 11px;
-  background: var(--surface); border: 1px solid var(--border-subtle);
-  box-shadow: var(--tile-shadow);
-  cursor: pointer; text-align: left; color: var(--text);
-  transition: background 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease), transform 120ms var(--ease);
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  padding: 10px 6px; border-radius: 9px; align-items: center;
+  background: transparent; border: 1px solid transparent;
+  cursor: pointer; text-align: center; color: var(--text);
+  transition: background 150ms var(--ease), border-color 150ms var(--ease);
 }
-.quick-item:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-strong);
+.quick-item:hover:not(:disabled), .quick-item:focus-visible {
+  background: var(--surface-hover); border-color: var(--border);
 }
-.q-ic {
-  width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
-  background: var(--cyan-soft);
-  border: 1px solid light-dark(rgba(2, 132, 199, 0.16), rgba(56, 189, 248, 0.18));
-  display: grid; place-items: center; color: var(--cyan-ink);
-  transition: color 150ms var(--ease), background 150ms var(--ease), border-color 150ms var(--ease);
-}
-.quick-item:hover .q-ic {
-  color: var(--gold-ink);
-  background: var(--gold-soft);
-  border-color: var(--gold-line);
-}
-.shell.remote-active .q-ic { color: var(--cyan-ink); background: var(--cyan-soft); }
-.q-title { font-size: 12.5px; font-weight: 620; color: var(--text); letter-spacing: -0.01em; }
-.q-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+.quick-item:disabled { opacity: .55; cursor: default; }
+.quick-item > div { min-width: 0; max-width: 100%; }
+.q-ic { display: grid; place-items: center; color: var(--cyan); }
+.q-ic svg { width: 21px; height: 21px; stroke-width: 1.65; }
+.quick-item:hover:not(:disabled) .q-ic { color: var(--gold); }
+.q-title, .q-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.q-title { font-size: 13px; line-height: 19px; font-weight: 600; }
+.q-sub { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 15px; }
 
-/* Live Telemetry Footer Strip */
+/* The map yields to long replies, alerts and real timing data. */
 .telemetry-box {
-  margin-top: 10px; padding: 10px 12px; border-radius: 11px;
-  background: var(--surface-recessed); border: 1px solid var(--border-subtle);
+  position: relative; isolation: isolate; overflow: hidden;
+  order: -1; display: flex; flex-direction: column; justify-content: center;
+  min-height: 102px; border-radius: 12px; padding: 14px 18px;
+  background: radial-gradient(ellipse 46% 155% at 82% 46%,var(--sky),transparent),
+              linear-gradient(105deg,var(--horizon),var(--sky-edge));
+  border: 1px solid var(--sky-line);
 }
+.sky-map {
+  position: absolute; z-index: -1; right: -7px; top: 50%;
+  transform: translateY(-50%); width: 49%; pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, black 16%);
+}
+.orbit-track { transform-origin: 0 0; }
+.executing .orbit-track { animation: track 7s linear infinite; }
+@keyframes track { to { transform: rotate(360deg); } }
 .tel-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tel-msg {
-  font-size: 12px; font-family: var(--font); color: var(--text-2); line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  word-break: break-word;
+  min-width: 0; font-size: 13px; color: var(--text); line-height: 1.55;
+  user-select: text; -webkit-user-select: text; cursor: text;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  max-height: 62px; overflow-y: auto;
 }
-.wf-mini {
-  display: flex; height: 4px; border-radius: 999px; overflow: hidden; gap: 1px;
-  background: var(--border-subtle); margin-top: 9px;
+.telemetry-box.ready .tel-msg { font-size: 17px; font-weight: 600; letter-spacing: .02em; }
+.telemetry-box.ready .tel-top, .tel-hint { max-width: 55%; }
+.telemetry-box.ready #telTag, .telemetry-box:not(.ready) .tel-hint { display: none; }
+.telemetry-box:not(.ready) .sky-map { opacity: .1; }
+.tel-hint { margin-top: 10px; font-size: 12px; color: var(--text-2); line-height: 20px; }
+.tel-hint kbd {
+  display: inline-block; line-height: 18px; font: inherit; font-size: 11px; padding: 0 5px;
+  border-radius: 4px; border: 1px solid var(--sky-line); color: var(--cyan-ink);
+  background: var(--cyan-soft); margin-right: 4px;
 }
+.telemetry-box:has(.wf-legend:not(:empty)) { padding-block: 8px; }
+.telemetry-box:has(.wf-legend:not(:empty)) .tel-msg { line-height: 1.5; max-height: 3em; }
+.wf-mini:empty, .wf-legend:empty { display: none; }
+.wf-mini { display: flex; height: 4px; border-radius: 3px; overflow: hidden; gap: 1px; margin-top: 6px; }
 .wf-legend {
-  display: flex; flex-wrap: wrap; gap: 10px; margin-top: 7px;
-  font-size: 10.5px; font-family: var(--mono); color: var(--muted); font-variant-numeric: tabular-nums;
+  display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 5px; line-height: 14px;
+  font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums;
 }
 
 /* Grouped Inset Lists (macOS Sequoia Settings Style for History & Doctor) */
@@ -975,7 +925,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .row-meta {
-  font-size: 10.5px; color: var(--muted); font-family: var(--mono); margin-top: 1px;
+  font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 1px;
   font-variant-numeric: tabular-nums;
 }
 .row-sub {
@@ -989,7 +939,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 .row-reason.warn { color: var(--gold-ink); }
 .row-reason.err { color: var(--rose-ink); }
 .tag {
-  padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 650;
+  padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 650;
   letter-spacing: 0.03em; font-family: var(--mono); flex-shrink: 0;
 }
 .tag.PASS { background: var(--emerald-soft); color: var(--emerald-ink); border: 1px solid var(--emerald-line); }
@@ -1045,13 +995,13 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 .model-opt:hover { background: var(--surface-recessed); color: var(--text); }
 .model-opt.selected { background: var(--cyan-soft); border-color: var(--cyan-line); color: var(--cyan-ink); font-weight: 600; }
 .model-opt-badges { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-.m-badge { font-size: 9.5px; padding: 1px 5px; border-radius: 4px; font-weight: 600; font-family: var(--font); }
+.m-badge { font-size: 11px; padding: 1px 5px; border-radius: 4px; font-weight: 600; font-family: var(--font); }
 .m-badge.vis { background: var(--cyan-soft); color: var(--cyan-ink); }
 .m-badge.st { background: var(--emerald-soft); color: var(--emerald-ink); }
 
 .security-note {
   display: flex; align-items: center; gap: 7px; margin-bottom: 10px;
-  padding: 6px 10px; border-radius: 8px; font-size: 11px; color: var(--muted);
+  padding: 6px 10px; border-radius: 8px; font-size: 12px; color: var(--text-2);
   background: var(--surface-recessed); border: 1px solid var(--border-subtle);
 }
 .security-note svg { color: var(--emerald); flex-shrink: 0; }
@@ -1069,64 +1019,30 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
 .adv-details[open] summary { color: var(--text-2); margin-bottom: 9px; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
 </head>
 <body>
 <div class="shell" id="appShell">
 
-  <!-- Compact Dynamic-Island Pill Mode -->
-  <div class="compact-wrap compact-only">
-    <div class="compact-bar" id="compactDrag">
-      <div class="compact-left">
-        <div class="brand-mark">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(32 12 12)" stroke="var(--cyan)" stroke-width="1.6"/>
-            <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-32 12 12)" stroke="var(--gold)" stroke-width="1.5"/>
-            <circle cx="12" cy="12" r="2.6" fill="var(--gold)"/>
-          </svg>
-        </div>
-        <span class="brand-name">天枢</span>
-        <span class="status-pill"><span id="cDot" class="dot idle"></span><span id="cStatus">就绪 · 后台免抢</span></span>
-      </div>
-      <div class="compact-right">
-        <button class="icon-btn" id="cVoiceBtn" title="开关端侧语音唤醒">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        </button>
-        <button class="btn sm primary" id="expandBtn">展开</button>
-        <button class="icon-btn" id="cHideBtn" title="收进菜单栏">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="compact-voice-strip" id="compactVoiceStrip">
-      <div class="cv-left" id="compactVoiceClick" title="点击展开完整面板编辑指令">
-        <span class="cv-wave" id="cVoiceWave"><i></i><i></i><i></i></span>
-        <span class="cv-text placeholder" id="cVoiceText">端侧语音监听中 · 直接说话实时显示，喊「天枢 + 指令」自动执行</span>
-      </div>
-      <button class="cv-run-btn" id="cVoiceRunBtn" type="button" title="直接执行刚才识别到的语音指令">▶ 执行</button>
-    </div>
-  </div>
-
   <!-- Expanded Header Bar -->
-  <div class="header expanded-only" id="headerDrag">
+  <div class="header" id="headerDrag">
     <div class="brand-group">
-      <div class="brand-mark">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-          <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(32 12 12)" stroke="var(--cyan)" stroke-width="1.6"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-32 12 12)" stroke="var(--gold)" stroke-width="1.5"/>
-          <circle cx="12" cy="12" r="2.6" fill="var(--gold)"/>
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="12.4" stroke="currentColor" stroke-width="1.25" stroke-dasharray="36 3"/>
+          <ellipse cx="18" cy="18" rx="18" ry="5" transform="rotate(-27 18 18)" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M18 6Q19 17 26 18Q19 19 18 30Q17 19 10 18Q17 17 18 6" fill="var(--gold)"/>
+          <circle cx="27" cy="9.6" r="1.8" fill="var(--ice)"/>
         </svg>
       </div>
       <span class="brand-name">天枢<span class="brand-en">TIANSHU</span></span>
       <span class="header-sep"></span>
-      <span class="status-pill"><span id="hDot" class="dot idle"></span><span id="hStatus">待命 · 后台无感</span></span>
+      <span class="status-pill"><span id="hDot" class="dot idle"></span><span id="hStatus">待命</span></span>
     </div>
     <div class="health-strip">
-      <button class="h-chip status-chip active" id="chipDaemon" title="AF_UNIX 热引擎 · 点击查看体检"><span class="dot pass"></span><span id="chipDaemonTxt">热就绪</span></button>
-      <button class="h-chip status-chip" id="chipPerm" title="点击检查辅助功能与录屏权限"><span id="chipPermDot" class="dot pass"></span><span>权限</span></button>
-      <button class="h-chip" id="chipVoice" title="点击启停 Apple ANE 端侧语音">
+      <button class="h-chip" id="chipVoice" title="开启语音唤醒">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
         <span id="chipVoiceTxt">语音关</span>
       </button>
@@ -1134,33 +1050,30 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span id="chipVpTxt">录声纹</span>
       </button>
-      <button class="h-chip active" id="chipHud" title="召唤 / 隐藏无边框 3D 天枢星核（喊“天枢”即对话与操控桌面）">
+      <button class="h-chip" id="chipHud" disabled title="显示或关闭桌面磁堆">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/></svg>
-        <span id="chipHudTxt">磁堆开</span>
+        <span id="chipHudTxt">检测中</span>
       </button>
       <span class="header-sep" style="margin:0 1px"></span>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换浅色 / 深色光学外观" title="切换浅色 / 深色光学外观（默认跟随系统与 3D 磁堆）">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换控制台明暗" title="切换浅色或深色外观">
         <svg id="themeBtnIc" width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
       <button class="icon-btn" id="pinBtn" title="切换窗口置顶（默认不置顶，点其他软件自动退后）">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
       </button>
-      <button class="icon-btn" id="collapseBtn" title="折叠为灵动岛迷你胶囊">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
-      </button>
-      <button class="icon-btn" id="hideBtn" title="最小化到菜单栏">
+      <button class="icon-btn" id="hideBtn" aria-label="收起控制台" title="收起控制台，可从菜单栏打开">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
   </div>
 
   <!-- Spotlight Command Input & v2.1 Three-Scope Target Bar -->
-  <div class="cmd-deck expanded-only">
+  <div class="cmd-deck">
     <div class="cmd-row">
       <svg id="cmdPromptIc" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-      <input id="goalInput" class="cmd-input" type="text" placeholder="输入自然语言任务，或点右侧图标选择 .json 剧本执行..." />
+      <input id="goalInput" class="cmd-input" aria-label="任务指令" autocomplete="off" spellcheck="false" type="text" placeholder="输入任务，按回车执行" />
       <div class="app-wrap">
-        <input id="appInput" class="app-input" type="text" list="openAppsList" placeholder="自动识别窗口" title="留空自动探测目标应用，或下拉选择已开窗口" />
+        <input id="appInput" class="app-input" aria-label="目标窗口" type="text" list="openAppsList" placeholder="自动识别窗口" title="留空自动探测目标应用，或下拉选择已开窗口" />
         <button class="app-clear" id="clearAppBtn" type="button" title="清空已选目标窗口">✕</button>
       </div>
       <datalist id="openAppsList"></datalist>
@@ -1180,12 +1093,18 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
       </button>
     </div>
     <div class="pending-strip" id="pendingStrip">
+      <span id="deferredNotice" role="status"></span>
+      <span class="deferred-choice" id="deferredChoice" role="group" aria-labelledby="deferredQuestion" hidden>
+        <span id="deferredQuestion"></span>
+        <button class="btn sm danger" id="confirmDeferredBtn" type="button">确认清空</button>
+        <button class="btn sm" id="cancelDeferredBtn" type="button">取消</button>
+      </span>
       <span class="deferred-group" id="deferredGroup" style="display:none">
         <button class="btn sm tint-emerald" id="replayDeferredBtn" type="button" title="检测到锁屏期间挂起的原生桌面任务，点击一键补跑">
-          <span id="replayDeferredTxt">🌅 解锁补跑</span>
+          <span id="replayDeferredTxt">解锁补跑</span>
         </button>
-        <button class="btn sm tint-emerald def-clear-btn" id="clearDeferredBtn" type="button" title="丢弃并清空挂起的锁屏待补跑任务" aria-label="清空待补跑任务">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <button class="btn sm def-clear-btn" id="clearDeferredBtn" type="button" title="清空待补跑任务" aria-label="清空待补跑任务">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
         </button>
       </span>
       <button class="btn sm tint-cyan" id="resumePausedBtn" type="button" style="display:none" title="检测到已保留验证码/人工介入的浏览器标签页，点击从断点直接续跑">
@@ -1200,14 +1119,14 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
           <span id="localOsTxt">本机 · macOS</span>
           <span class="auto-tag">自动</span>
         </button>
-        <button class="scope-btn" id="btnScopeBrowser" title="选择浏览器（支持本机 Chrome / Safari / Edge / Arc / Firefox 直控，或跨平台通用 Web / CDP）">
+        <button class="scope-btn" id="btnScopeBrowser" aria-controls="browserPopover" aria-expanded="false" title="选择浏览器（支持本机 Chrome / Safari / Edge / Arc / Firefox 直控，或跨平台通用 Web / CDP）">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
           <span id="browserScopeTxt">浏览器</span>
           <span id="browserArrow" style="font-size:10px;opacity:.8">▾</span>
         </button>
-        <button class="scope-btn" id="btnScopeRemote" title="管理与切换远程 SSH（Win/Linux）与鸿蒙 hdc 设备">
+        <button class="scope-btn" id="btnScopeRemote" aria-controls="remotePopover" aria-expanded="false" title="管理与切换远程 SSH（Win/Linux）与鸿蒙 hdc 设备">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/></svg>
-          <span id="remoteScopeTxt">远程/设备</span>
+          <span id="remoteScopeTxt">远程设备</span>
           <span class="cnt-tag" id="remoteCntTag">0</span>
           <span id="remoteArrow" style="font-size:10px;opacity:.8">▾</span>
         </button>
@@ -1221,7 +1140,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
           <span>伴玩</span>
         </button>
         <div class="perm-wrap" id="permWrap">
-          <button class="perm-btn mode-standard" id="permModeBtn" type="button" title="切换写入与操作授权策略（仅可查看 / 受控操作 / 完全权限）">
+          <button class="perm-btn mode-standard" id="permModeBtn" type="button" aria-expanded="false" aria-controls="permPopover" title="切换写入与操作授权策略（仅可查看 / 受控操作 / 完全权限）">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span id="permModeTxt">受控操作</span>
             <span style="font-size:9.5px;opacity:.8">▾</span>
@@ -1279,13 +1198,13 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
       <div class="pop-scroll">
         <div class="pop-sec">
           <span>本机已装浏览器</span>
-          <span style="font-weight:450;font-size:10.5px;opacity:.85">后台 AX+OCR 直控 · 保留登录态</span>
+          <span style="font-weight:450;font-size:11.5px">后台 AX+OCR 直控 · 保留登录态</span>
         </div>
         <div id="desktopBrowserList"></div>
         <div class="pop-divider"></div>
         <div class="pop-sec">
           <span>独立网页引擎</span>
-          <span style="font-weight:450;font-size:10.5px;opacity:.85">跨平台 · 免绑定</span>
+          <span style="font-weight:450;font-size:11.5px">跨平台 · 免绑定</span>
         </div>
         <div id="engineBrowserList"></div>
       </div>
@@ -1351,7 +1270,7 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
             <input id="newNodeKeyPath" class="mini-input" style="flex:1" placeholder="可选私钥路径（如 ~/.ssh/id_ed25519）" />
           </div>
           <div class="add-row" id="nodeKeyRow" style="display:none"></div>
-          <div class="add-hint" id="nodeAuthHint">SSH 密码仅存入系统钥匙串（绝不写入 settings.json / 日志）；保存后可一键「转免密」。</div>
+          <div class="add-hint" id="nodeAuthHint">SSH 密码保存在系统钥匙串，保存后可以切换为免密登录。</div>
           <div class="add-row" style="justify-content:flex-end;margin-top:2px">
             <button class="btn sm" id="btnCancelAddNode" style="height:28px;padding:0 12px">取消</button>
             <button class="btn sm primary" id="btnConfirmAddNode" style="height:28px;padding:0 14px">保存节点</button>
@@ -1367,13 +1286,13 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
   </div>
 
   <!-- Inline Jev Safety Approval Card -->
-  <div class="jev-alert expanded-only" id="jevAlert">
+  <div class="jev-alert" id="jevAlert" role="alert">
     <div class="jev-alert-body">
       <div class="jev-alert-title">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         <span>TypeSafe Jev 安全门禁已拦截高危/外发动作</span>
       </div>
-      <div class="jev-alert-desc" id="jevAlertDesc"></div>
+      <div class="jev-alert-desc" id="jevAlertDesc" tabindex="0" aria-label="拦截原因"></div>
     </div>
     <div style="display:flex;gap:6px;flex-shrink:0">
       <button class="btn sm amber" id="jevApproveBtn">单次授权放行</button>
@@ -1383,45 +1302,106 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
   </div>
 
   <!-- Navigation Tabs -->
-  <div class="nav-tabs expanded-only">
-    <button class="tab-btn active" data-tab="control">控制台</button>
-    <button class="tab-btn" data-tab="history">历史与战报</button>
+  <div class="nav-tabs" role="group" aria-label="工作区">
+    <button class="tab-btn active" aria-pressed="true" data-tab="control">控制台</button>
+    <button class="tab-btn" data-tab="history">执行历史</button>
     <button class="tab-btn" data-tab="doctor" id="tabDoctorLbl">环境体检</button>
-    <button class="tab-btn" data-tab="settings">自接入模型 (BYOM)</button>
+    <button class="tab-btn" data-tab="settings" title="接入模型与高级设置">模型设置</button>
+    <button class="h-chip status-chip active" id="chipDaemon" title="查看引擎状态"><span class="dot pass"></span><span id="chipDaemonTxt">热就绪</span></button>
+    <button class="h-chip status-chip" id="chipPerm" title="点击检查辅助功能与录屏权限"><span id="chipPermDot" class="dot pass"></span><span>权限</span></button>
   </div>
 
   <!-- Scrollable Tab Body -->
-  <div class="body-pane expanded-only">
+  <div class="body-pane">
 
     <!-- Tab 1: Context-Aware Control & Quick Actions (Zero Toy Demos!) -->
     <div class="tab-panel active" id="tab-control">
       <div class="quick-grid">
         <button class="quick-item" id="qaInspect">
-          <div class="q-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-          <div><div class="q-title" id="qa1Title">探测目标窗口 (Inspect)</div><div class="q-sub" id="qa1Sub">后台无感抓帧 + 深层 AX/DOM 控件树</div></div>
+          <div class="q-ic"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m13-5v4a1 1 0 0 1-1 1h-4 M15.5 11a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0ZM14.5 14.5 18 18"/></svg></div>
+          <div><div class="q-title" id="qa1Title">探测窗口</div><div class="q-sub" id="qa1Sub">查看画面与控件树</div></div>
         </button>
         <button class="quick-item" id="qaLexiconOrRemote">
-          <div class="q-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
-          <div><div class="q-title" id="qa2Title">无感提取控件词典 (0 抢鼠)</div><div class="q-sub" id="qa2Sub">纯后台 AX + Vision OCR 采集按钮坐标</div></div>
+          <div class="q-ic"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 14l1 7 2-2 3 3 2-2-3-3 2-2z"/></svg></div>
+          <div><div class="q-title" id="qa2Title">提取控件</div><div class="q-sub" id="qa2Sub">识别按钮与坐标</div></div>
         </button>
         <button class="quick-item" id="qaReplayLast">
-          <div class="q-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></div>
-          <div><div class="q-title" id="qa3Title">选择 / 重跑测试剧本</div><div class="q-sub" id="qa3Sub">执行真实复杂业务 JSON 剧本并校验</div></div>
+          <div class="q-ic"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM14 3v6h5M10 11l5 3-5 3z"/></svg></div>
+          <div><div class="q-title" id="qa3Title">选择剧本</div><div class="q-sub" id="qa3Sub">载入 JSON 文件</div></div>
         </button>
         <button class="quick-item" id="qaOpenReport">
-          <div class="q-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
-          <div><div class="q-title">打开时间轴战报 HTML</div><div class="q-sub">查看落点瞄准圈、六时钟与 QA 门禁</div></div>
+          <div class="q-ic"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM8 15v-3M12 15V7M16 15v-5"/></svg></div>
+          <div><div class="q-title">查看战报</div><div class="q-sub">回看最近一次执行</div></div>
         </button>
       </div>
 
-      <div class="telemetry-box">
+      <div class="telemetry-box ready" id="activity">
+        <!-- A projection of the dipper. The double orbit marks Dubhe (天枢). -->
+        <svg class="sky-map" viewBox="0 0 320 116" aria-hidden="true" fill="none">
+          <defs>
+            <radialGradient id="starHalo">
+              <stop stop-color="var(--ice)" stop-opacity=".85"/>
+              <stop offset=".16" stop-color="var(--ice)" stop-opacity=".42"/>
+              <stop offset=".5" stop-color="var(--cyan)" stop-opacity=".14"/>
+              <stop offset="1" stop-color="var(--cyan)" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="equator" x2="1" y2="0">
+              <stop stop-color="var(--cyan)" stop-opacity="0"/>
+              <stop offset=".47" stop-color="var(--ice)"/>
+              <stop offset="1" stop-color="var(--cyan)" stop-opacity=".26"/>
+            </linearGradient>
+            <path id="starFlare" d="M0-7Q.6-.9 6 0Q.7.8 0 7Q-.7.8-6 0Q-.7-.9 0-7" fill="currentColor"/>
+            <g id="waypoint" fill="var(--ice)">
+              <circle r="8" fill="url(#starHalo)" opacity=".6"/><circle r="1.75"/>
+            </g>
+            <pattern id="starDust" patternUnits="userSpaceOnUse" width="153" height="84">
+              <path stroke="var(--ice)" stroke-width="1.2" stroke-linecap="round" opacity=".64"
+                d="M27 20h.1M75 55h.1M49 68h.1M106 35h.1M8 43h.1M148 64h.1M79 17h.1M112 79h.1M53 35h.1"/>
+              <path stroke="var(--cyan)" stroke-linecap="round" opacity=".48"
+                d="M65 26h.1M119 10h.1M128 49h.1M42 8h.1M138 77h.1M17 73h.1M86 39h.1M37 46h.1"/>
+            </pattern>
+          </defs>
+          <path d="M0 0h320v116H0z" fill="url(#starDust)"/>
+          <g stroke="var(--cyan)" stroke-width=".65" opacity=".2">
+            <path d="M-12 126Q120-24 342 16M22 119Q135-6 342 32M58 122Q178 0 350 57M112 128Q206 23 350 78"/>
+            <path d="M64-12Q116 82 102 128M115-12Q161 76 160 126M271-30Q266 54 313 124"/>
+          </g>
+          <g transform="translate(218 55)">
+            <g stroke="var(--cyan)" stroke-width=".7">
+              <circle r="72" opacity=".17"/><circle r="62" stroke-dasharray="1 6" opacity=".56"/>
+              <circle r="44" opacity=".42"/><circle r="38" opacity=".44" stroke-dasharray="1 3"/>
+              <path d="M0-68V64M-93 0H92" stroke-dasharray="2 4" opacity=".3"/>
+              <ellipse rx="100" ry="32" transform="rotate(-23)" opacity=".42"/>
+              <ellipse rx="55" ry="18" transform="rotate(43)" opacity=".26"/>
+            </g>
+            <circle r="53" fill="url(#starHalo)"/>
+            <g stroke="var(--ice)" stroke-linecap="round">
+              <circle r="48" stroke-dasharray="29 10 3 138 49 75" stroke-width="1.25" transform="rotate(-45)"/>
+              <circle r="29" stroke-dasharray="40 10 5 36" opacity=".8" class="orbit-track"/>
+              <circle r="17" stroke-width=".6" opacity=".9"/>
+              <ellipse rx="87" ry="19" transform="rotate(-23)" stroke="url(#equator)" stroke-width="1.4"/>
+            </g>
+            <path d="M-67 0H73M0-32V35" stroke="url(#equator)" opacity=".8"/>
+            <path d="M-5-48h10M-5 48h10" stroke="var(--gold)" stroke-width="1.7"/>
+            <circle cx="63" cy="-39" r="2.6" fill="var(--gold)"/>
+          </g>
+          <path d="M21 78 57 55 90 51 126 61 155 86 207 79 218 55 126 61" stroke="url(#equator)" stroke-width="1.1"/>
+          <use href="#waypoint" x="21" y="78"/><use href="#waypoint" x="57" y="55"/>
+          <use href="#waypoint" x="90" y="51"/><use href="#waypoint" x="126" y="61"/>
+          <use href="#waypoint" x="155" y="86"/><use href="#waypoint" x="207" y="79"/>
+          <use href="#starFlare" transform="translate(57 55) scale(.78)" color="var(--ice)"/>
+          <use href="#starFlare" transform="translate(218 55) scale(2.6)" color="var(--gold)"/>
+          <use href="#starFlare" transform="translate(218 55) scale(1.6)" color="var(--starlight)"/>
+          <use href="#starFlare" transform="translate(285 75) scale(.65)" color="var(--ice)"/>
+        </svg>
         <div class="tel-top">
-          <div class="tel-msg" id="telMsg">热引擎就绪 · 已自动识别当前本机操作系统</div>
+          <div class="tel-msg" id="telMsg" role="status">正在连接天枢…</div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
             <button class="btn sm amber" id="telActionBtn" style="display:none;height:22px;font-size:10.5px;padding:0 8px">去配置模型 →</button>
             <span class="tag META" id="telTag">LOCAL</span>
           </div>
         </div>
+        <div class="tel-hint" id="activityHint">输入指令，或选择下方的快捷操作</div>
         <div class="wf-mini" id="wfMini"></div>
         <div class="wf-legend" id="wfLegend"></div>
       </div>
@@ -1452,19 +1432,19 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
     <div class="tab-panel" id="tab-settings">
       <div class="security-note">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span>支持直填 API 密钥（仅存本机 0600 私有库，绝不入 settings.json / 仓库）或环境变量；一键获取可用模型。</span>
+        <span>可使用环境变量。直接填写的密钥只保存在本机私有库，不写入项目配置。</span>
       </div>
       <div class="form-grid">
-        <label>接入协议</label>
+        <label for="cfgBackend">接入协议</label>
         <select id="cfgBackend" class="form-select">
           <option value="openai_compat">OpenAI 兼容 / 公司算力池 / Ollama / UI-TARS</option>
           <option value="gemini_live_ws">Gemini Live WebSocket</option>
         </select>
-        <label>Endpoint</label>
+        <label for="cfgEndpoint">Endpoint</label>
         <input id="cfgEndpoint" class="form-input" placeholder="https://.../v1 或完整 /v1/chat/completions" />
-        <label>API 密钥</label>
+        <label for="cfgApiKey">API 密钥</label>
         <div class="inline-row">
-          <input id="cfgApiKey" type="password" class="form-input" placeholder="直接粘贴 sk-... 密钥，或填 $环境变量名（本地免鉴权可留空）" autocomplete="off" />
+          <input id="cfgApiKey" type="password" class="form-input" placeholder="粘贴密钥或填写 $环境变量名，本地免鉴权可留空" autocomplete="off" />
           <button type="button" class="mini-icon-btn" id="toggleKeyEyeBtn" title="显示 / 隐藏输入内容">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
@@ -1472,20 +1452,20 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
           </button>
         </div>
-        <label>模型名称</label>
+        <label for="cfgModel">模型名称</label>
         <div class="inline-row">
-          <input id="cfgModel" class="form-input" placeholder="如 gpt-6-luna (高性价比首选) / deepseek-v4.1-flash-1017" />
+          <input id="cfgModel" class="form-input" placeholder="输入模型名称，或从右侧列表选择" />
           <button type="button" class="btn sm" id="fetchModelsBtn" style="flex-shrink:0">获取可用模型</button>
         </div>
-        <label>本地知识库</label>
+        <label for="cfgKbDir">本地知识库</label>
         <input id="cfgKbDir" class="form-input" placeholder="可选 · 本地 Markdown/Obsidian 目录（留空关闭 · 0 常驻内存）" />
-        <label>纯文本兼容</label>
+        <label for="cfgTextOnly">纯文本兼容</label>
         <label style="text-align:left;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-2);font-weight:500">
           <input id="cfgTextOnly" type="checkbox" style="accent-color:var(--cyan)" />
           <span>本地 OCR 转文本模式（兼容纯文本模型，零截图上传）</span>
         </label>
-        <label>运行策略</label>
-        <div class="adv-policy-grid">
+        <label id="policyHeading">运行策略</label>
+        <div class="adv-policy-grid" role="group" aria-labelledby="policyHeading">
           <button type="button" class="pill-toggle policy-pill" id="togAtomic" title="仅在开启「后台免抢」时生效：冷门 Qt 无 AX 应用临时借前台执行后立即归还焦点与光标（微信/钉钉/飞书已自动启用）">
             <span>Qt归还</span>
           </button>
@@ -1498,11 +1478,11 @@ body.compact.voice-expanded .compact-voice-strip { display: flex; }
       <details class="adv-details" id="advPathDetails">
         <summary>▸ 高级配置（Key 环境变量 / Python / workbench.py · 已自动探测）</summary>
         <div class="form-grid">
-          <label>Key 环境变量</label>
+          <label for="cfgKeyEnv">Key 环境变量</label>
           <input id="cfgKeyEnv" class="form-input" placeholder="OPENAI_API_KEY / CLOUD_BU_API_KEY" />
-          <label>Python 路径</label>
+          <label for="cfgPython">Python 路径</label>
           <input id="cfgPython" class="form-input" />
-          <label>workbench.py</label>
+          <label for="cfgWorkbench">workbench.py</label>
           <input id="cfgWorkbench" class="form-input" />
         </div>
       </details>
@@ -1535,7 +1515,6 @@ const postNative = (action, payload = {}) => {
 };
 
 const STATE = {
-  compact: false,
   pinned: false,
   hostPlatform: "macos",
   hostOsLabel: "macOS",
@@ -1570,7 +1549,13 @@ const STATE = {
     } catch (_) { return "standard"; }
   })(),
   scene_mode: "office",
-  hud_orb: true,
+  hud_orb: true,   // User preference, distinct from observed window state.
+  hudStatus: null,
+  hudRequest: 0,
+  runRevision: 0,
+  hudRunRevision: 0,
+  hudPending: false,
+  hideAfterHud: false,
   running: false,
   voiceRunning: false,
   vpEnrolled: (() => { try { return localStorage.getItem("omni_vp_guard_active") === "1"; } catch (_) { return false; } })(),
@@ -1579,7 +1564,6 @@ const STATE = {
   lastVpDictSeq: 0,
   manualDictateArmed: false,
   manualDictateTimer: null,
-  compactVoiceText: "",
   hasApiKey: false,
   apiKeyMasked: "",
   keyRevealed: false,
@@ -1588,82 +1572,50 @@ const STATE = {
   lastReportPath: "",
   lastRunPayload: null,
   pendingJevRetry: null,
+  pendingGroupTitle: "",
   history: [],
 };
 
-// Window drag support on header & compact pill
-for (const id of ["headerDrag", "compactDrag"]) {
-  document.getElementById(id).addEventListener("mousedown", (e) => {
-    if (e.target.closest("button, input, select")) return;
-    postNative("startDrag");
-  });
-}
+document.getElementById("headerDrag").addEventListener("mousedown", (e) => {
+  if (e.button === 0 && !e.target.closest("button, input, select")) postNative("startDrag");
+});
 
 function adjustExpandedHeight() {
-  if (STATE.compact) return;
   const hasBanner = document.getElementById("remoteBanner").classList.contains("show");
   const hasJev = document.getElementById("jevAlert").classList.contains("show");
   const popOpen = document.getElementById("remotePopover").classList.contains("show")
     || document.getElementById("browserPopover").classList.contains("show");
   const addOpen = document.getElementById("addNodeForm").classList.contains("show");
   const advOpen = document.getElementById("advPathDetails")?.open;
-  let baseH = 426;
+  let baseH = 440;
   if (STATE.activeTab === "history") baseH = 446;
   else if (STATE.activeTab === "doctor") baseH = 482;
-  else if (STATE.activeTab === "settings") baseH = advOpen ? 684 : 604;
+  else if (STATE.activeTab === "settings") baseH = advOpen ? 698 : 606;
   const hasPendingStrip = document.getElementById("pendingStrip")?.classList.contains("show");
-  let h = baseH + (hasBanner ? 46 : 0) + (hasJev ? 76 : 0) + (hasPendingStrip ? 28 : 0);
-  if (popOpen) h = Math.max(h, addOpen ? 500 : 548);
+  let h = baseH + (hasBanner ? 46 : 0) + (hasJev ? 82 : 0) + (hasPendingStrip ? 28 : 0);
+  if (popOpen) {
+    h = Math.max(h, addOpen ? 500 : 548);
+    // Popovers are anchored below a deck that may include a pending-task strip.
+    // Constrain their scroll area to the actual window, even during native resize.
+    const deck = document.querySelector(".cmd-deck");
+    deck.style.setProperty("--deck-bottom", Math.ceil(deck.getBoundingClientRect().bottom) + "px");
+  }
   postNative("resize", { width: 680, height: h });
 }
-function syncCompactSize() {
-  if (!STATE.compact) return;
-  const showStrip = !!(STATE.voiceRunning || STATE.compactVoiceText);
-  document.body.classList.toggle("voice-expanded", showStrip);
-  postNative("resize", showStrip ? { width: 496, height: 88 } : { width: 420, height: 52 });
-}
-function updateCompactVoiceCaption(text, mode = "idle") {
-  const txtEl = document.getElementById("cVoiceText");
-  const waveEl = document.getElementById("cVoiceWave");
-  const runBtn = document.getElementById("cVoiceRunBtn");
-  const clean = String(text || "").trim();
-  STATE.compactVoiceText = clean;
-  if (txtEl) {
-    if (clean) {
-      txtEl.textContent = mode === "wake" ? `已唤醒执行：${clean}` : clean;
-      txtEl.classList.remove("placeholder");
-      txtEl.title = clean;
-    } else {
-      txtEl.textContent = "端侧语音监听中 · 直接说话实时显示，喊「天枢 + 指令」自动执行";
-      txtEl.classList.add("placeholder");
-      txtEl.title = "";
-    }
-  }
-  if (waveEl) {
-    waveEl.classList.toggle("hearing", mode === "hearing");
-  }
-  if (runBtn) {
-    runBtn.classList.toggle("show", mode === "final" && clean.length > 0 && !STATE.running);
-  }
-  if (STATE.compact) syncCompactSize();
-}
-function setCompact(isCompact) {
-  STATE.compact = isCompact;
-  document.body.classList.toggle("compact", isCompact);
-  if (isCompact) {
-    closePopover();
-    document.getElementById("modelPickerPop")?.classList.remove("open");
-    syncCompactSize();
-  } else {
-    document.body.classList.remove("voice-expanded");
-    adjustExpandedHeight();
-  }
+
+function hideConsoleWindow() {
+  if (deferred.ids && !deferred.pending) cancelDeferredClear();
+  closePermPopover();
+  if (document.querySelector(".remote-popover.show, .browser-popover.show")) closePopover();
+  document.getElementById("modelPickerPop").classList.remove("open");
+  postNative("hide");
 }
 
 document.getElementById("pinBtn").addEventListener("click", () => {
   STATE.pinned = !STATE.pinned;
   const pb = document.getElementById("pinBtn");
   pb.classList.toggle("pinned", STATE.pinned);
+  pb.setAttribute("aria-pressed", String(STATE.pinned));
   postNative("togglePin", { pinned: STATE.pinned });
 });
 function syncAppClearBtn() {
@@ -1686,23 +1638,6 @@ document.getElementById("clearAppBtn").addEventListener("click", () => {
   syncPrefs();
 });
 document.getElementById("advPathDetails").addEventListener("toggle", () => adjustExpandedHeight());
-document.getElementById("collapseBtn").addEventListener("click", () => setCompact(true));
-document.getElementById("expandBtn").addEventListener("click", () => setCompact(false));
-document.getElementById("compactVoiceClick")?.addEventListener("click", () => {
-  setCompact(false);
-  document.getElementById("goalInput")?.focus();
-});
-document.getElementById("cVoiceRunBtn")?.addEventListener("click", (e) => {
-  e.stopPropagation();
-  const gi = document.getElementById("goalInput");
-  if (STATE.compactVoiceText) gi.value = STATE.compactVoiceText;
-  if (gi.value.trim()) {
-    document.getElementById("cVoiceRunBtn").classList.remove("show");
-    document.getElementById("runBtn").click();
-  }
-});
-document.getElementById("hideBtn").addEventListener("click", () => postNative("hide"));
-document.getElementById("cHideBtn").addEventListener("click", () => postNative("hide"));
 
 function setManualDictateArmed(armed) {
   STATE.manualDictateArmed = !!armed;
@@ -1715,8 +1650,8 @@ function setManualDictateArmed(armed) {
   if (btn) btn.classList.toggle("voice-on", !!armed);
   if (gi) {
     gi.placeholder = armed
-      ? "请直接说出任务指令（15 秒单次听写，说完自动填入）..."
-      : "输入自然语言任务，或喊「天枢 + 指令」/ 按住右 Option 对讲...";
+      ? "正在听写，请在 15 秒内说出任务…"
+      : "输入任务，按回车执行";
   }
   if (armed) {
     if (!STATE.voiceRunning) postNative("toggleVoice", { enable: true });
@@ -1808,7 +1743,7 @@ function renderScopeAndContext() {
 
   document.getElementById("localOsTxt").textContent = `本机 · ${STATE.hostOsLabel || "macOS"}`;
   document.getElementById("browserScopeTxt").textContent = isBr ? `浏览器 · ${brSpec.label}` : "浏览器";
-  document.getElementById("remoteScopeTxt").textContent = (isRem && remNode) ? remNode.name : "远程/设备";
+  document.getElementById("remoteScopeTxt").textContent = (isRem && remNode) ? remNode.name : "远程设备";
   const mobCnt = STATE.hdcDevices.length + (STATE.adbDevices || []).filter(d => d.online).length + (STATE.iosDevices || []).length;
   const onlineCnt = STATE.remoteNodes.filter(n => STATE.remoteProbes[n.id]?.online).length + mobCnt;
   const totalCnt = STATE.remoteNodes.length + mobCnt;
@@ -1870,22 +1805,22 @@ function renderScopeAndContext() {
 
   // Context-aware 4 Quick Actions (Zero Toy Calculator!)
   if (isRem && remNode) {
-    document.getElementById("qa1Title").textContent = `探测远程桌面 (${remNode.platform === "windows" ? "Win UIA" : (remNode.platform === "linux" ? "Linux" : (remNode.platform === "android" ? "Android" : (remNode.platform === "ios" ? "iOS" : "鸿蒙")))})`;
-    document.getElementById("qa1Sub").textContent = "远程纯内存抓帧 + 控件树解析";
-    document.getElementById("qa2Title").textContent = "远程连通与会话体检";
-    document.getElementById("qa2Sub").textContent = "验证 SSH / X11 / ADB / WDA / hdc 就绪态";
+    document.getElementById("qa1Title").textContent = `探测远程 (${remNode.platform === "windows" ? "Win UIA" : (remNode.platform === "linux" ? "Linux" : (remNode.platform === "android" ? "Android" : (remNode.platform === "ios" ? "iOS" : "鸿蒙")))})`;
+    document.getElementById("qa1Sub").textContent = "查看画面与控件树";
+    document.getElementById("qa2Title").textContent = "远程体检";
+    document.getElementById("qa2Sub").textContent = "检查连接和会话";
   } else if (isBr) {
-    document.getElementById("qa1Title").textContent = `探测当前网页 (${brSpec.label})`;
+    document.getElementById("qa1Title").textContent = `探测网页 (${brSpec.label})`;
     document.getElementById("qa1Sub").textContent = brSpec.kind === "desktop_browser"
-      ? `直控已打开的 ${brSpec.label} 窗口 · 保留当前登录态`
-      : "后台无感抓取浏览器与网页 DOM 控件";
-    document.getElementById("qa2Title").textContent = "无感提取页面词典 (0 抢鼠)";
-    document.getElementById("qa2Sub").textContent = "后台 AX + Vision OCR 提取交互控件坐标";
+      ? `检查 ${brSpec.label} 窗口`
+      : "查看页面与 DOM";
+    document.getElementById("qa2Title").textContent = "提取网页控件";
+    document.getElementById("qa2Sub").textContent = "识别可操作区域";
   } else {
-    document.getElementById("qa1Title").textContent = "探测目标窗口 (Inspect)";
-    document.getElementById("qa1Sub").textContent = "后台无感抓帧 + 深层 AX/DOM 控件树";
-    document.getElementById("qa2Title").textContent = "无感提取控件词典 (0 抢鼠)";
-    document.getElementById("qa2Sub").textContent = "纯后台 AX + Vision OCR 采集按钮坐标";
+    document.getElementById("qa1Title").textContent = "探测窗口";
+    document.getElementById("qa1Sub").textContent = "查看画面与控件树";
+    document.getElementById("qa2Title").textContent = "提取控件";
+    document.getElementById("qa2Sub").textContent = "识别按钮与坐标";
   }
 
   updateToggles();
@@ -2175,7 +2110,7 @@ function openNodeForm(node = null) {
   document.getElementById("btnShowAddNode").style.display = "none";
   syncAddFormFields();
   adjustExpandedHeight();
-  document.getElementById("addNodeForm").scrollIntoView({ block: "nearest" });
+  document.querySelector("#remotePopover .pop-scroll").scrollTop = 0;
   document.getElementById("newNodeName").focus();
 }
 document.getElementById("newNodePlat").addEventListener("change", syncAddFormFields);
@@ -2265,6 +2200,8 @@ function closePopover() {
   document.getElementById("addNodeForm").classList.remove("show");
   document.getElementById("remotePopover").classList.remove("form-open");
   document.getElementById("btnShowAddNode").style.display = "inline-flex";
+  document.getElementById("btnScopeBrowser").setAttribute("aria-expanded", "false");
+  document.getElementById("btnScopeRemote").setAttribute("aria-expanded", "false");
   renderScopeAndContext();
 }
 
@@ -2291,13 +2228,14 @@ function alignPopoverCaret(popEl, triggerBtn) {
 document.getElementById("btnScopeBrowser").addEventListener("click", (e) => {
   e.stopPropagation();
   closePermPopover();
-  document.getElementById("remotePopover").classList.remove("show");
+  if (document.getElementById("remotePopover").classList.contains("show")) closePopover();
   const pop = document.getElementById("browserPopover");
   const opening = !pop.classList.contains("show");
   if (opening) {
     renderBrowserPopover();
     pop.classList.add("show");
     alignPopoverCaret(pop, document.getElementById("btnScopeBrowser"));
+    document.getElementById("btnScopeBrowser").setAttribute("aria-expanded", "true");
     document.getElementById("popoverScrim")?.classList.add("show");
     renderScopeAndContext();
   } else {
@@ -2307,12 +2245,13 @@ document.getElementById("btnScopeBrowser").addEventListener("click", (e) => {
 document.getElementById("btnScopeRemote").addEventListener("click", (e) => {
   e.stopPropagation();
   closePermPopover();
-  document.getElementById("browserPopover").classList.remove("show");
+  if (document.getElementById("browserPopover").classList.contains("show")) closePopover();
   const pop = document.getElementById("remotePopover");
   const opening = !pop.classList.contains("show");
   if (opening) {
     pop.classList.add("show");
     alignPopoverCaret(pop, document.getElementById("btnScopeRemote"));
+    document.getElementById("btnScopeRemote").setAttribute("aria-expanded", "true");
     document.getElementById("popoverScrim")?.classList.add("show");
     renderRemotePopover();
     renderScopeAndContext();
@@ -2330,7 +2269,13 @@ document.addEventListener("click", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
+  if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229) {
+    if (deferred.ids && !deferred.pending) cancelDeferredClear();
+    if (STATE.hideAfterHud) { STATE.hideAfterHud = false; renderHudChip(); }
+    if (document.getElementById("permPopover").classList.contains("show")) {
+      closePermPopover();
+      document.getElementById("permModeBtn").focus();
+    }
     if (document.getElementById("remotePopover").classList.contains("show") || document.getElementById("browserPopover").classList.contains("show")) closePopover();
     const mp = document.getElementById("modelPickerPop");
     if (mp && mp.classList.contains("open")) mp.classList.remove("open");
@@ -2476,6 +2421,8 @@ function updateToggles() {
   const teachEl = document.getElementById("togTeach");
   const hintEl = document.getElementById("policyHint");
   document.getElementById("togBg").classList.toggle("on", STATE.background_mode);
+  document.getElementById("togBg").setAttribute("aria-pressed", String(STATE.background_mode));
+  document.getElementById("togGameMode").setAttribute("aria-pressed", String(isGame));
   if (atomicEl) {
     atomicEl.classList.toggle("on-cyan", STATE.atomic_restore && STATE.background_mode);
     atomicEl.disabled = !STATE.background_mode;
@@ -2496,11 +2443,7 @@ function updateToggles() {
     }
   }
   document.getElementById("togGameMode").classList.toggle("on-game", isGame);
-  const hudChip = document.getElementById("chipHud");
-  if (hudChip) {
-    hudChip.className = `h-chip ${STATE.hud_orb ? "active" : ""}`;
-    document.getElementById("chipHudTxt").textContent = STATE.hud_orb ? "磁堆开" : "磁堆关";
-  }
+  renderHudChip();
   updatePermUI();
 }
 const PERM_LABELS = { readonly: "仅可查看", standard: "受控操作", full: "完全权限" };
@@ -2516,7 +2459,8 @@ function updatePermUI() {
   });
 }
 function closePermPopover() {
-  document.getElementById("permPopover")?.classList.remove("show");
+  document.getElementById("permPopover").classList.remove("show");
+  document.getElementById("permModeBtn").setAttribute("aria-expanded", "false");
 }
 function setPermissionMode(mode, notify = true) {
   const m = (mode === "readonly" || mode === "full") ? mode : "standard";
@@ -2537,7 +2481,8 @@ function setPermissionMode(mode, notify = true) {
 document.getElementById("permModeBtn")?.addEventListener("click", (e) => {
   e.stopPropagation();
   closePopover();
-  document.getElementById("permPopover")?.classList.toggle("show");
+  const open = document.getElementById("permPopover").classList.toggle("show");
+  e.currentTarget.setAttribute("aria-expanded", String(open));
 });
 document.querySelectorAll("#permPopover .perm-opt").forEach(el => {
   el.addEventListener("click", (e) => {
@@ -2569,6 +2514,7 @@ document.getElementById("togGameMode").addEventListener("click", () => {
   STATE.scene_mode = STATE.scene_mode === "game" ? "office" : "game";
   if (STATE.scene_mode === "game") {
     STATE.hud_orb = true;
+    requestHud("toggle");
     setTelemetry("🎮 伴玩模式已开启：连续 40 轮观察 + 自动收起大窗 + 顶部浮球急停 + 底部穿透解说字幕", "GAME", {});
     if (!STATE.running) postNative("previewHud", { enabled: true, goal: document.getElementById("goalInput").value.trim(), scene_mode: "game" });
   } else {
@@ -2584,23 +2530,120 @@ document.getElementById("togGameMode").addEventListener("click", () => {
   renderScopeAndContext();
   syncPrefs();
 });
-document.getElementById("chipHud").addEventListener("click", () => {
-  STATE.hud_orb = !STATE.hud_orb;
-  updateToggles();
-  syncPrefs();
-  if (STATE.hud_orb) {
-    setTelemetry("✦ 3D 无边框天枢星核已召唤：喊「天枢」或单击磁核直接对话与操控桌面", "TIANSHU", {});
-  } else {
-    setTelemetry("3D 天枢星核已隐藏（随时点顶栏「磁堆关」重新召唤）", "LOCAL", {});
+function renderHudChip() {
+  const chip = document.getElementById("chipHud");
+  const st = STATE.hudStatus;
+  const pending = STATE.hudPending || !st;
+  const visible = !pending && st.running && st.visible;
+  const retry = !pending && !st.ok;
+  const hide = document.getElementById("hideBtn");
+  hide.disabled = !!STATE.hideAfterHud;
+  hide.title = STATE.hideAfterHud ? "正在确认磁堆状态" :
+    visible ? "收起控制台，双击磁堆可重新打开" : "收起控制台，可从菜单栏重新打开";
+  chip.disabled = pending;
+  chip.className = "h-chip" + (retry ? " bad" : visible ? " active" : "");
+  document.getElementById("chipHudTxt").textContent = pending ? "检测中" : retry ? "重试" :
+    visible ? "磁堆开" : st.running ? "已隐藏" : "磁堆关";
+  chip.title = pending ? "正在确认磁堆窗口" : retry ? "磁堆操作未完成，点击重试，按住 Option 点击关闭" :
+    visible ? "点击关闭桌面磁堆" : "点击显示桌面磁堆";
+}
+
+document.getElementById("hideBtn").addEventListener("click", () => {
+  if (STATE.hideAfterHud) return;
+  const st = STATE.hudStatus;
+  // Leave an intentionally hidden/disabled orb alone. The menu bar is always available.
+  if (!STATE.hud_orb || (!STATE.hudPending && st?.ok && (!st.visible || st.auto_disabled))) {
+    hideConsoleWindow();
+    return;
   }
-  setTimeout(() => postNative("doctor"), 90);
+  STATE.hideAfterHud = true;
+  if (STATE.hudPending) renderHudChip();
+  else requestHud("handoff");
+});
+
+function requestHud(action) {
+  const request_id = ++STATE.hudRequest;
+  STATE.hudRunRevision = STATE.runRevision;
+  STATE.hudPending = true;
+  renderHudChip();
+  clearTimeout(STATE.hudTimeout);
+  STATE.hudTimeout = setTimeout(() => {
+    receiveHud({__hud_result: request_id, ok: false, error: "timeout"});
+  }, 13000);
+  postNative("probeRemote", {nodes: [{__hud_action: action, enabled: STATE.hud_orb, request_id}]});
+}
+
+function receiveHud(st) {
+  if (!STATE.hudPending || st.__hud_result !== STATE.hudRequest) return;
+  clearTimeout(STATE.hudTimeout);
+  STATE.hudPending = false;
+  STATE.hudStatus = st;
+  const closing = STATE.hideAfterHud;
+  STATE.hideAfterHud = false;
+  renderHudChip();
+  if (closing && st.ok && (st.running || st.auto_disabled)) {
+    hideConsoleWindow();
+    return;
+  }
+  // Record the window status, but never replace a newer task result with a late reply.
+  if (STATE.running || STATE.pendingJevRetry || STATE.hudRunRevision !== STATE.runRevision) return;
+  if (st.auto_disabled && !st.visible) {
+    setTelemetry("已停用磁堆自动显示", "STANDBY", {});
+    return;
+  }
+  if (!st.ok) {
+    const reason = st.installed === false ? "未找到磁堆组件" :
+      st.error === "timeout" ? "磁堆响应超时" : "磁堆操作未完成";
+    setTelemetry(reason + "，请点击顶栏重试", "REVIEW", {});
+  } else if (st.running && st.visible) {
+    setTelemetry("桌面磁堆已就绪", "TIANSHU", {});
+  } else {
+    setTelemetry(st.running ? "桌面磁堆已隐藏" : "桌面磁堆已关闭", "STANDBY", {});
+  }
+}
+
+function observeHud(doc) {
+  const prev = STATE.hudStatus;
+  if (!prev || STATE.hudPending || !doc.jarvis_hud_observed ||
+      doc.jarvis_hud_observed <= (prev.observed || 0)) return;
+  const running = doc.jarvis_hud_running;
+  const visible = doc.jarvis_hud_visible;
+  // A late doctor reply can be the first sign of a slow daemon becoming available.
+  // Only retry once, without overriding a manual hide or a failed window request.
+  if (!prev.ok && !visible && STATE.hud_orb) {
+    if (prev.error !== "daemon_offline") return;
+    if (!running) { requestHud("restore"); return; }
+  }
+  STATE.hudStatus = {ok: true, running, visible, observed: doc.jarvis_hud_observed};
+  // Recover once when a previously visible helper exits. Respect manual hide.
+  if (STATE.hud_orb && prev.visible && !running && !prev.auto_disabled) requestHud("restore");
+  else {
+    renderHudChip();
+    const tag = document.getElementById("telTag").textContent;
+    if (!STATE.running && !STATE.pendingJevRetry && (["TIANSHU", "STANDBY"].includes(tag) || !prev.ok) && visible !== prev.visible) {
+      setTelemetry(visible ? "桌面磁堆已就绪" : running ? "桌面磁堆已隐藏" : "桌面磁堆已关闭",
+                   visible ? "TIANSHU" : "STANDBY", {});
+    }
+  }
+}
+
+document.getElementById("chipHud").addEventListener("click", (event) => {
+  if (STATE.hudPending) return;
+  const st = STATE.hudStatus;
+  if (event?.altKey) STATE.hud_orb = false;
+  else if (st?.error === "daemon_offline") {
+    document.getElementById("btnRestartDaemon").click();
+    return;
+  } else if (st?.ok) STATE.hud_orb = !st.visible;
+  postNative("saveSettings", {hud_orb: STATE.hud_orb});
+  requestHud("toggle");
 });
 
 function runRemoteWarmAction(action, remNode = null, silent = false) {
   const rem = remNode || getActiveRemoteNode();
   if (!rem) return false;
   if (!silent) {
-    const lbl = action === "inspect" ? `远程抓帧探测 [${rem.name}]...` : `远程连通与会话体检 [${rem.name}]...`;
+    const lbl = action === "inspect" ? `远程抓帧探测 [${rem.name}]...` : `远程体检 [${rem.name}]...`;
     window.__omniBridge.setRunning(true, lbl);
     clearTimeout(STATE._remotePendingTimer);
     STATE._remotePendingTimer = setTimeout(() => {
@@ -2653,8 +2696,12 @@ window.omniMobileKey = (key) => {
 // Tabs
 function switchTab(name) {
   STATE.activeTab = name;
+  document.querySelector(".body-pane").scrollTop = 0;
   document.getElementById("modelPickerPop")?.classList.remove("open");
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === name);
+    b.setAttribute("aria-pressed", String(b.dataset.tab === name));
+  });
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${name}`));
   if (name === "doctor" || name === "history") {
     if (name === "doctor" && (STATE.lastDoctorData || (STATE.activeScope === "remote" && STATE.remoteDoctors[STATE.activeRemoteId]))) {
@@ -2684,7 +2731,7 @@ document.getElementById("chipVp").addEventListener("click", (e) => {
     if (dl) dl.scrollTop = 0;
   }
 });
-document.getElementById("cVoiceBtn").addEventListener("click", () => postNative("toggleVoice"));
+
 
 window.omniVpAction = (action, mode = "") => {
   postNative("probeRemote", { nodes: [{ __vp_action: action, mode }] });
@@ -2700,7 +2747,87 @@ window.omniVpAction = (action, mode = "") => {
   setTimeout(() => postNative("doctor"), 420);
 };
 
+// Both the toolbar and diagnostics use the same confirmation and receipt.
+const deferred = { ids: null, pending: 0, seq: 0, timer: null, notice: "" };
+const deferredChoice = document.getElementById("deferredChoice");
+const confirmDeferred = document.getElementById("confirmDeferredBtn");
+const cancelDeferred = document.getElementById("cancelDeferredBtn");
+function sameDeferredQueue(ns) {
+  return deferred.ids && ns?.deferred_unlock_count === deferred.ids.length &&
+    JSON.stringify(ns.deferred_unlock_ids) === JSON.stringify(deferred.ids);
+}
+function renderDeferredChoice() {
+  const ns = STATE.lastDoctorData?.night_shift;
+  const count = Number(ns?.deferred_unlock_count || 0);
+  if (deferred.ids && !deferred.pending && !sameDeferredQueue(ns)) {
+    deferred.ids = null;
+    deferred.notice = "待办已变更，请重新核对";
+  }
+  if (!count && !deferred.pending) deferred.notice = "";
+  document.getElementById("deferredNotice").textContent = deferred.notice;
+  document.getElementById("deferredGroup").style.display = count && !deferred.ids ? "inline-flex" : "none";
+  deferredChoice.hidden = !deferred.ids;
+  if (deferred.ids) {
+    document.getElementById("deferredQuestion").textContent = deferred.pending ?
+      "正在清空待办…" : `清空 ${deferred.ids.length} 项待办？此操作无法撤销。`;
+    confirmDeferred.disabled = cancelDeferred.disabled = !!deferred.pending;
+  }
+}
+function beginDeferredClear() {
+  if (deferred.pending) return;
+  const ns = STATE.lastDoctorData?.night_shift;
+  const ids = ns?.deferred_unlock_ids;
+  if (!Array.isArray(ids) || !ids.length || ids.length !== ns.deferred_unlock_count || !ids.every(Boolean)) {
+    deferred.notice = "待办信息未同步，请刷新体检";
+    renderDeferredChoice();
+    postNative("doctor");
+    return;
+  }
+  deferred.ids = ids.slice();
+  deferred.notice = "";
+  renderDeferredChoice();
+  cancelDeferred.focus();
+}
+function cancelDeferredClear() {
+  if (deferred.pending) return;
+  deferred.ids = null;
+  renderDeferredChoice();
+  document.getElementById("clearDeferredBtn").focus();
+}
+cancelDeferred.addEventListener("click", cancelDeferredClear);
+confirmDeferred.addEventListener("click", () => {
+  if (deferred.pending || !deferred.ids) return;
+  if (!sameDeferredQueue(STATE.lastDoctorData?.night_shift)) { renderDeferredChoice(); return; }
+  const request_id = ++deferred.seq;
+  deferred.pending = request_id;
+  renderDeferredChoice();
+  deferred.timer = setTimeout(() => finishDeferredClear({__deferred_clear_result: request_id, error: "timeout"}), 13000);
+  postNative("probeRemote", {nodes: [{__v34_action:"night_deferred_clear", request_id, expected_ids:deferred.ids}]});
+});
+function finishDeferredClear(ack) {
+  if (!deferred.pending || ack.__deferred_clear_result !== deferred.pending) return;
+  clearTimeout(deferred.timer);
+  const ns = STATE.lastDoctorData?.night_shift;
+  if (ack.ok && ack.remaining === 0 && ack.removed === deferred.ids.length) {
+    if (sameDeferredQueue(ns)) {
+      Object.assign(ns, {deferred_unlock_count:0, deferred_unlock_tasks:[], deferred_unlock_ids:[]});
+      const resume = document.getElementById("resumePausedBtn").style.display !== "none";
+      document.getElementById("pendingStrip").classList.toggle("show", resume);
+      adjustExpandedHeight();
+    }
+  } else {
+    deferred.notice = ack.error === "timeout" ? "结果未确认，请刷新体检" :
+      ack.error === "replay_active" ? "正在补跑，暂时无法清空" :
+      ack.error === "queue_changed" ? "待办已变更，请重新核对" : "清空失败，请重试";
+  }
+  deferred.pending = 0;
+  deferred.ids = null;
+  renderDeferredChoice();
+  postNative("doctor");
+}
 window.omniV34Action = (action, extra = {}) => {
+  if (action === "night_deferred_clear") { beginDeferredClear(); return; }
+  if (action === "night_deferred_replay" && deferred.ids) { cancelDeferred.focus(); return; }
   postNative("probeRemote", { nodes: [{ __v34_action: action, ...extra }] });
   if (action === "dry_run") {
     setTelemetry("🎯 正在执行真屏安全演练（仅识别控件并画教学瞄准圈，全程 0 点击）…", "DRY_RUN", {});
@@ -2714,8 +2841,6 @@ window.omniV34Action = (action, extra = {}) => {
     setTelemetry("🌙 正在从已打开的 Tabbit 标签页导出夜航会话保险箱 (0600 本地加密权限)…", "NIGHT_SHIFT", {});
   } else if (action === "night_deferred_replay") {
     setTelemetry("🌅 正在补跑锁屏期间挂起的原生桌面任务队列…", "NIGHT_SHIFT", {});
-  } else if (action === "night_deferred_clear") {
-    setTelemetry("🧹 已清空锁屏挂起的待补跑任务队列", "NIGHT_SHIFT", {});
   } else if (action === "night_auth_clear") {
     setTelemetry("🧹 已清空本地夜航会话保险箱…", "NIGHT_SHIFT", {});
   }
@@ -2746,7 +2871,7 @@ function buildPermissionAuthString(rawInput = "") {
   const isExplicit1on1Send = (
     /(?:给|向|跟)[^\s，,。:：]{1,14}?(?:发(?:送|一个|一条|一句|消息|个)?|说|留言)/.test(rawInput)
     || /发(?:送|消息)?给[^\s，,。:：]{1,14}/.test(rawInput)
-  ) && !/(?:群发|所有人|全员|全体|大家|删除|清空|格式化|转账|付款|支付|红包|密码|密钥|rm\s+-rf|drop\s+table)/i.test(rawInput);
+  ) && !/(?:群|所有人|全员|全体|大家|删除|清空|格式化|转账|付款|支付|红包|密码|密钥|rm\s+-rf|drop\s+table)/i.test(rawInput);
   return isExplicit1on1Send ? "mode:standard,send" : "mode:standard";
 }
 
@@ -2780,7 +2905,15 @@ function buildRunPayload(extra = {}) {
   };
 }
 
+function dispatchRun(payload) {
+  if (STATE.running || !payload?.input) return;
+  // Lock immediately. A second click can precede the native setRunning callback.
+  window.__omniBridge.setRunning(true, "正在提交任务…");
+  postNative("run", payload);
+}
+
 document.getElementById("runBtn").addEventListener("click", () => {
+  if (STATE.running) return;
   const p = buildRunPayload();
   if (!p.input) {
     const gi = document.getElementById("goalInput");
@@ -2789,16 +2922,18 @@ document.getElementById("runBtn").addEventListener("click", () => {
     return;
   }
   STATE.lastRunPayload = p;
+  document.getElementById("qa3Title").textContent = "重跑上次任务";
+  document.getElementById("qa3Sub").textContent = "使用上次的执行目标";
   hideJevAlert();
-  postNative("run", p);
+  dispatchRun(p);
 });
 let _imeComposing = false;
-let _imeEndTs = 0;
+let _imeEndTs = -Infinity;
 const goalEl = document.getElementById("goalInput");
 goalEl.addEventListener("compositionstart", () => { _imeComposing = true; });
 goalEl.addEventListener("compositionend", () => { _imeComposing = false; _imeEndTs = performance.now(); });
 goalEl.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter") return;
+  if (e.key !== "Enter" || e.repeat || STATE.running) return;
   // Never trigger Run while Chinese/CJK IME composition is active (including WKWebView's post-compositionend Enter tick!)
   if (e.isComposing || e.keyCode === 229 || _imeComposing || (performance.now() - _imeEndTs) < 85) {
     return;
@@ -2823,11 +2958,24 @@ document.getElementById("qaLexiconOrRemote").addEventListener("click", () => {
   }
 });
 document.getElementById("qaReplayLast").addEventListener("click", () => {
-  if (STATE.lastRunPayload && STATE.lastRunPayload.input) {
-    postNative("run", STATE.lastRunPayload);
-  } else {
-    postNative("pickRecipe");
+  if (STATE.running) return;
+  const last = STATE.lastRunPayload;
+  if (!last?.input) { postNative("pickRecipe"); return; }
+  if (STATE.pendingJevRetry) {
+    setTelemetry("请先处理当前任务的授权提示", "REVIEW", {});
+    return;
   }
+  const current = buildRunPayload();
+  const changed = Object.keys(last).some(key =>
+    !["input", "human_authorized_actions", "hud_orb"].includes(key) && last[key] !== current[key]);
+  if (changed) {
+    const goal = document.getElementById("goalInput");
+    if (!goal.value.trim()) goal.value = last.input;
+    goal.focus();
+    setTelemetry("目标或执行设置已变化，请核对指令后点击执行", "REVIEW", {});
+    return;
+  }
+  dispatchRun({...current, input: last.input, human_authorized_actions: buildPermissionAuthString(last.input)});
 });
 document.getElementById("qaOpenReport").addEventListener("click", () => postNative("openReport", {}));
 
@@ -2835,22 +2983,40 @@ document.getElementById("qaOpenReport").addEventListener("click", () => postNati
 function hideJevAlert() {
   document.getElementById("jevAlert").classList.remove("show");
   STATE.pendingJevRetry = null;
+  STATE.pendingGroupTitle = "";
   adjustExpandedHeight();
 }
-document.getElementById("jevRejectBtn").addEventListener("click", hideJevAlert);
-document.getElementById("jevApproveBtn").addEventListener("click", () => {
-  if (!STATE.pendingJevRetry) return;
-  const retry = { ...STATE.pendingJevRetry, human_authorized_actions: "mode:standard,send,delete,submit,enter" };
+document.getElementById("jevRejectBtn").addEventListener("click", () => {
   hideJevAlert();
-  postNative("run", retry);
+  setStatus("warn", "已拦截");
+  setTelemetry("已保持拦截，未继续执行该操作", "REVIEW", {});
+});
+document.getElementById("jevApproveBtn").addEventListener("click", () => {
+  if (STATE.running || !STATE.pendingJevRetry) return;
+  const pending = STATE.pendingJevRetry;
+  const groupTitle = STATE.pendingGroupTitle;
+  if (groupTitle) {
+    const current = buildRunPayload();
+    const changed = ["input", "app", "platform", "permission_mode", "ssh_target", "scene_mode", "background_mode", "atomic_restore"]
+      .some(key => current[key] !== pending[key]);
+    if (changed || current.permission_mode !== "standard") {
+      hideJevAlert();
+      setTelemetry("指令、执行目标或权限已变化，请重新执行并核对草稿。未发送。", "REVIEW", {});
+      return;
+    }
+  }
+  const scope = groupTitle ? "mode:standard,send,confirm_group_draft:" + encodeURIComponent(groupTitle)
+    : /群/.test(pending.input || "") ? "mode:standard,send" : "mode:standard,send,delete,submit,enter";
+  const retry = { ...pending, human_authorized_actions: scope };
+  hideJevAlert();
+  dispatchRun(retry);
 });
 document.getElementById("jevFullPermBtn")?.addEventListener("click", () => {
   const pending = STATE.pendingJevRetry;
+  if (!pending || STATE.running || STATE.pendingGroupTitle) return;
   setPermissionMode("full", false);
   hideJevAlert();
-  if (pending) {
-    postNative("run", { ...pending, permission_mode: "full", human_authorized_actions: "mode:full" });
-  }
+  dispatchRun({ ...pending, permission_mode: "full", human_authorized_actions: "mode:full" });
 });
 
 // Settings save & DSH-style API Key + Model Fetcher
@@ -2862,7 +3028,7 @@ function renderApiKeyState() {
     clr.style.display = "inline-flex";
   } else {
     const envNm = (document.getElementById("cfgKeyEnv").value || "OPENAI_API_KEY").trim();
-    inp.placeholder = `直接粘贴 sk-... 密钥，或留空读取 $${envNm}`;
+    inp.placeholder = `填写密钥，或留空读取 $${envNm}`;
     clr.style.display = "none";
   }
 }
@@ -3047,16 +3213,24 @@ document.getElementById("saveCfgBtn").addEventListener("click", () => {
 });
 
 function setStatus(kind, label) {
-  for (const id of ["hDot", "cDot"]) {
-    document.getElementById(id).className = `dot ${kind}`;
-  }
-  document.getElementById("hStatus").textContent = label;
-  document.getElementById("cStatus").textContent = label;
+  document.getElementById("hDot").className = "dot " + kind;
+  const status = document.getElementById("hStatus");
+  status.textContent = label;
+  status.title = label;
 }
 
 function setTelemetry(msg, tag, clocks) {
   const s = String(msg || "");
-  document.getElementById("telMsg").textContent = s;
+  const ready = tag === "TIANSHU" || tag === "STANDBY";
+  const box = document.getElementById("activity");
+  box.classList.toggle("ready", ready);
+  if (ready) document.getElementById("activityHint").innerHTML = tag === "TIANSHU"
+    ? "<kbd>⌥ Space</kbd> 打开对话　·　双击磁堆唤回控制台"
+    : "输入指令，或选择下方的快捷操作";
+  const msgEl = document.getElementById("telMsg");
+  msgEl.textContent = s;
+  msgEl.title = s;
+  msgEl.scrollTop = 0;
   const needCfg = s.includes("模型接口未连通") || s.includes("模型鉴权失败") || s.includes("OMNI_VLM_ENDPOINT");
   document.getElementById("telActionBtn").style.display = needCfg ? "inline-flex" : "none";
   const t = document.getElementById("telTag");
@@ -3195,10 +3369,16 @@ window.__omniBridge = {
       mergeSharedHistory(info.recent_history);
     }
     renderScopeAndContext();
-    setTelemetry(`已自动识别本机：${STATE.hostOsLabel} (${info.arch || 'arm64'}) · 后台无感 0 抢鼠就绪`, "LOCAL", {});
+    if (!STATE.hudStatus && !STATE.running && !STATE.pendingJevRetry) {
+      setTelemetry(STATE.hostOsLabel + " 已连接", "STANDBY", {});
+    }
   },
   onRemoteProbes(data) {
     const rawProbes = Array.isArray(data && data.probes) ? data.probes : [];
+    const hud = rawProbes.find(p => p && p.__hud_result != null);
+    if (hud) { receiveHud(hud); return; }
+    const cleared = rawProbes.find(p => p && p.__deferred_clear_result != null);
+    if (cleared) { finishDeferredClear(cleared); return; }
     const vpVerdicts = rawProbes.filter(p => p && p.__vp_dictation_verdict);
     const remAuths = rawProbes.filter(p => p && p.__remote_auth_result);
     const remMobs = rawProbes.filter(p => p && p.__remote_mobile_result);
@@ -3306,15 +3486,29 @@ window.__omniBridge = {
     const isRunning = (typeof arg === "object" && arg !== null) ? !!arg.running : !!arg;
     const label = (typeof arg === "object" && arg !== null) ? (arg.label || "") : (labelOpt || "");
     STATE.running = isRunning;
+    for (const id of ["runBtn", "qaInspect", "qaLexiconOrRemote", "qaReplayLast"]) {
+      document.getElementById(id).disabled = isRunning;
+    }
+    document.getElementById("appShell").classList.toggle("executing", isRunning);
     document.getElementById("runBtn").style.display = isRunning ? "none" : "inline-flex";
     document.getElementById("stopBtn").style.display = isRunning ? "inline-flex" : "none";
-    setStatus(isRunning ? "running" : "idle", label || (isRunning ? "后台无感执行中..." : "待命 · 后台无感"));
+    setStatus(isRunning ? "running" : "idle", label || (isRunning ? "后台无感执行中..." : "待命"));
     if (isRunning) setTelemetry(label || "正在执行任务...", "RUN", {});
   },
   onDaemonReady(info) {
     const rdb = document.getElementById("btnRestartDaemon");
     if (rdb) { rdb.textContent = "重启热引擎"; rdb.disabled = false; }
     const ok = !!info.ok;
+    if (ok) {
+      if (!STATE.hudPending) requestHud("restore");
+    } else {
+      const offline = {ok: false, error: "daemon_offline"};
+      if (STATE.hudPending) receiveHud({__hud_result: STATE.hudRequest, ...offline});
+      else { STATE.hudStatus = offline; renderHudChip(); }
+      if (!STATE.running && !STATE.pendingJevRetry) {
+        setTelemetry("热引擎尚未连接，可在环境体检中重启", "REVIEW", {});
+      }
+    }
     const chip = document.getElementById("chipDaemon");
     chip.className = `h-chip status-chip ${ok ? 'active' : 'bad'}`;
     chip.title = ok ? `AF_UNIX 热引擎在线${info.rtt_ms ? ' · ' + info.rtt_ms + 'ms' : ''} · 点击查看体检` : "热引擎离线 · 点击查看体检";
@@ -3325,16 +3519,11 @@ window.__omniBridge = {
     const chip = document.getElementById("chipVoice");
     chip.className = `h-chip ${running ? 'active' : ''}`;
     document.getElementById("chipVoiceTxt").textContent = running ? "语音开" : "语音关";
-    const cBtn = document.getElementById("cVoiceBtn");
-    if (cBtn) {
-      cBtn.classList.toggle("voice-on", !!running);
-      cBtn.title = running ? "端侧语音监听中（点击关闭）" : "点击开启端侧语音唤醒";
-    }
-    if (!running) {
-      updateCompactVoiceCaption("", "idle");
-    } else {
-      if (!STATE.running) setStatus("idle", "语音监听中");
-      syncCompactSize();
+    chip.title = running ? "关闭语音唤醒" : "开启语音唤醒";
+    if (!running && STATE.manualDictateArmed) setManualDictateArmed(false);
+    if (!STATE.running) {
+      if (running) setStatus("idle", isVoiceprintGuardActive() ? "声纹认主监听" : "语音监听中");
+      else if (/监听|听写中|正在听写/.test(document.getElementById("hStatus").textContent)) setStatus("idle", "待命");
     }
   },
   onVoiceLive(ev) {
@@ -3343,7 +3532,6 @@ window.__omniBridge = {
     const txt = normalizeTianshuText(String(ev.text || "").trim());
     if (st === "awaiting_permission") {
       setStatus("warn", "待授权语音/麦克风");
-      updateCompactVoiceCaption(txt || "请在系统弹窗中允许语音识别与麦克风", "idle");
       setTelemetry(txt || "请在弹出的系统对话框中允许语音识别与麦克风权限", "REVIEW", {});
       return;
     }
@@ -3356,7 +3544,6 @@ window.__omniBridge = {
     }
     if (st === "listening") {
       if (!STATE.running) setStatus("idle", isVoiceprintGuardActive() ? "声纹认主监听" : "语音监听中");
-      updateCompactVoiceCaption("", "listening");
       setTelemetry(
         isVoiceprintGuardActive()
           ? "🛡 办公室声纹认主已开启 · 免手仅响应「天枢 + 指令」，往输入框听写请按住右 Option 或点输入框话筒（闲聊静默过滤）"
@@ -3372,7 +3559,6 @@ window.__omniBridge = {
       if (!allowConsoleDictation) return;
       if ((isVoiceprintGuardActive() || !STATE.vpHydrated) && !ev.ptt) return;
       if (!STATE.running) setStatus("running", "正在听写...");
-      updateCompactVoiceCaption(txt, "hearing");
       setTelemetry(`正在听写：「${txt}」`, "VOICE", {});
       return;
     }
@@ -3421,7 +3607,6 @@ window.__omniBridge = {
       }
       document.getElementById("goalInput").value = goal;
       setStatus("running", `语音唤醒 [${ww}]`);
-      updateCompactVoiceCaption(goal, "wake");
       setTelemetry(`语音唤醒 [${ww}] → 自动执行：${goal}`, "RUN", {});
     }
   },
@@ -3432,9 +3617,6 @@ window.__omniBridge = {
     if (th) {
       const msg = `${st ? `[${st}] ` : ""}${th}`;
       setTelemetry(msg, String(hud.status || "RUN"), {});
-      if (STATE.compact && STATE.running) {
-        setStatus("running", msg);
-      }
     }
   },
   onWindowList(wins) {
@@ -3442,14 +3624,21 @@ window.__omniBridge = {
     dl.innerHTML = (wins || []).map(w => `<option value="${escapeHtml(w.app_name || '')}"></option>`).join("");
   },
   onRunResult(res) {
+    STATE.runRevision++;
     this.setRunning(false, res.status === "PASS" ? "执行通过 (PASS)" : `状态: ${res.status || 'DONE'}`);
     if (res.resolved_app && STATE.activeScope === "local" && !STATE.scopeTargets.local) {
       STATE.lastAutoApp = res.resolved_app;
       document.getElementById("appInput").placeholder = `自动(${res.resolved_app})`;
     }
+    const elapsed = Number(res.duration_ms);
     setStatus(res.status === "PASS" ? "pass" : (res.status === "REVIEW" ? "warn" : "error"),
-              res.status === "PASS" ? `PASS · ${Number(res.duration_ms || 0).toFixed(0)}ms` : `${res.status || 'DONE'}`);
-    setTelemetry(res.summary || res.verdict_reason || "完成", res.status || "DONE", res.six_clocks_ms || {});
+              res.status === "PASS" && Number.isFinite(elapsed) && elapsed > 0
+                ? `PASS · ${elapsed.toFixed(0)}ms` : (res.status || "完成"));
+    const count = res.executed_step_count;
+    const progress = Number.isInteger(count) && count >= 0
+      ? (count > 0 ? `已执行 ${count} 步 · ` : "未执行操作 · ") : "";
+    const resultText = progress && res.verdict_reason ? res.verdict_reason : (res.summary || res.verdict_reason || "完成");
+    setTelemetry(progress + resultText, res.status || "DONE", res.six_clocks_ms || {});
     if (res.report_path) STATE.lastReportPath = res.report_path;
     if (res.history) { STATE.history = res.history; renderHistory(); }
     const reason = String(res.verdict_reason || "");
@@ -3459,9 +3648,23 @@ window.__omniBridge = {
       return;
     }
     if (res.status === "REVIEW" && (reason.includes("safety_gate_paused") || reason.includes("jev_blocked") || reason.includes("l3_fail_closed"))) {
-      document.getElementById("jevAlertDesc").textContent = reason;
+      const reasonEl = document.getElementById("jevAlertDesc");
+      STATE.pendingGroupTitle = res.pending_group_title || reason.match(/^已核对群聊「([^」]+)」，尚未发送。/)?.[1] || "";
+      const group = Boolean(STATE.pendingGroupTitle);
+      document.querySelector("#jevAlert .jev-alert-title span").textContent =
+        group ? "请核对群聊和草稿，本次确认只发送这一条" : "TypeSafe Jev 安全门禁已拦截高危/外发动作";
+      document.getElementById("jevApproveBtn").textContent = group ? "确认发送" : "单次授权放行";
+      document.getElementById("jevRejectBtn").textContent = group ? "暂不发送" : "保持拦截";
+      document.getElementById("jevFullPermBtn").style.display = group ? "none" : "";
+      reasonEl.textContent = group ? reason.replace(/\s*\[safety_gate_paused\]$/, "") : reason;
+      reasonEl.title = reasonEl.textContent;
+      if (group) {
+        setStatus("warn", "等待确认");
+        setTelemetry(progress + "草稿已填入群聊，尚未发送。确认前会再次核对群名和正文。", "REVIEW", res.six_clocks_ms || {});
+      }
+      reasonEl.scrollTop = 0;
       document.getElementById("jevAlert").classList.add("show");
-      STATE.pendingJevRetry = res.retry_payload || buildRunPayload();
+      STATE.pendingJevRetry = res.retry_payload || STATE.lastRunPayload || buildRunPayload();
       adjustExpandedHeight();
     }
   },
@@ -3505,6 +3708,7 @@ window.__omniBridge = {
   },
   onDoctorResult(doc) {
     STATE.lastDoctorData = doc;
+    if (doc) observeHud(doc);
     if (doc && (doc.desktop_surface === "light" || doc.desktop_surface === "dark")) {
       syncSystemSurface(doc.desktop_surface);
     }
@@ -3590,14 +3794,13 @@ window.__omniBridge = {
     const nsInfo = (doc.night_shift && typeof doc.night_shift === "object") ? doc.night_shift : {};
     const defCntHdr = Number(nsInfo.deferred_unlock_count || 0);
     const defTasks = Array.isArray(nsInfo.deferred_unlock_tasks) ? nsInfo.deferred_unlock_tasks : [];
-    const defGrp = document.getElementById("deferredGroup");
     const replayDefBtn = document.getElementById("replayDeferredBtn");
     const clearDefBtn = document.getElementById("clearDeferredBtn");
-    if (defGrp) defGrp.style.display = defCntHdr > 0 ? "inline-flex" : "none";
+    renderDeferredChoice();
     if (replayDefBtn) {
       replayDefBtn.style.display = defCntHdr > 0 ? "inline-flex" : "none";
       const spTxt = document.getElementById("replayDeferredTxt");
-      if (spTxt) spTxt.textContent = `🌅 解锁补跑 (${defCntHdr})`;
+      if (spTxt) spTxt.textContent = `解锁补跑 (${defCntHdr})`;
       const previewLines = defTasks.slice(0, 3).map(t => {
         const tm = String(t.queued_time_str || "").slice(11, 19);
         const ap = t.app ? ` (${t.app})` : "";
@@ -3613,18 +3816,7 @@ window.__omniBridge = {
       clearDefBtn.title = defCntHdr > 0
         ? `丢弃并清空这 ${defCntHdr} 条待补跑任务`
         : "丢弃并清空挂起的锁屏待补跑任务";
-      clearDefBtn.onclick = () => {
-        if (defGrp) defGrp.style.display = "none";
-        if (STATE.lastDoctorData && STATE.lastDoctorData.night_shift) {
-          STATE.lastDoctorData.night_shift.deferred_unlock_count = 0;
-          STATE.lastDoctorData.night_shift.deferred_unlock_tasks = [];
-        }
-        const psNow = document.getElementById("pendingStrip");
-        const resVis = document.getElementById("resumePausedBtn")?.style.display !== "none";
-        if (psNow) psNow.classList.toggle("show", !!resVis);
-        adjustExpandedHeight();
-        window.omniV34Action("night_deferred_clear");
-      };
+      clearDefBtn.onclick = beginDeferredClear;
     }
     const resumeBtn = document.getElementById("resumePausedBtn");
     let showResume = false;
@@ -3870,33 +4062,16 @@ function normalizeTianshuText(raw) {
   return s;
 }
 
-(function bindGoalInputTianshuHomophoneGuard() {
-  const gi = document.getElementById("goalInput");
-  if (!gi) return;
-  let composing = false;
-  gi.addEventListener("compositionstart", () => { composing = true; });
-  gi.addEventListener("compositionend", () => {
-    composing = false;
-    const fixed = normalizeTianshuText(gi.value);
-    if (fixed !== gi.value) gi.value = fixed;
-  });
-  gi.addEventListener("input", () => {
-    if (composing) return;
-    const fixed = normalizeTianshuText(gi.value);
-    if (fixed !== gi.value) gi.value = fixed;
-  });
-})();
-
+// Apply speech corrections to transcripts only. Typed or pasted values are literal.
 function commitOwnerDictationText(txt, badgeNote = "") {
   txt = normalizeTianshuText(txt);
   if (!txt) return;
   if (!STATE.running) {
     const gi = document.getElementById("goalInput");
     gi.value = txt;
-    if (!STATE.compact) gi.focus();
+    gi.focus();
     setStatus("pass", badgeNote ? "已认主 · 点执行" : "已识别 · 点执行");
   }
-  updateCompactVoiceCaption(txt, "final");
   const prefix = badgeNote ? `🛡 ${badgeNote} · ` : "";
   setTelemetry(`${prefix}已听写进输入框：「${txt}」（按回车执行，或喊「天枢 + 指令」免手自动执行）`, "VOICE", {});
 }
@@ -3946,9 +4121,10 @@ function updateThemeButton() {
   try { manual = localStorage.getItem("omni-color-scheme") || ""; } catch (_) {}
   // Show Moon in Light mode (click -> Dark) and Sun in Dark mode (click -> Light)
   btn.innerHTML = eff === "light" ? MOON_SVG : SUN_SVG;
-  btn.title = manual
-    ? `当前手动锁定：${eff === "light" ? "浅色瓷冰晶体" : "深色蓝曜晶体"}（点击恢复跟随系统与 3D 磁堆）`
-    : `当前跟随系统/磁堆：${eff === "light" ? "浅色瓷冰晶体" : "深色蓝曜晶体"}（点击切换外观）`;
+  const next = eff === "light" ? "dark" : "light";
+  btn.title = `切换为${next === "light" ? "浅色" : "深色"}控制台` +
+    (manual && next === _detectedSystemSurface ? "（恢复跟随磁堆）" : "");
+  btn.setAttribute("aria-label", btn.title);
 }
 
 function syncSystemSurface(surface) {
@@ -3983,7 +4159,7 @@ updateThemeButton();
 let _lastFocusDoctorTs = 0;
 function triggerFocusDoctorRefresh() {
   const now = Date.now();
-  if (now - _lastFocusDoctorTs < 2500) return;
+  if ((!STATE.hudRequest && !STATE.hudStatus) || now - _lastFocusDoctorTs < 2500) return;
   _lastFocusDoctorTs = now;
   postNative("doctor");
 }

@@ -57,7 +57,7 @@ from protocol import (
 
 
 NON_AX_APP_RE = re.compile(
-    r"(wechat|微信|weixin|\bqq\b|dingtalk|钉钉|feishu|飞书|lark|wps|telegram|我的安卓|mumu|playcover|bluestacks|steam)",
+    r"(wechat|微信|weixin|wecom|wxwork|\bqq\b|dingtalk|钉钉|feishu|飞书|lark|wps|telegram|我的安卓|mumu|playcover|bluestacks|steam)",
     flags=re.IGNORECASE,
 )
 
@@ -198,7 +198,7 @@ def _frame_small_region_pixel_diff(frame_a: Optional[FramePacket], frame_b: Opti
         return 0
 
 
-def _detect_input_below_divider(frame: Optional[FramePacket], x_norm: float = 0.55) -> Optional[Tuple[float, float]]:
+def _input_divider_y_norm(frame: Optional[FramePacket], x_norm: float = 0.55) -> Optional[float]:
     """Dynamically locate the lower chat/editor input pane below the horizontal divider line in split-pane apps."""
     if frame is None or not frame.image_bytes:
         return None
@@ -216,14 +216,20 @@ def _detect_input_below_divider(frame: Optional[FramePacket], x_norm: float = 0.
                 )
                 if edge_hits > max(6, (x1 - x0) // 8):
                     div_y = y
-            if div_y is None:
-                return None
-            # Place click cleanly below the toolbar strip (divider + ~12% of remaining height + 24px margin)
-            target_y = min(h - 16, div_y + max(36, int((h - div_y) * 0.42)))
-            target_x = int(w * max(0.05, min(0.95, x_norm)))
-            return frame.frame_px_to_logical(float(target_x), float(target_y))
+            return div_y / h if div_y is not None else None
     except Exception:
         return None
+
+
+def _detect_input_below_divider(frame: Optional[FramePacket], x_norm: float = 0.55) -> Optional[Tuple[float, float]]:
+    divider = _input_divider_y_norm(frame, x_norm)
+    if frame is None or divider is None:
+        return None
+    h = frame.frame_h
+    div_y = round(divider * h)
+    target_y = min(h - 16, div_y + max(36, int((h - div_y) * 0.42)))
+    target_x = int(frame.frame_w * max(0.05, min(0.95, x_norm)))
+    return frame.frame_px_to_logical(float(target_x), float(target_y))
 
 
 def resolve_step_target(

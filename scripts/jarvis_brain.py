@@ -498,6 +498,12 @@ def classify_jarvis_intent(utterance: str, memory: Optional[Dict[str, Any]] = No
     if _ABORT_RE.match(raw):
         return "ABORT", {}
 
+    # Treat explicit group messages as a single desktop request. Never let
+    # a pending contact or a tool keyword inside the message change its target.
+    from messaging_groups import parse_group_send
+    if parse_group_send(raw):
+        return "ACT", {"resolved_goal": raw, "clear_pending": True}
+
     # Check if previous turn asked for missing message content ("要给张三发什么内容？")
     pending_rcpt = str((memory or {}).get("pending_recipient") or "").strip()
     if pending_rcpt and not _ACT_RE.search(raw) and not _SCREEN_QA_RE.search(raw):
@@ -1112,6 +1118,10 @@ def run_jarvis_turn(
             v_reason = str(action_res.get("verdict_reason") or action_res.get("reason") or "").strip()
             if st == "PASS":
                 reply = v_reason or ("先生，任务已全部办妥。" if eff_persona == "butler" else "任务已经完成了。")
+            elif v_reason.startswith("已核对群聊「") and "[safety_gate_paused]" in v_reason:
+                # The orb has no confirmation card. Keep the draft private when
+                # text-to-speech is enabled and explain the one remaining action.
+                reply = "群聊草稿已填好，尚未发送。请在聊天窗口核对群名和正文后手动发送。"
             else:
                 reply = f"任务已暂停：{v_reason or '需要你确认一下画面。'}"
         record_task_finish(
@@ -1134,7 +1144,8 @@ def run_jarvis_turn(
             state="speaking" if speak else ("listening" if act_followup else "idle"),
             kicker=f"TIANSHU · {'DIAGNOSIS' if action_res.get('diagnosis') else action_res.get('status', 'DONE')}",
             text=reply,
-            sub="✦ 排查完成 · 说完自动开启 18 秒免唤醒追听" if act_followup else "任务执行完成 · 可直接继续吩咐下一步",
+            sub=("请检查聊天窗口或任务记录" if action_res.get("status") == "REVIEW" else
+                 "✦ 排查完成 · 说完自动开启 18 秒免唤醒追听" if act_followup else "任务执行完成 · 可直接继续吩咐下一步"),
             route="ACT",
             state_path=hud_state_path,
         )

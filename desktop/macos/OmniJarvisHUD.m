@@ -7,7 +7,9 @@
 #import <Cocoa/Cocoa.h>
 #import <QuartzCore/QuartzCore.h>
 #import <WebKit/WebKit.h>
+#include <fcntl.h>
 #include <math.h>
+#include <sys/file.h>
 #include <signal.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -42,6 +44,10 @@ static const CGFloat kCoreHoverGraceRadius = 40.0;  // Smooth hysteresis exit ra
 @property (nonatomic, assign) BOOL ttsEnabled;
 @property (nonatomic, assign) BOOL voiceDesired;
 @property (nonatomic, assign) BOOL isBusy;
+@property (nonatomic, assign) NSUInteger turnGeneration;
+@property (nonatomic, strong) dispatch_queue_t positionQueue;
+@property (nonatomic, assign) NSTimeInterval lastRendererExit;
+@property (nonatomic, assign) NSUInteger rendererExits;
 @property (nonatomic, copy) NSString *themeName;
 @property (nonatomic, copy) NSString *surfaceMode; // "auto" | "dark" | "light"
 @property (nonatomic, assign) NSPoint coreCenter;
@@ -262,19 +268,36 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
     });
 }
 
-- (void)enforceSingleInstance {
-    NSString *existing = [NSString stringWithContentsOfFile:self.pidFilePath encoding:NSUTF8StringEncoding error:nil];
-    if (existing.length > 0) {
-        pid_t oldPid = (pid_t)[existing intValue];
-        if (oldPid > 1 && oldPid != getpid() && kill(oldPid, 0) == 0) {
-            kill(oldPid, SIGTERM);
-            usleep(120000);
-        }
+- (void)showExistingPanel:(NSNotification *)note {
+    (void)note;
+    [self settlePanelIntoVisibleScreenAnimated:NO];
+    if (self.rendererExits > 2) {
+        self.rendererExits = 0;
+        [self.webView reload];
     }
+    [self.panel orderFrontRegardless];
+    [self updateMousePassthrough];
+}
+
+- (void)enforceSingleInstance {
+    // Hold a separate, per-user lock until process exit. PID files are for
+    // discovery only: a stale PID may already belong to an unrelated app.
+    NSString *cacheDir = [NSHomeDirectory() stringByAppendingPathComponent:@".cache/omni-ui-pilot"];
+    [[NSFileManager defaultManager] createDirectoryAtPath:cacheDir withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *lockPath = [cacheDir stringByAppendingPathComponent:@"jarvis_hud.lock"];
+    int fd = open(lockPath.fileSystemRepresentation, O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (fd < 0) exit(EXIT_FAILURE);
+    if (flock(fd, LOCK_EX | LOCK_NB) != 0) {
+        if (errno != EWOULDBLOCK) exit(EXIT_FAILURE);
+        [[NSDistributedNotificationCenter defaultCenter] postNotificationName:@"com.omnipilot.jarvis.show"
+                                                                      object:nil userInfo:nil deliverImmediately:YES];
+        exit(EXIT_SUCCESS);
+    }
+    [[NSDistributedNotificationCenter defaultCenter] addObserver:self selector:@selector(showExistingPanel:)
+        name:@"com.omnipilot.jarvis.show" object:nil suspensionBehavior:NSNotificationSuspensionBehaviorDeliverImmediately];
     NSString *myPid = [NSString stringWithFormat:@"%d\n", (int)getpid()];
     [myPid writeToFile:self.pidFilePath atomically:YES encoding:NSUTF8StringEncoding error:nil];
     NSString *cachePidPath = [NSHomeDirectory() stringByAppendingPathComponent:@".cache/omni-ui-pilot/jarvis_hud.pid"];
-    [[NSFileManager defaultManager] createDirectoryAtPath:[cachePidPath stringByDeletingLastPathComponent] withIntermediateDirectories:YES attributes:nil error:nil];
     [myPid writeToFile:cachePidPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
 }
 
@@ -328,10 +351,10 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
     [menu addItemWithTitle:@"外观：深色黑曜晶" action:@selector(menuSurfaceDark:) keyEquivalent:@""];
     [menu addItemWithTitle:@"外观：浅色清透冰晶" action:@selector(menuSurfaceLight:) keyEquivalent:@""];
     [menu addItem:[NSMenuItem separatorItem]];
-    [menu addItemWithTitle:@"光谱：金青 Mark-III" action:@selector(menuThemeHybrid:) keyEquivalent:@""];
+    [menu addItemWithTitle:@"光谱：冰青暖金" action:@selector(menuThemeHybrid:) keyEquivalent:@""];
     [menu addItemWithTitle:@"光谱：纯熔金" action:@selector(menuThemeGold:) keyEquivalent:@""];
     [menu addItemWithTitle:@"光谱：电青弧光" action:@selector(menuThemeCyan:) keyEquivalent:@""];
-    [menu addItemWithTitle:@"光谱：暗黑极客仪表 (Cyber)" action:@selector(menuThemeCyber:) keyEquivalent:@""];
+    [menu addItemWithTitle:@"光谱：量子绿 (Cyber)" action:@selector(menuThemeCyber:) keyEquivalent:@""];
     [menu addItem:[NSMenuItem separatorItem]];
     [menu addItemWithTitle:@"打开天枢 (TIANSHU) 主控制台" action:@selector(menuOpenConsole:) keyEquivalent:@""];
     [menu addItemWithTitle:@"打开最近时间轴战报" action:@selector(menuOpenReport:) keyEquivalent:@""];
@@ -360,7 +383,8 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
     NSString *ctx = [self frontmostContextAppName];
     [self pushAppearanceToJS];
     if (!self.panel.isVisible) {
-        [self.panel orderFrontRegardless];
+        [self showExistingPanel:nil];
+        if (self.enrolling || self.isBusy || self.activeGuiRunCached) return;
     }
     // Latch 22s hands-free follow-up window immediately on hotkey summon too!
     self.followUpUntil = [[NSDate date] timeIntervalSince1970] + 22.0;
@@ -384,8 +408,10 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
     NSRect vf = [[NSScreen mainScreen] visibleFrame];
     self.coreCenter = NSMakePoint(NSMaxX(vf) - 135.0, NSMinY(vf) + 185.0);
     NSRect f = [self frameForExpanded:self.isExpanded];
-    [self.panel setFrame:f display:YES animate:YES];
+    [self.panel setFrame:f display:YES];
+    [self syncPanelSide];
     [self.panel orderFrontRegardless];
+    [self updateMousePassthrough];
     [self savePositionAndPrefs];
 }
 - (void)menuToggleVoice:(id)sender { (void)sender; [self toggleVoiceDaemon:!self.voiceRunningCached]; }
@@ -497,8 +523,20 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
 }
 - (void)menuToggleVisible:(id)sender {
     (void)sender;
-    if (self.panel.isVisible) [self.panel orderOut:nil];
-    else [self.panel orderFrontRegardless];
+    if (!self.panel.isVisible) {
+        [self showExistingPanel:nil];
+        return;
+    }
+    self.lastCoreClickTs = 0;
+    if (self.isExpanded && !self.enrolling && !self.isBusy && !self.activeGuiRunCached) {
+        [self evalJS:@"window.__jarvis && window.__jarvis.dismissPopover();"];
+        [self applyExpanded:NO focusInput:NO];
+        self.followUpUntil = 0;
+        self.wakeLatched = self.bareWakeAcked = NO;
+        self.pendingCmdText = @"";
+        self.pendingCmdDispatched = NO;
+    }
+    [self.panel orderOut:nil];
 }
 - (void)menuQuit:(id)sender {
     (void)sender;
@@ -551,8 +589,8 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
         @"theme": self.themeName ?: @"hybrid",
         @"surface": self.surfaceMode ?: @"auto",
     };
-    // Async off-main-thread write prevents any main-thread disk hitch on drag release!
-    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+    // Serialize snapshots so a slow drag write cannot replace a newer theme or voice choice.
+    dispatch_async(self.positionQueue, ^{
         NSString *dir = [path stringByDeletingLastPathComponent];
         [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
         NSData *d = [NSJSONSerialization dataWithJSONObject:cfg options:NSJSONWritingPrettyPrinted error:nil];
@@ -569,16 +607,28 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
 
 - (NSPoint)clampedCoreCenter:(NSPoint)rawCenter forScreen:(NSScreen *)sc {
     NSRect vf = (sc ?: [NSScreen mainScreen]).visibleFrame;
-    // Unified bounds shared by startup, drag-settle, and expand/collapse -> guaranteed 0.0px jump on first click!
-    // Allows the 240x240 transparent outer padding to hug edges while keeping both orb (~70pt radius) & 154pt card 100% onscreen.
+    // Leave room for the full 232 pt card including its border on expansion.
     CGFloat minCx = NSMinX(vf) + 82.0;
     CGFloat maxCx = NSMaxX(vf) - 82.0;
-    CGFloat minCy = NSMinY(vf) + 92.0;
-    CGFloat maxCy = NSMaxY(vf) - 92.0;
+    CGFloat marginY = MIN(kCoreBoxSize * 0.5, NSHeight(vf) * 0.5);
+    CGFloat minCy = NSMinY(vf) + marginY;
+    CGFloat maxCy = NSMaxY(vf) - marginY;
     return NSMakePoint(
         round(MAX(minCx, MIN(maxCx, rawCenter.x))),
         round(MAX(minCy, MIN(maxCy, rawCenter.y)))
     );
+}
+
+- (void)syncPanelSide {
+    self.lensViewportRect = NSZeroRect;
+    [self evalJS:[NSString stringWithFormat:@"window.__jarvis && window.__jarvis.setSide('%@');", self.sideIsLeft ? @"left" : @"right"]];
+}
+
+- (void)applicationDidChangeScreenParameters:(NSNotification *)notification {
+    (void)notification;
+    if (!self.panel || self.coreDragActive || self.cardDragActive) return;
+    [self settlePanelIntoVisibleScreenAnimated:NO];
+    [self updateMousePassthrough];
 }
 
 - (void)flipSideSilentlyTo:(BOOL)nowLeft {
@@ -592,7 +642,7 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
     // Brief atomic hide across the 2-frame WKWebView WebContent commit eliminates any 434px ghost flash on side flip!
     self.panel.alphaValue = 0.0;
     [self.panel setFrameOrigin:NSMakePoint(round(nx), round(ny))];
-    [self evalJS:[NSString stringWithFormat:@"window.__jarvis && window.__jarvis.setSide('%@');", self.sideIsLeft ? @"left" : @"right"]];
+    [self syncPanelSide];
     __weak typeof(self) weakSelf = self;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.035 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         JarvisHUDApp *strongSelf = weakSelf;
@@ -700,7 +750,7 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
     // Immediate zero-resize collapse: release focus & restore 100% click-through over the fading card instantly!
     self.panel.allowKeyFocus = NO;
     self.isExpanded = NO;
-    [self.panel orderFrontRegardless];
+    // A delayed WebKit collapse acknowledgment must not undo a menu hide.
     [self updateMousePassthrough];
 }
 
@@ -939,13 +989,14 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
             self.coreDragActive = NO;
             [self evalJS:@"window.__jarvis && window.__jarvis.setCorePressed(false); window.__jarvis && window.__jarvis.setCoreDragging(false);"];
             if (wasDrag) {
+                self.lastCoreClickTs = 0;
                 [self updateCoreCenterFromCurrentFrame];
                 [self settlePanelIntoVisibleScreenAnimated:YES];
                 [self savePositionAndPrefs];
             } else {
-                // 0ms Instant Tap Response (no 240ms artificial freeze!), while double-click within 280ms still opens Console!
+                // Respond on the first click, using the user's system interval for a double click.
                 NSTimeInterval nowT = CACurrentMediaTime();
-                if (self.lastCoreClickTs > 0.0 && (nowT - self.lastCoreClickTs) < 0.28) {
+                if (self.lastCoreClickTs > 0.0 && (nowT - self.lastCoreClickTs) <= [NSEvent doubleClickInterval]) {
                     self.lastCoreClickTs = 0.0;
                     [self evalJS:@"window.__jarvis && window.__jarvis.closeWhisper();"];
                     [[NSWorkspace sharedWorkspace] openURL:[NSURL fileURLWithPath:@"/Applications/OmniPilot.app"]];
@@ -1038,9 +1089,14 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
         if (respBuf.length > 512 * 1024) break;
     }
     close(fd);
-    if (respBuf.length == 0) return nil;
-    id obj = [NSJSONSerialization JSONObjectWithData:respBuf options:0 error:nil];
-    return [obj isKindOfClass:[NSDictionary class]] ? (NSDictionary *)obj : nil;
+    id obj = respBuf.length ? [NSJSONSerialization JSONObjectWithData:respBuf options:0 error:nil] : nil;
+    if ([obj isKindOfClass:[NSDictionary class]]) return obj;
+    // Do not submit a group request a second time after losing the reply.
+    if ([payload[@"op"] isEqual:@"jarvis-turn"] && [payload[@"utterance"] containsString:@"群"]) {
+        return @{@"ok": @NO, @"status": @"REVIEW", @"route": @"REVIEW",
+                 @"reply": @"未收到群聊任务的执行结果。请先检查聊天记录和草稿，避免重复发送。"};
+    }
+    return nil;
 }
 
 - (BOOL)ensureDaemonRunning {
@@ -1546,6 +1602,7 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
     if (u.length == 0) return;
     [self refreshFrontmostContextAppAndPush];
     NSString *ctxSnap = self.activeExternalApp ?: @"";
+    NSUInteger generation = ++self.turnGeneration;
     self.isBusy = YES;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSMutableDictionary *req = [NSMutableDictionary dictionaryWithDictionary:@{
@@ -1563,6 +1620,7 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
             resp = [self sendDaemonRPC:req timeoutSec:150];
         }
         dispatch_async(dispatch_get_main_queue(), ^{
+            if (generation != self.turnGeneration) return;
             self.isBusy = NO;
             if (!resp) {
                 [self emitJSCall:@"onState" dict:@{
@@ -1611,12 +1669,13 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
             if ([resp[@"keep_listening"] boolValue]) {
                 self.followUpUntil = [[NSDate date] timeIntervalSince1970] + 22.0;
             }
-            if (!speak && [resp[@"reply"] isKindOfClass:[NSString class]]) {
+            BOOL uncertain = [routeStr isEqualToString:@"REVIEW"];
+            if ((!speak || uncertain) && [resp[@"reply"] isKindOfClass:[NSString class]]) {
                 [self emitJSCall:@"onState" dict:@{
                     @"state": @"speaking",
                     @"kicker": [NSString stringWithFormat:@"TIANSHU · %@", resp[@"route"] ?: @"REPLY"],
                     @"text": resp[@"reply"],
-                    @"sub": @"静音模式 · 5 秒后自动待机",
+                    @"sub": uncertain ? @"未自动重试 · 请核对聊天窗口" : @"静音模式 · 5 秒后自动待机",
                     @"route": resp[@"route"] ?: @"CHAT"
                 }];
                 [self.collapseTimer invalidate];
@@ -1630,6 +1689,7 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
 }
 
 - (void)dispatchBargeInStop {
+    ++self.turnGeneration;
     self.isBusy = NO;
     self.wakeLatched = NO;
     self.bareWakeAcked = NO;
@@ -2224,9 +2284,23 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
 
 #pragma mark - NSApplicationDelegate
 
+- (void)webViewWebContentProcessDidTerminate:(WKWebView *)webView {
+    // Under memory pressure the panel can survive a terminated WebKit renderer.
+    // Reload the local UI, but never replay a command or loop on repeated failures.
+    NSTimeInterval now = CACurrentMediaTime();
+    if (now - self.lastRendererExit > 60) self.rendererExits = 0;
+    self.lastRendererExit = now;
+    [self applyExpanded:NO focusInput:NO];
+    if (++self.rendererExits <= 2) {
+        [webView reload];
+    } else {
+        [self.panel orderOut:nil];
+    }
+}
+
 - (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
     (void)webView; (void)navigation;
-    [self evalJS:[NSString stringWithFormat:@"window.__jarvis && window.__jarvis.setSide('%@');", self.sideIsLeft ? @"left" : @"right"]];
+    [self syncPanelSide];
     [self evalJS:[NSString stringWithFormat:@"window.__jarvis && window.__jarvis.setTtsStatus(%@);", self.ttsEnabled ? @"true" : @"false"]];
     [self pushAppearanceToJS];
     [self emitJSCall:@"onState" dict:@{
@@ -2255,9 +2329,9 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
     self.pidFilePath = [NSString stringWithFormat:@"/tmp/omni-jarvis-hud-%d.pid", (int)getuid()];
     self.sockPath = [NSString stringWithFormat:@"/tmp/omni-ui-pilot-%d.sock", (int)getuid()];
     self.vpMode = @"standard";
-    [[NSFileManager defaultManager] removeItemAtPath:self.pttLockPath error:nil];
-
     [self enforceSingleInstance];
+    self.positionQueue = dispatch_queue_create("com.omnipilot.jarvis.position", DISPATCH_QUEUE_SERIAL);
+    [[NSFileManager defaultManager] removeItemAtPath:self.pttLockPath error:nil];
     [self setupEditMenu];
     [self setupStatusBarMenu];
     [self registerGlobalHotkeys];
@@ -2341,6 +2415,7 @@ static OSStatus hotKeyCallback(EventHandlerCallRef nextHandler, EventRef theEven
     if (self.globalMouseMonitor) { [NSEvent removeMonitor:self.globalMouseMonitor]; self.globalMouseMonitor = nil; }
     if (self.localMouseMonitor) { [NSEvent removeMonitor:self.localMouseMonitor]; self.localMouseMonitor = nil; }
     [self.pollTimer invalidate];
+    if (self.positionQueue) dispatch_sync(self.positionQueue, ^{});
     [self.collapseTimer invalidate];
     [self.shrinkAfterCollapseTimer invalidate];
     if (self.hotKeyOptSpace) UnregisterEventHotKey(self.hotKeyOptSpace);

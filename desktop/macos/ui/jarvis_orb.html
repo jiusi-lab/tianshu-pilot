@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>天枢 · TIANSHU Mark-IV Cantina FUI Quantum Hologram</title>
+<title>天枢 · 桌面磁堆</title>
 <style>
   :root {
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
@@ -30,13 +30,13 @@
   }
 
   /* =====================================================================
-     UNIFIED APPLE VISIONOS × STARK ADAPTIVE OPTICAL LENS
+     Desktop conversation panel
      ===================================================================== */
   .optical-lens {
     width: 404px;
     max-width: 404px;
     max-height: 232px;
-    padding: 10px 15px 9px;
+    padding: 10px 14px 11px;
     position: absolute;
     top: 50%;
     right: 254px;
@@ -44,12 +44,10 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    background: linear-gradient(155deg, rgba(10, 16, 28, 0.88) 0%, rgba(7, 11, 20, 0.82) 100%);
-    border: 1px solid rgba(148, 214, 255, 0.24);
-    box-shadow:
-      0 18px 42px rgba(0, 0, 0, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      0 0 24px rgba(56, 189, 248, 0.08);
+    background: radial-gradient(ellipse 75% 150% at 110% 0%, #0d3551, transparent),
+                linear-gradient(152deg, #0a192c, #050d1c);
+    border: 1px solid #2a566e;
+    box-shadow: 0 9px 18px rgba(2, 9, 22, .28), inset 0 1px 0 rgba(255,255,255,.08);
     will-change: transform, opacity;
     transform-origin: right center;
     opacity: 1;
@@ -64,12 +62,9 @@
     transform-origin: left center;
   }
   body[data-surface="light"] .optical-lens {
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.90) 0%, rgba(244, 248, 255, 0.86) 100%);
-    border: 1px solid rgba(14, 116, 144, 0.24);
-    box-shadow:
-      0 16px 38px rgba(15, 23, 42, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 0.98),
-      0 0 22px rgba(14, 165, 233, 0.10);
+    background: linear-gradient(150deg, #fcfeff, #e7f5fc);
+    border-color: #9fbfcf;
+    box-shadow: 0 8px 16px rgba(10, 49, 70, .14), inset 0 1px 0 white;
   }
   body[data-expanded="0"] .optical-lens {
     visibility: hidden;
@@ -85,20 +80,21 @@
     transform: translate3d(-16px, -50%, 0) scale(0.94);
   }
 
-  /* Delicate 1px Gold-to-Cyan Top Optical Specular Filament */
   .optical-lens::before {
     content: "";
-    position: absolute;
-    top: -1px;
-    left: 18px;
-    right: 46px;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(251, 191, 36, 0.85), rgba(56, 189, 248, 0.68), transparent);
+    position: absolute; inset: 0 10% auto;
+    height: 1px; background: linear-gradient(90deg, transparent, #57d9fb99, #ffd18a, #57d9fb99, transparent);
   }
-  body[data-surface="light"] .optical-lens::before {
-    background: linear-gradient(90deg, rgba(217, 119, 6, 0.80), rgba(2, 132, 199, 0.68), transparent);
+  body { --accent: #83e7fc; --secondary: #abbed1; --btn-ink: #c5dbe7; --faint: #96adc4; }
+  body[data-surface="light"] { --accent: #00678c; --secondary: #436277; --btn-ink: #204564; --faint: #51677d; }
+  button { font-family: var(--sans); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::selection { background: #149ac755; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 
+  body[data-enrolling="1"] #ctxTag, body[data-enrolling="1"] #vpBadge { display: none; }
   .lens-head {
     display: flex;
     align-items: center;
@@ -124,22 +120,22 @@
     height: 6px;
     border-radius: 50%;
     background: #fbbf24;
-    box-shadow: 0 0 10px rgba(251, 191, 36, 0.9);
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, .12);
     flex-shrink: 0;
   }
   body[data-state="listening"] .l-dot {
     background: #38bdf8;
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.95);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, .12);
     animation: pulseDot 0.95s ease-in-out infinite;
   }
   body[data-state="working"] .l-dot {
     background: #06b6d4;
-    box-shadow: 0 0 12px rgba(6, 182, 212, 0.95);
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, .14);
     animation: pulseDot 0.6s ease-in-out infinite;
   }
   body[data-state="speaking"] .l-dot {
     background: #fbbf24;
-    box-shadow: 0 0 12px rgba(251, 191, 36, 0.95);
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, .14);
     animation: pulseDot 0.75s ease-in-out infinite;
   }
   @keyframes pulseDot {
@@ -147,18 +143,10 @@
     50% { transform: scale(1.45); opacity: 0.48; }
   }
   .l-title {
-    font-family: var(--mono);
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: rgba(186, 230, 253, 0.92);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    min-width: 0;
+    font: 650 11px var(--sans);
+    letter-spacing: .08em; color: var(--accent);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
   }
-  body[data-surface="light"] .l-title { color: #0369a1; }
-
   .head-right {
     display: inline-flex;
     align-items: center;
@@ -167,7 +155,7 @@
   }
   .l-ctx {
     font-family: var(--mono);
-    font-size: 9px;
+    font-size: 10.5px;
     font-weight: 550;
     letter-spacing: 0.03em;
     color: rgba(203, 213, 225, 0.78);
@@ -175,7 +163,7 @@
     border-radius: 999px;
     background: rgba(148, 163, 184, 0.10);
     border: 1px solid rgba(148, 163, 184, 0.20);
-    max-width: 98px;
+    max-width: 80px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -189,7 +177,7 @@
   .l-vp {
     display: none;
     font-family: var(--mono);
-    font-size: 9px;
+    font-size: 10.5px;
     font-weight: 600;
     letter-spacing: 0.04em;
     padding: 1.5px 6px;
@@ -248,8 +236,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     border-radius: 5px;
     transition: background 0.14s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s ease, transform 0.10s ease;
   }
@@ -264,6 +252,7 @@
     min-height: 0;
     overflow-y: auto;
     padding-right: 4px;
+    user-select: text; -webkit-user-select: text; overflow-wrap: anywhere;
     font-size: 13px;
     font-weight: 450;
     line-height: 1.52;
@@ -279,7 +268,7 @@
 
   /* Structured Editorial Speech Card Typography (Restrained Apple × Stark Hierarchy) */
   .sp-lead {
-    font-size: 12.5px;
+    font-size: 14px;
     font-weight: 600;
     line-height: 1.44;
     letter-spacing: -0.01em;
@@ -395,131 +384,59 @@
   body[data-surface="light"] .sp-badge.neutral { color: #475569; background: rgba(15, 23, 42, 0.04); border-color: rgba(15, 23, 42, 0.10); }
 
   .lens-meta {
-    flex-shrink: 0;
-    margin-top: 5px;
-    padding-top: 4px;
-    border-top: 1px solid rgba(148, 163, 184, 0.12);
-    font-family: var(--mono);
-    font-size: 10px;
-    color: rgba(148, 163, 184, 0.82);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex-shrink: 0; margin-top: 4px; font-size: 11.5px; color: var(--secondary);
+    line-height: 17px; overflow-wrap: anywhere; max-height: 34px; overflow-y: auto;
   }
-  body[data-surface="light"] .lens-meta {
-    color: #64748b;
-    border-top-color: rgba(15, 23, 42, 0.07);
-  }
-
-  /* Integrated Whisper Command Line & Minimal Ghost Controls (visible when expanded via click / ⌥Space) */
-  .lens-cmd {
-    display: none;
-    flex-shrink: 0;
-    margin-top: 7px;
-    padding-top: 7px;
-    border-top: 1px solid rgba(148, 163, 184, 0.18);
-    flex-direction: column;
-    gap: 7px;
-  }
-  body[data-surface="light"] .lens-cmd { border-top-color: rgba(15, 23, 42, 0.10); }
+  .lens-meta:empty { display: none; }
+  /* The native panel passes task clicks through to the target app. Only the core remains active. */
+  .stop-hint { display: none; font-size: 11px; color: var(--btn-ink); white-space: nowrap; }
+  body[data-state="working"] .head-right button { display: none; }
+  body[data-state="working"] .l-ctx { max-width: 65px; }
+  body[data-state="working"] .stop-hint { display: inline; }
+  .lens-cmd { display: none; flex-shrink: 0; margin-top: 12px; flex-direction: column; gap: 9px; }
   body[data-whisper="1"] .lens-cmd { display: flex; }
-
   .cmd-line {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    display: flex; align-items: center; gap: 6px; padding: 4px 5px 4px 11px;
+    background: #030d1c; border: 1px solid #2a536a; border-radius: 10px;
   }
-  .cmd-chevron {
-    font-family: var(--mono);
-    font-size: 12px;
-    font-weight: 700;
-    color: #38bdf8;
-    flex-shrink: 0;
-  }
-  body[data-surface="light"] .cmd-chevron { color: #0284c7; }
+  body[data-surface="light"] .cmd-line { background: white; border-color: #a6c6d5; }
+  body .cmd-line:focus-within { border-color: var(--accent); }
+  .cmd-chevron { color: var(--accent); flex-shrink: 0; }
   .whisper-input {
-    flex: 1;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: #ffffff;
-    font-family: var(--sans);
-    font-size: 13px;
-    font-weight: 500;
-    caret-color: #38bdf8;
-    user-select: text;
-    -webkit-user-select: text;
-    min-width: 0;
+    flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+    color: #eff9ff; font: 400 13px var(--sans); caret-color: var(--accent);
+    user-select: text; -webkit-user-select: text;
   }
-  body[data-surface="light"] .whisper-input { color: #0f172a; caret-color: #0284c7; }
-  .whisper-input::placeholder { color: rgba(148, 163, 184, 0.72); }
-  .cmd-kbd {
-    font-family: var(--mono);
-    font-size: 9px;
-    color: rgba(148, 163, 184, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    padding: 1px 4.5px;
-    border-radius: 4px;
-    flex-shrink: 0;
-  }
+  body[data-surface="light"] .whisper-input { color: #0c243a; }
+  .whisper-input::placeholder { color: var(--faint); opacity: 1; }
   .cmd-send {
-    border: none;
-    background: rgba(56, 189, 248, 0.18);
-    color: #7dd3fc;
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 6.5px;
-    border-radius: 5px;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background 0.13s ease, color 0.13s ease, transform 0.10s ease;
+    display: grid; place-items: center; width: 31px; height: 27px;
+    border: none; background: var(--accent); color: #071527;
+    border-radius: 6px; cursor: pointer; flex-shrink: 0;
   }
-  .cmd-send:hover { background: rgba(56, 189, 248, 0.36); color: #fff; }
-  .cmd-send:active { transform: scale(0.92); }
-  body[data-surface="light"] .cmd-send { background: rgba(2, 132, 199, 0.12); color: #0369a1; }
-  body[data-surface="light"] .cmd-send:hover { background: rgba(2, 132, 199, 0.24); color: #0c4a6e; }
-
-  .lens-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-  .act-group { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  body[data-surface="light"] .cmd-send { color: white; }
+  .cmd-send:hover { filter: brightness(1.12); }
+  .cmd-send:active { transform: scale(.96); }
+  .lens-actions, .act-group { display: flex; align-items: center; gap: 2px; }
+  .lens-actions { justify-content: space-between; margin: 0 -3px; }
   .g-btn {
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    background: rgba(255, 255, 255, 0.045);
-    color: rgba(226, 232, 240, 0.86);
-    font-family: var(--sans);
-    font-size: 10.5px;
-    font-weight: 500;
-    padding: 3.5px 7px;
-    border-radius: 999px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 3.5px;
-    white-space: nowrap;
-    transition: background 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, color 0.14s ease, transform 0.10s ease;
+    border: 1px solid transparent; background: transparent; color: var(--btn-ink);
+    font-size: 11.5px; font-weight: 500; height: 26px; padding: 0 5px; border-radius: 6px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    transition: background .14s ease, color .14s ease;
   }
-  .g-btn:hover { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #fff; }
-  .g-btn:active { transform: scale(0.94); }
-  .g-btn.on { color: #34d399; border-color: rgba(52, 211, 153, 0.42); background: rgba(16, 185, 129, 0.14); }
-  body[data-surface="light"] .g-btn {
-    border-color: rgba(15, 23, 42, 0.10);
-    background: rgba(15, 23, 42, 0.04);
-    color: #334155;
-  }
-  body[data-surface="light"] .g-btn:hover { background: rgba(2, 132, 199, 0.10); border-color: rgba(2, 132, 199, 0.38); color: #0369a1; }
-  body[data-surface="light"] .g-btn.on { color: #047857; border-color: rgba(16, 185, 129, 0.42); background: rgba(16, 185, 129, 0.10); }
+  .g-btn:hover { background: #159fc526; color: var(--accent); }
+  .g-btn:active { transform: scale(.97); }
+  .g-btn.on { color: var(--accent); background: #139fc31c; }
+  #btnConsole { color: var(--accent); border-color: #258bb95e; }
+  #btnTheme { color: #ffd18a; }
+  body[data-surface="light"] #btnTheme { color: #945000; }
 
-  /* Physically Anchored Equator Photon Fiber (docks directly onto outer FUI telemetry ring) */
   .photon-tether {
     position: absolute;
     top: 50%;
-    right: 210px;
-    width: 44px;
+    right: 173px;
+    width: 81px;
     height: 24px;
     z-index: 2;
     display: flex;
@@ -531,7 +448,7 @@
   }
   body[data-side="left"] .photon-tether {
     right: auto;
-    left: 210px;
+    left: 173px;
     transform: translate3d(0, -50%, 0) scaleX(-1);
   }
   body[data-expanded="0"] .photon-tether {
@@ -543,7 +460,7 @@
     transform: translate3d(-10px, -50%, 0) scaleX(-1) scale(0.85);
   }
 
-  /* 100% Pure Uncluttered Sculptural 3D J.A.R.V.I.S. Sphere (outer rings click-through, 68px circular glowing core hit target!) */
+  /* Keep the HTML control centered on the native hit target. */
   .core-wrap {
     width: 240px;
     height: 240px;
@@ -570,6 +487,7 @@
     transform: translate(-50%, -50%);
     pointer-events: auto;
     cursor: grab;
+    border: 0; padding: 0; appearance: none;
     background: transparent;
     z-index: 3;
   }
@@ -595,8 +513,9 @@
         </div>
         <div class="head-right">
           <span class="l-vp" id="vpBadge"></span>
-          <span class="l-ctx" id="ctxTag">AMBIENT</span>
-          <button class="mini-icon" id="btnSurface" title="切换镜片明暗（自动适配桌面）">
+          <span class="l-ctx" id="ctxTag">桌面</span>
+          <span class="stop-hint">单击星核急停</span>
+          <button class="mini-icon" id="btnSurface" title="切换磁堆明暗">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           </button>
           <button class="mini-icon" id="btnTts" title="开关磁性男声播报与全息微音效">
@@ -608,8 +527,8 @@
         </div>
       </div>
 
-      <div class="lens-body" id="speechTxt">叫一声「天枢」，或按 ⌥Space 直接吩咐。</div>
-      <div class="lens-meta" id="subTxt">全双工语音就绪 · 按住右 Option 可工位对讲</div>
+      <div class="lens-body" id="speechTxt" role="status">叫一声「天枢」，或按 ⌥Space 直接吩咐。</div>
+      <div class="lens-meta" id="subTxt">按住右 Option 对讲</div>
 
       <div class="enroll-strip" id="enrollStrip">
         <div class="enroll-dots" id="enrollDots">
@@ -623,11 +542,12 @@
 
       <div class="lens-cmd">
         <div class="cmd-line">
-          <span class="cmd-chevron">&gt;_</span>
-          <input class="whisper-input" id="whisperInput" type="text" autocomplete="off" spellcheck="false"
-                 placeholder="跟天枢说话或下指令… (Enter 执行)" />
-          <span class="cmd-kbd">⌥Space</span>
-          <button class="cmd-send" id="btnSend" title="发送">↵</button>
+          <svg class="cmd-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 5 6 6-6 6m8 2h8"/></svg>
+          <input class="whisper-input" id="whisperInput" type="text" aria-label="对话指令" autocomplete="off" spellcheck="false"
+                 placeholder="输入指令，按回车发送" />
+          <button class="cmd-send" id="btnSend" aria-label="发送" title="发送 (Enter)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+          </button>
         </div>
         <div class="lens-actions">
           <div class="act-group">
@@ -637,7 +557,7 @@
             </button>
             <button class="g-btn" id="btnVoice" title="开关端侧全双工语音唤醒">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-              <span id="btnVoiceTxt">语音</span>
+              <span id="btnVoiceTxt">语音关</span>
             </button>
           </div>
           <div class="act-group">
@@ -646,28 +566,26 @@
               <span id="btnVpTxt">录声纹</span>
             </button>
             <button class="g-btn" id="btnReEnrollVp" style="display:none" title="重新录制 5 句主人声纹">重录</button>
-            <button class="g-btn" id="btnTheme" title="切换磁核光谱：金青 / 熔金 / 电青">金青</button>
-            <button class="g-btn" id="btnConsole" title="打开 OmniPilot 主控制台">控制台</button>
+            <button class="g-btn" id="btnTheme" title="切换光谱（冰青、熔金、电青、量子绿）">冰青</button>
+            <button class="g-btn" id="btnConsole" title="打开天枢主控制台">控制台</button>
           </div>
         </div>
       </div>
     </div>
 
-    <svg class="photon-tether" viewBox="0 0 44 24">
+    <svg class="photon-tether" viewBox="0 0 81 24" aria-hidden="true">
       <defs>
-        <linearGradient id="tg" gradientUnits="userSpaceOnUse" x1="2" y1="12" x2="42" y2="12">
-          <stop offset="0%" stop-color="rgba(56,189,248,0.68)" />
-          <stop offset="100%" stop-color="rgba(245,158,11,0.95)" />
+        <linearGradient id="tg" gradientUnits="userSpaceOnUse" x1="2" y1="12" x2="79" y2="12">
+          <stop stop-color="#58d8fb"/><stop offset="1" stop-color="#28acce" stop-opacity=".35"/>
         </linearGradient>
       </defs>
-      <line x1="2" y1="12" x2="41" y2="12" stroke="url(#tg)" stroke-width="1.5" />
-      <circle cx="2" cy="12" r="2.1" fill="#38bdf8" />
-      <circle cx="41" cy="12" r="2.5" fill="#fbbf24" />
+      <path d="M1 12h27l5-5h15l5 5h25" stroke="url(#tg)" stroke-width="1" fill="none"/>
+      <circle cx="2" cy="12" r="1.7" fill="#70e9ff"/><circle cx="33" cy="7" r="1.6" fill="#ffcb7b"/>
     </svg>
 
     <div class="core-wrap" id="coreWrap">
-      <canvas id="coreCanvas" width="480" height="480"></canvas>
-      <div class="core-hit" id="coreHit" title="单击语音对话 · 双击打开主控台 · 按住中心拖拽移动"></div>
+      <canvas aria-hidden="true" id="coreCanvas" width="480" height="480"></canvas>
+      <button class="core-hit" id="coreHit" aria-label="切换磁堆对话" title="单击对话，双击打开控制台，拖动中心可移动"></button>
     </div>
   </div>
 
@@ -677,68 +595,65 @@
   const ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height, CX = W / 2, CY = H / 2;
 
-  // Dual-Mode Holographic Palettes: luminous Stark FUI plasma on BOTH Dark & Light Desktops
-  // (Light Desktop projects a smooth sapphire-obsidian refractive micro-field behind the core so lasers glow crisp & bright, ZERO muddy brown!)
+  // Each theme uses a dark glass core on both light and dark desktops.
   const THEMES = {
     hybrid: {
-      label: "金青",
+      label: "冰青",
       dark: {
-        coreInner: [255,254,245], coreMid: [251,191,36], coreOuter: [234,88,12], corona: [56,189,248],
-        goldA: [254,240,138], goldB: [245,158,11], cyanA: [125,224,255], cyanB: [34,211,238],
-        gyroA: [56,189,248], gyroB: [251,191,36], waveA: [56,214,255], waveB: [253,224,71]
+        coreInner: [255,251,221], coreMid: [255,205,122], coreOuter: [23,150,203],
+        goldA: [255,209,138], cyanA: [151,241,255], cyanB: [42,183,235], gyroA: [50,194,246]
       },
       light: {
-        coreInner: [255,254,245], coreMid: [251,191,36], coreOuter: [234,88,12], corona: [34,211,238],
-        goldA: [253,224,71], goldB: [245,158,11], cyanA: [103,232,249], cyanB: [14,165,233],
-        gyroA: [56,189,248], gyroB: [251,191,36], waveA: [56,214,255], waveB: [253,224,71]
+        coreInner: [255,252,232], coreMid: [255,204,116], coreOuter: [17,145,187],
+        goldA: [255,189,81], cyanA: [105,229,255], cyanB: [35,161,210], gyroA: [8,123,179]
       }
     },
     gold: {
       label: "熔金",
       dark: {
-        coreInner: [255,253,240], coreMid: [251,191,36], coreOuter: [217,119,6], corona: [245,158,11],
-        goldA: [254,240,138], goldB: [245,158,11], cyanA: [253,224,71], cyanB: [249,115,22],
-        gyroA: [253,224,71], gyroB: [245,158,11], waveA: [254,240,138], waveB: [245,158,11]
+        coreInner: [255,253,240], coreMid: [251,191,36], coreOuter: [217,119,6],
+        goldA: [254,240,138], cyanA: [253,224,71], cyanB: [249,115,22],
+        gyroA: [253,224,71]
       },
       light: {
-        coreInner: [255,253,240], coreMid: [251,191,36], coreOuter: [217,119,6], corona: [245,158,11],
-        goldA: [254,240,138], goldB: [245,158,11], cyanA: [253,224,71], cyanB: [249,115,22],
-        gyroA: [253,224,71], gyroB: [245,158,11], waveA: [254,240,138], waveB: [245,158,11]
+        coreInner: [255,253,240], coreMid: [251,191,36], coreOuter: [217,119,6],
+        goldA: [254,240,138], cyanA: [253,224,71], cyanB: [249,115,22],
+        gyroA: [253,224,71]
       }
     },
     cyan: {
       label: "电青",
       dark: {
-        coreInner: [245,252,255], coreMid: [56,189,248], coreOuter: [2,132,199], corona: [34,211,238],
-        goldA: [224,242,254], goldB: [56,189,248], cyanA: [165,243,252], cyanB: [14,165,233],
-        gyroA: [125,211,252], gyroB: [34,211,238], waveA: [165,243,252], waveB: [34,211,238]
+        coreInner: [245,252,255], coreMid: [56,189,248], coreOuter: [2,132,199],
+        goldA: [224,242,254], cyanA: [165,243,252], cyanB: [14,165,233],
+        gyroA: [125,211,252]
       },
       light: {
-        coreInner: [245,252,255], coreMid: [56,189,248], coreOuter: [2,132,199], corona: [34,211,238],
-        goldA: [224,242,254], goldB: [56,189,248], cyanA: [165,243,252], cyanB: [14,165,233],
-        gyroA: [125,211,252], gyroB: [34,211,238], waveA: [165,243,252], waveB: [34,211,238]
+        coreInner: [245,252,255], coreMid: [56,189,248], coreOuter: [2,132,199],
+        goldA: [224,242,254], cyanA: [165,243,252], cyanB: [14,165,233],
+        gyroA: [125,211,252]
       }
     },
     cyber: {
       label: "量子绿",
       dark: {
-        coreInner: [240,253,248], coreMid: [16,185,129], coreOuter: [6,95,70], corona: [34,211,238],
-        goldA: [110,231,183], goldB: [16,185,129], cyanA: [56,189,248], cyanB: [14,165,233],
-        gyroA: [52,211,153], gyroB: [34,211,238], waveA: [110,231,183], waveB: [56,189,248]
+        coreInner: [240,253,248], coreMid: [16,185,129], coreOuter: [6,95,70],
+        goldA: [110,231,183], cyanA: [56,189,248], cyanB: [14,165,233],
+        gyroA: [52,211,153]
       },
       light: {
-        coreInner: [240,253,248], coreMid: [16,185,129], coreOuter: [6,95,70], corona: [34,211,238],
-        goldA: [110,231,183], goldB: [16,185,129], cyanA: [56,189,248], cyanB: [14,165,233],
-        gyroA: [52,211,153], gyroB: [34,211,238], waveA: [110,231,183], waveB: [56,189,248]
+        coreInner: [240,253,248], coreMid: [16,185,129], coreOuter: [6,95,70],
+        goldA: [110,231,183], cyanA: [56,189,248], cyanB: [14,165,233],
+        gyroA: [52,211,153]
       }
     }
   };
 
   const STATE_CFG = {
-    idle:      { radius: 68, speed: 0.30, jitter: 0.03, glow: 0.78, arcAlpha: 0.54, synAlpha: 0.42, waveAmp: 2.6 },
-    listening: { radius: 92, speed: 0.90, jitter: 0.14, glow: 1.00, arcAlpha: 0.86, synAlpha: 0.68, waveAmp: 15.0 },
-    working:   { radius: 88, speed: 2.35, jitter: 0.20, glow: 1.12, arcAlpha: 0.96, synAlpha: 0.84, waveAmp: 11.0 },
-    speaking:  { radius: 96, speed: 1.08, jitter: 0.20, glow: 1.08, arcAlpha: 0.90, synAlpha: 0.74, waveAmp: 18.0 },
+    idle:      { radius: 1,    speed: .46, wave: .4 },
+    listening: { radius: 1.11, speed: 1.2, wave: 3.2 },
+    working:   { radius: 1.07, speed: 2.8, wave: 2.6 },
+    speaking:  { radius: 1.13, speed: 1.5, wave: 3.5 }
   };
 
   let curState = "idle";
@@ -746,6 +661,7 @@
   let curSurface = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
   let whisperOpen = false;
   let expanded = false;
+  let inputFocusRequested = false;
   let ttsEnabled = true;
   let voiceRunning = false;
   let vpEnrolled = false;
@@ -755,15 +671,15 @@
   let liveRms = 0.0;
   let liveRmsTs = 0;
   let isComposing = false;
-  let lastClickTs = 0;
+  let lastClickTs = -Infinity;
   let hoveringCore = false;
   let corePressed = false;
   let coreDragging = false;
   let targetTiltX = 0, targetTiltY = 0;
   const spring = { hover: 0, press: 0, bounce: 0, tiltX: 0, tiltY: 0 };
-  const perfStats = { frameMsSum: 0, frameCnt: 0, lastFpsTs: performance.now(), fps: 30, paintCount: 0, avgRenderMs: 0.8 };
+  const perfStats = { frameMsSum: 0, frameCnt: 0, lastFpsTs: performance.now(), fps: 0, paintCount: 0, avgRenderMs: 0, rendered: 0 };
 
-  const phys = { radius: 68, speed: 0.30, jitter: 0.03, glow: 0.78, arcAlpha: 0.54, synAlpha: 0.42, waveAmp: 2.6 };
+  const phys = { radius: 1, speed: STATE_CFG.idle.speed };
 
   function postNative(action, extra) {
     try {
@@ -803,46 +719,6 @@
     }, 0);
   }
 
-  // Mark-IV Cantina Creative FUI × Quantum Geodesic Sphere (84 Fibonacci nodes + 3 orthogonal 3D gimbals + 18 synaptic photons)
-  const nodes = [], golden = Math.PI * (3 - Math.sqrt(5)), totalNodes = 84;
-  for (let i = 0; i < totalNodes; i++) {
-    const y = 1 - (i / (totalNodes - 1)) * 2, r = Math.sqrt(Math.max(0, 1 - y * y)), theta = golden * i;
-    const shell = i % 3 === 0 ? 0.86 : (i % 3 === 1 ? 0.64 : 0.42);
-    nodes.push({
-      bx: Math.cos(theta) * r * shell, by: y * shell, bz: Math.sin(theta) * r * shell, shell,
-      isCyan: (i % 3 !== 0),
-      phase: (i * 0.61) % (Math.PI * 2),
-      size: shell > 0.8 ? 2.4 : (shell > 0.6 ? 1.85 : 1.35),
-    });
-  }
-  const edges = [];
-  for (let i = 0; i < nodes.length; i++) {
-    let links = 0;
-    for (let j = i + 1; j < nodes.length; j++) {
-      if (Math.hypot(nodes[i].bx - nodes[j].bx, nodes[i].by - nodes[j].by, nodes[i].bz - nodes[j].bz) < 0.46 && links < 3) {
-        edges.push([i, j, (i + j) % 2 === 0]); links++;
-      }
-    }
-  }
-  const photons = [];
-  for (let p = 0; p < 18 && edges.length > 0; p++) {
-    photons.push({ edgeIdx: (p * 7) % edges.length, pos: (p / 18), speed: 0.55 + (p % 5) * 0.16, cyan: p % 2 === 0 });
-  }
-  const gimbals = [
-    { r: 0.92, tiltX:  0.48, tiltY:  0.18, speed:  0.65, width: 1.8, segs: 3, gap: 0.34, cyan: true },
-    { r: 0.82, tiltX: -0.72, tiltY:  0.64, speed: -0.92, width: 1.7, segs: 2, gap: 0.42, cyan: false },
-    { r: 0.70, tiltX:  1.12, tiltY: -0.52, speed:  1.18, width: 1.4, segs: 4, gap: 0.28, cyan: true },
-  ];
-  const fuiArcs = [
-    { r: 1.30, speed: -0.26, width: 2.2, spans: [[0.08, 1.32], [1.85, 2.75], [3.40, 4.55], [5.10, 5.95]], useGold: false },
-    { r: 1.18, speed:  0.42, width: 1.5, spans: [[0.40, 1.95], [2.55, 3.85], [4.45, 5.65]], useGold: true },
-  ];
-
-  function rot3D(x, y, z, ax, ay) {
-    const cy = Math.cos(ay), sy = Math.sin(ay), x1 = x * cy - z * sy, z1 = x * sy + z * cy;
-    const cx = Math.cos(ax), sx = Math.sin(ax);
-    return [x1, y * cx - z1 * sx, y * sx + z1 * cx];
-  }
   function rgba(rgb, a) { return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`; }
 
   function applyTheme(th) {
@@ -851,27 +727,33 @@
     document.body.dataset.theme = th;
     const b = document.getElementById("btnTheme");
     if (b) b.textContent = THEMES[th].label;
-    spriteCacheKey = "";
+    scheduleFrame();
   }
   function applySurface(sf) {
     curSurface = sf === "light" ? "light" : "dark";
     document.body.dataset.surface = curSurface;
-    spriteCacheKey = "";
+    const btn = document.getElementById("btnSurface");
+    btn.title = curSurface === "dark" ? "切换为浅色磁堆" : "切换为深色磁堆";
+    btn.setAttribute("aria-label", btn.title);
+    scheduleFrame();
   }
   function updateContextUI() {
     const appL = (contextApp || "").toLowerCase();
     const tag = document.getElementById("ctxTag");
     const inp = document.getElementById("whisperInput");
-    if (tag && contextApp) tag.textContent = contextApp.slice(0, 12).toUpperCase();
+    if (tag) {
+      tag.textContent = contextApp ? contextApp.toUpperCase() : "桌面";
+      tag.title = contextApp;
+    }
     if (!inp) return;
     if (appL.includes("wechat") || appL.includes("微信")) {
-      inp.placeholder = "微信前景：说「给张三发下午好」或回车执行…";
+      inp.placeholder = "微信：说「给张三发下午好」或回车执行…";
     } else if (appL.includes("code") || appL.includes("terminal") || appL.includes("antigravity") || appL.includes("cursor") || appL.includes("qoder")) {
-      inp.placeholder = "开发前景：诊断当前报错，或查知识库…";
+      inp.placeholder = "开发：诊断当前报错，或查知识库…";
     } else if (appL.includes("chrome") || appL.includes("safari") || appL.includes("tabbit") || appL.includes("页问") || appL.includes("edge")) {
-      inp.placeholder = "浏览器前景：分析页面，或查环境登录…";
+      inp.placeholder = "浏览器：分析页面，或查环境登录…";
     } else {
-      inp.placeholder = "跟天枢说话或下指令… (Enter 执行)";
+      inp.placeholder = "输入指令，按回车发送";
     }
   }
 
@@ -898,16 +780,22 @@
   }
 
   function updateExpandLayout() {
+    scheduleFrame();
+    const stopping = curState === "working" || curState === "speaking";
+    const dismiss = document.getElementById("btnDismiss");
+    dismiss.title = enrolling ? "取消录入" : stopping ? "停止并收起" : "收起面板 (Esc)";
+    dismiss.setAttribute("aria-label", dismiss.title);
     const shouldExpand = whisperOpen || enrolling || curState !== "idle";
-    if (shouldExpand !== expanded) {
-      expanded = shouldExpand;
-      document.body.dataset.expanded = expanded ? "1" : "0";
-      postNative("setExpanded", { expanded, focusInput: whisperOpen && !enrolling });
-      requestAnimationFrame(syncLensHitRect);
-    } else if (whisperOpen && !enrolling) {
-      postNative("setExpanded", { expanded: true, focusInput: true });
-      requestAnimationFrame(syncLensHitRect);
-    }
+    const focusInput = whisperOpen && !enrolling;
+    const core = document.getElementById("coreHit");
+    core.setAttribute("aria-expanded", String(shouldExpand));
+    core.setAttribute("aria-label", stopping ? "停止并收起" : shouldExpand ? "收起磁堆对话" : "打开磁堆对话");
+    if (shouldExpand === expanded && focusInput === inputFocusRequested) return;
+    expanded = shouldExpand;
+    inputFocusRequested = focusInput;
+    document.body.dataset.expanded = expanded ? "1" : "0";
+    postNative("setExpanded", { expanded, focusInput });
+    if (expanded) requestAnimationFrame(syncLensHitRect);
   }
 
   function setVpBadge(kind, text) {
@@ -1055,19 +943,26 @@
     el.scrollTop = 0;
   }
 
+  function renderVoiceHint() {
+    if (curState !== "idle" || !whisperOpen) return;
+    document.getElementById("subTxt").textContent = voiceRunning
+      ? "刚打开时可直接说话，稍后请先说「天枢」" : "按 ⌥ Space 切换对话，双击磁堆打开控制台";
+  }
+
   function setWhisper(open, chime = false) {
     whisperOpen = !!open;
     document.body.dataset.whisper = whisperOpen ? "1" : "0";
     if (whisperOpen && chime) playStarkTone("wake");
     updateExpandLayout();
+    if (!whisperOpen) document.getElementById("whisperInput").blur();
     if (whisperOpen) {
       if (curState === "idle") {
         document.getElementById("kickerTxt").textContent = "TIANSHU · READY";
-        setSpeechRich("我在，请讲。直接说话或输入指令即可。");
-        document.getElementById("subTxt").textContent = voiceRunning ? "端侧语音监听中 · 22 秒追听就绪，直接开口" : "按 ⌥Space 随时召唤 · 点下方「语音」开启唤醒";
+        setSpeechRich("我在，需要我做什么？");
+        renderVoiceHint();
       }
       updateContextUI();
-      requestAnimationFrame(() => { document.getElementById("whisperInput")?.focus(); });
+      requestAnimationFrame(() => { if (whisperOpen && !enrolling) whisperInput.focus(); });
     }
   }
 
@@ -1075,24 +970,36 @@
     if (!data || typeof data !== "object") return;
     if (data.theme && THEMES[data.theme] && data.theme !== curTheme) applyTheme(data.theme);
     if (data.surface === "light" || data.surface === "dark") applySurface(data.surface);
-    if (typeof data.context_app === "string" && data.context_app) {
+    if (typeof data.context_app === "string") {
       contextApp = data.context_app; updateContextUI();
     }
     const prev = curState;
-    const st = STATE_CFG[data.state] ? data.state : "idle";
+    if (!Object.prototype.hasOwnProperty.call(STATE_CFG, data.state)) return;
+    const st = data.state;
     curState = st;
     document.body.dataset.state = st;
     if (prev !== st) {
       if (st === "listening") playStarkTone("wake");
       else if (st === "working") playStarkTone("lock");
     }
-    if (data.kicker) document.getElementById("kickerTxt").textContent = formatKicker(data.kicker);
-    if (typeof data.text === "string" && data.text.length > 0) {
-      setSpeechRich(data.text);
+    // A voice or menu action may arrive while the keyboard editor contains a draft.
+    if (st === "working" || st === "speaking") {
+      whisperOpen = false;
+      document.body.dataset.whisper = "0";
+      whisperInput.blur();
     }
-    if (typeof data.sub === "string" && data.sub.length > 0) {
-      document.getElementById("subTxt").textContent = data.sub;
+    if (data.kicker || prev !== st) {
+      const labels = {idle:"READY", listening:"LISTENING", working:"WORKING", speaking:"REPLY"};
+      document.getElementById("kickerTxt").textContent = formatKicker(data.kicker || "TIANSHU · " + labels[st]);
     }
+    if (typeof data.text === "string" || prev !== st) {
+      const fallback = {idle:"我在，需要我做什么？", listening:"正在听…", working:"正在处理…", speaking:"正在回复…"};
+      setSpeechRich(data.text || fallback[st]);
+    }
+    if (typeof data.sub === "string" || prev !== st) {
+      document.getElementById("subTxt").textContent = data.sub || "";
+    }
+    if (st === "idle" && whisperOpen) renderVoiceHint();
     if (data.route && !contextApp) document.getElementById("ctxTag").textContent = String(data.route).toUpperCase();
     if (typeof data.rms === "number" && data.rms >= 0) {
       liveRms = Math.min(1.5, data.rms); liveRmsTs = performance.now();
@@ -1110,11 +1017,16 @@
       voiceRunning = !!running;
       const b = document.getElementById("btnVoice"), bt = document.getElementById("btnVoiceTxt");
       if (b) b.classList.toggle("on", voiceRunning);
-      if (bt) bt.textContent = voiceRunning ? "语音监听中" : "语音";
+      if (bt) bt.textContent = voiceRunning ? "语音开" : "语音关";
+      b?.setAttribute("aria-pressed", String(voiceRunning));
+      renderVoiceHint();
     },
     setTtsStatus(enabled) {
       ttsEnabled = !!enabled;
-      document.getElementById("btnTts")?.classList.toggle("muted", !ttsEnabled);
+      const btn = document.getElementById("btnTts");
+      btn.classList.toggle("muted", !ttsEnabled);
+      btn.setAttribute("aria-pressed", String(ttsEnabled));
+      btn.title = ttsEnabled ? "关闭语音播报与音效" : "开启语音播报与音效";
     },
     onVoiceprintStatus(st) {
       if (!st || typeof st !== "object") return;
@@ -1216,10 +1128,13 @@
       }
     },
     toggleFromHotkey(appName) {
+      if (enrolling) return;
       if (appName) { contextApp = String(appName); updateContextUI(); }
       if (curState === "working" || curState === "speaking") {
         postNative("bargeIn", {});
         playStarkTone("stop");
+        curState = "idle";
+        document.body.dataset.state = "idle";
         setWhisper(true, false);
         return;
       }
@@ -1235,19 +1150,20 @@
       submitText("帮我看一下当前屏幕，直接指出页面状态、红字报错或下一步建议");
     },
     stepFrame(ms) {
-      lastPaint = -9999;
-      renderFrame(typeof ms === "number" ? ms : performance.now(), true);
+      renderFrame(typeof ms === "number" ? ms : performance.now());
     },
-    setCoreHover(v) { hoveringCore = !!v; },
+    setCoreHover(v) { hoveringCore = !!v; scheduleFrame(); },
     setCorePressed(v) {
       const wasPressed = corePressed;
       corePressed = !!v;
+      scheduleFrame();
       if (wasPressed && !corePressed && !coreDragging) {
         spring.bounce = 1.0; // Tactile spring rebound on click release!
       }
     },
     setCoreDragging(v) {
       coreDragging = !!v;
+      scheduleFrame();
       document.body.dataset.dragging = coreDragging ? "1" : "0";
       if (!coreDragging) { targetTiltX = 0; targetTiltY = 0; }
     },
@@ -1257,11 +1173,12 @@
     },
     onNativeCoreTap() {
       // 0ms Instant single-click toggle (also cleanly exits listening state so 2nd tap ALWAYS collapses!)
+      if (enrolling) return;
       spring.bounce = 1.0;
       if (curState === "working" || curState === "speaking") {
         postNative("bargeIn", {});
         playStarkTone("stop");
-        applyStatePayload({ state: "idle", kicker: "TIANSHU · STANDBY", text: "已急停并收声。", sub: "按 ⌥Space 或喊「天枢」随时唤醒" });
+        applyStatePayload({ state: "idle" });
       } else if (expanded || whisperOpen) {
         curState = "idle";
         document.body.dataset.state = "idle";
@@ -1272,13 +1189,17 @@
     },
     getPerfMetrics() {
       return {
-        fps: Math.round(perfStats.fps * 10) / 10,
+        fps: motion.matches || document.hidden ? 0 : Math.round(perfStats.fps * 10) / 10,
         avg_render_ms: Math.round(perfStats.avgRenderMs * 100) / 100,
         hovering: hoveringCore,
         pressed: corePressed,
         dragging: coreDragging,
         expanded: expanded,
         state: curState,
+        reduced_motion: motion.matches,
+        surface: curSurface,
+        theme: curTheme,
+        frame_count: perfStats.rendered,
       };
     },
     dismissPopover() {
@@ -1294,26 +1215,19 @@
     }
   };
 
-  // Whisper input submission with IME & system voice dictation homophone guard
+  // Preserve literal input and ignore the Enter event that commits a CJK candidate.
   const whisperInput = document.getElementById("whisperInput");
+  let compositionEnded = -Infinity;
   whisperInput.addEventListener("compositionstart", () => { isComposing = true; });
   whisperInput.addEventListener("compositionend", () => {
     isComposing = false;
-    const fixed = normalizeTianshuText(whisperInput.value);
-    if (fixed !== whisperInput.value) whisperInput.value = fixed;
-  });
-  whisperInput.addEventListener("input", () => {
-    if (isComposing) return;
-    const fixed = normalizeTianshuText(whisperInput.value);
-    if (fixed !== whisperInput.value) whisperInput.value = fixed;
+    compositionEnded = performance.now();
   });
 
   function submitText(txt) {
-    const clean = normalizeTianshuText((txt || "").trim());
-    if (!clean) return;
-    whisperInput.value = "";
-    whisperOpen = false;
-    document.body.dataset.whisper = "0";
+    const clean = (txt || "").trim();
+    if (!clean || enrolling || curState === "working" || curState === "speaking") return;
+    if (txt === whisperInput.value) whisperInput.value = "";
     applyStatePayload({
       state: "working",
       kicker: "TIANSHU · EXECUTING",
@@ -1325,22 +1239,24 @@
   }
 
   whisperInput.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { e.preventDefault(); window.__jarvis.dismissPopover(); return; }
-    if (e.key === "Enter" && !e.shiftKey) {
-      if (isComposing || e.isComposing || e.keyCode === 229) return;
+    if (isComposing || e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter" && !e.shiftKey && whisperOpen) {
+      if (e.repeat || performance.now() - compositionEnded < 85) return;
       e.preventDefault();
       submitText(whisperInput.value);
     }
   });
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && expanded && !enrolling) {
+    if (e.key === "Escape" && expanded && !enrolling && !isComposing && !e.isComposing && e.keyCode !== 229) {
       e.preventDefault();
-      window.__jarvis.dismissPopover();
+      document.getElementById("btnDismiss").click();
     }
   });
-  document.getElementById("btnSend").addEventListener("click", () => submitText(whisperInput.value));
+  document.getElementById("btnSend").addEventListener("click", () => {
+    if (whisperOpen && !isComposing) submitText(whisperInput.value);
+  });
   document.getElementById("btnScreenQA").addEventListener("click", () => {
-    submitText("帮我看一下当前屏幕，直接指出页面状态、红字报错或下一步建议");
+    if (whisperOpen && !isComposing) window.__jarvis.triggerScreenQA();
   });
   document.getElementById("btnVoice").addEventListener("click", () => {
     postNative("toggleVoice", { enable: !voiceRunning });
@@ -1373,11 +1289,13 @@
     postNative("setSurface", { surface: next });
   });
   document.getElementById("btnTts").addEventListener("click", () => {
-    ttsEnabled = !ttsEnabled;
-    document.getElementById("btnTts").classList.toggle("muted", !ttsEnabled);
+    window.__jarvis.setTtsStatus(!ttsEnabled);
     postNative("setTts", { enabled: ttsEnabled });
   });
-  document.getElementById("btnConsole").addEventListener("click", () => postNative("openConsole", {}));
+  document.getElementById("btnConsole").addEventListener("click", () => {
+    if (!enrolling && curState === "idle") setWhisper(false);
+    postNative("openConsole", {});
+  });
   document.getElementById("btnDismiss").addEventListener("click", () => {
     if (enrolling) {
       enrolling = false;
@@ -1391,6 +1309,11 @@
       playStarkTone("stop");
     }
     applyStatePayload({ state: "idle" });
+  });
+
+  // Keyboard and assistive activations do not have a matching mouseup.
+  document.getElementById("coreHit").addEventListener("click", e => {
+    if (e.detail === 0) window.__jarvis.onNativeCoreTap();
   });
 
   // Fallback JS click/drag handlers ONLY when previewed outside native WKWebView (native macOS handles 120Hz drag + 0ms click directly in Cocoa!)
@@ -1420,7 +1343,7 @@
       if (dragged) { dragged = false; return; }
       const now = performance.now();
       if (now - lastClickTs < 260) {
-        lastClickTs = 0;
+        lastClickTs = -Infinity;
         setWhisper(false, false);
         postNative("openConsole", {});
         return;
@@ -1430,358 +1353,230 @@
     });
   }
 
-  // Offscreen pre-rendered radial gradient sprites (0 createRadialGradient calls per frame -> ~6x lower CPU + 30/60 FPS!)
-  let spriteCacheKey = "";
-  let bgLensSprite = null, auraSprite = null, heartSprite = null;
-  function ensureOrbSprites(th, isLight) {
-    const key = `${curTheme}:${isLight ? "L" : "D"}`;
-    if (key === spriteCacheKey && auraSprite && heartSprite) return;
-    spriteCacheKey = key;
-
-    // 1. Light-desktop soft sapphire refractive lens sprite
-    const bCan = document.createElement("canvas");
-    bCan.width = W; bCan.height = H;
-    const bCtx = bCan.getContext("2d");
-    const lensR = CX - 8;
-    const bgLens = bCtx.createRadialGradient(CX, CY, lensR * 0.08, CX, CY, lensR);
-    bgLens.addColorStop(0.00, "rgba(7, 13, 28, 0.90)");
-    bgLens.addColorStop(0.54, "rgba(9, 18, 38, 0.78)");
-    bgLens.addColorStop(0.78, "rgba(12, 26, 54, 0.44)");
-    bgLens.addColorStop(0.92, "rgba(14, 116, 144, 0.10)");
-    bgLens.addColorStop(1.00, "rgba(14, 116, 144, 0)");
-    bCtx.fillStyle = bgLens;
-    bCtx.beginPath(); bCtx.arc(CX, CY, lensR, 0, Math.PI * 2); bCtx.fill();
-    bgLensSprite = bCan;
-
-    // 2. Volumetric quantum corona aura sprite
-    const aCan = document.createElement("canvas");
-    aCan.width = W; aCan.height = H;
-    const aCtx = aCan.getContext("2d");
-    const auraR = CX - 8;
-    const aura = aCtx.createRadialGradient(CX, CY, auraR * 0.04, CX, CY, auraR);
-    aura.addColorStop(0.00, rgba(th.coreInner, 0.44));
-    aura.addColorStop(0.24, rgba(th.coreMid, 0.30));
-    aura.addColorStop(0.54, rgba(th.corona, 0.18));
-    aura.addColorStop(0.82, rgba(th.cyanB, 0.07));
-    aura.addColorStop(1.00, rgba(th.corona, 0));
-    aCtx.fillStyle = aura;
-    aCtx.beginPath(); aCtx.arc(CX, CY, auraR, 0, Math.PI * 2); aCtx.fill();
-    auraSprite = aCan;
-
-    // 3. White-hot singularity heart sprite
-    const hCan = document.createElement("canvas");
-    hCan.width = 256; hCan.height = 256;
-    const hCtx = hCan.getContext("2d");
-    const hG = hCtx.createRadialGradient(128, 128, 2, 128, 128, 124);
-    hG.addColorStop(0.00, "rgba(255,255,255,1)");
-    hG.addColorStop(0.26, rgba(th.coreInner, 0.96));
-    hG.addColorStop(0.58, rgba(th.coreMid, 0.72));
-    hG.addColorStop(0.86, rgba(th.coreOuter, 0.28));
-    hG.addColorStop(1.00, rgba(th.coreOuter, 0));
-    hCtx.fillStyle = hG;
-    hCtx.beginPath(); hCtx.arc(128, 128, 124, 0, Math.PI * 2); hCtx.fill();
-    heartSprite = hCan;
+  // All measurements below are in CSS points. Only the 34 pt nucleus catches a click.
+  const TAU = 2 * Math.PI;
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const photons = [
+    { phase: .07, speed: .24, radius: 1.8 },
+    { phase: 2.7, speed: .17, radius: 1.25 },
+    { phase: 4.9, speed: .28, radius: 1.0 }
+  ];
+  let spriteCacheKey = "", bgLens = null, heartSprite = null;
+  function disc(c, r, color, x = 0, y = 0) {
+    c.beginPath();
+    c.arc(x, y, r, 0, TAU);
+    c.fillStyle = color;
+    c.fill();
+  }
+  function ring(c, r, color, width, start = 0, end = TAU) {
+    c.beginPath();
+    c.arc(0, 0, r, start, end);
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.stroke();
+  }
+  function sprite(size) {
+    const el = document.createElement("canvas");
+    el.width = el.height = size * 2;
+    const c = el.getContext("2d");
+    c.setTransform(2, 0, 0, 2, size, size);
+    return c;
+  }
+  function halo(c, radius, stops) {
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, radius);
+    for (const [pos, color] of stops) g.addColorStop(pos, color);
+    disc(c, radius, g);
   }
 
-  let t = 0, rotY = 0, rotX = 0.25, lastPaint = 0;
+  // Cache the glass shell and the stellar diffraction pattern. No per-frame gradients.
+  function ensureOrbSprites(th, light) {
+    const key = curTheme + ":" + curSurface;
+    if (spriteCacheKey === key) return;
+    const c = sprite(136);
+    halo(c, 67, [
+      [0, "#061b35"], [.39, "#031124"], [.474, "#071930"],
+      [.53, rgba(th.gyroA, .63)], [.555, rgba(th.cyanA, .93)],
+      [.57, rgba(th.gyroA, .38)], [.635, rgba(th.cyanB, light ? .22 : .19)],
+      [.82, rgba(th.gyroA, .055)], [1, rgba(th.gyroA, 0)]
+    ]);
+    // A solid dark backing keeps the core legible even against a white desktop.
+    const glass = c.createRadialGradient(-6, -10, 1, 0, 0, 36);
+    glass.addColorStop(0, "#103858");
+    glass.addColorStop(.44, "#041428");
+    glass.addColorStop(.82, "#07172d");
+    glass.addColorStop(1, "#0c3049");
+    disc(c, 36, glass);
+    halo(c, 36, [[0, rgba(th.cyanA, .24)], [.42, rgba(th.gyroA, .11)],
+      [.6, rgba(th.cyanB, .02)], [.88, rgba(th.gyroA, .11)], [1, rgba(th.cyanA, .34)]]);
+    ring(c, 36, rgba(th.cyanA, .94), .95);
+    ring(c, 34.5, rgba(th.gyroA, .5), .55);
+    ring(c, 30.7, rgba(th.cyanA, .24), .6);
+    ring(c, 23, rgba(th.cyanA, .29), .6);
+    ring(c, 13, rgba(th.cyanA, .42), .55);
+    // Fine instrument scale and the four fixed cardinal marks.
+    const vernierR = 42;
+    c.beginPath();
+    for (let i = 0; i < 96; i++) {
+      const a = i * TAU / 96;
+      const len = i % 8 === 0 ? 3.6 : i % 2 === 0 ? 1.8 : 1;
+      c.moveTo(vernierR * Math.cos(a), vernierR * Math.sin(a));
+      c.lineTo((vernierR + len) * Math.cos(a), (vernierR + len) * Math.sin(a));
+    }
+    c.strokeStyle = light ? "rgba(0,85,124,.62)" : rgba(th.cyanA, .55);
+    c.lineWidth = .65;
+    c.stroke();
+    for (let i = 0; i < 4; i++) {
+      c.rotate(TAU / 4);
+      ring(c, 47, rgba(th.gyroA, .65), .8, -.45, .45);
+      ring(c, 47, rgba(th.cyanA, .93), 1.4, -.23, .03);
+      ring(c, 40, rgba(th.cyanA, .85), 1.2, .3, .72);
+      c.fillStyle = rgba(th.goldA, .96);
+      c.fillRect(-.65, -46.5, 1.3, 4.8);
+    }
+    // Fixed, sparse stars move with the glass rather than flickering at random.
+    for (let i = 1; i <= 36; i++) {
+      const a = i * 2.39996, r = 11 + (i * 17.1) % 23;
+      disc(c, i % 7 ? .45 : .85, rgba(th.cyanA, i % 4 ? .53 : .9), r * Math.cos(a), r * Math.sin(a));
+    }
+    bgLens = c.canvas;
 
-  function renderFrame(now, manualOnly) {
-    // Silky 30 FPS calm idle (<2% CPU via batched canvas + cached sprites), instant 60 FPS on hover/press/drag/active!
-    const isInteractive = hoveringCore || corePressed || coreDragging || whisperOpen || curState !== "idle" || spring.hover > 0.02 || spring.press > 0.02 || spring.bounce > 0.02 || Math.abs(spring.tiltX) > 0.01 || Math.abs(spring.tiltY) > 0.01;
-    const minInterval = isInteractive ? 15 : 32;
-    if (!manualOnly && now - lastPaint < minInterval) { requestAnimationFrame(renderFrame); return; }
-    const tRender0 = performance.now();
-    const dt = Math.min(0.06, (now - lastPaint) / 1000 || 0.016);
-    lastPaint = now;
+    const core = sprite(72);
+    halo(core, 31, [[0, "#ffffff"], [.09, rgba(th.coreInner, 1)],
+      [.2, rgba(th.coreMid, .91)], [.39, rgba(th.coreOuter, .57)],
+      [.67, rgba(th.cyanB, .11)], [1, rgba(th.gyroA, 0)]]);
+    for (let i = 0; i < 4; i++) {
+      core.rotate(TAU / 4);
+      core.fillStyle = rgba(th.goldA, .95);
+      core.beginPath();
+      core.moveTo(-4.6, 0);
+      core.quadraticCurveTo(-1.4, -2.4, 0, -19);
+      core.quadraticCurveTo(1.4, -2.4, 4.6, 0);
+      core.fill();
+      core.fillStyle = "#fffef5";
+      core.beginPath();
+      core.moveTo(-3.1, 0);
+      core.quadraticCurveTo(-.7, -1, 0, -13);
+      core.quadraticCurveTo(.7, -1, 3.1, 0);
+      core.fill();
+    }
+    disc(core, 3.35, "#ffffff");
+    heartSprite = core.canvas;
+    spriteCacheKey = key;
+  }
 
-    const target = STATE_CFG[curState] || STATE_CFG.idle;
-    const isLight = curSurface === "light";
-    const th = (THEMES[curTheme] || THEMES.hybrid)[isLight ? "light" : "dark"];
-    ensureOrbSprites(th, isLight);
+  function drawOrbit(th, front, light, phase, tilt, inclination) {
+    ctx.save();
+    ctx.rotate(tilt);
+    const start = front ? 0 : Math.PI;
+    // Front and back semicircles straddle the opaque nucleus.
+    for (const [radius, minor, alpha, width] of [[64, 15, .92, 1.15], [69, 20, .46, .65]]) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius, minor * inclination, 0, start, start + Math.PI);
+      ctx.strokeStyle = rgba(light && !front ? th.gyroA : th.cyanA, alpha * (front ? 1 : .78));
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+    for (const [idx, photon] of photons.entries()) {
+      const a = photon.phase + phase * photon.speed;
+      if ((Math.sin(a) >= 0) !== front) continue;
+      const x = 64 * Math.cos(a), y = 15 * inclination * Math.sin(a);
+      const hue = idx === 0 ? th.goldA : th.cyanA;
+      disc(ctx, photon.radius * 2.6, rgba(hue, .20), x, y);
+      disc(ctx, photon.radius, rgba(hue, 1), x, y);
+      disc(ctx, photon.radius * .52, "#fff", x, y);
+    }
+    ctx.restore();
+  }
 
-    // Smooth spring physics for tactile hover, press-squish, rebound bounce, and drag banking
-    const spK = Math.min(1, dt * 16.0);
-    spring.hover += ((hoveringCore ? 1.0 : 0.0) - spring.hover) * spK;
-    spring.press += ((corePressed ? 1.0 : 0.0) - spring.press) * Math.min(1, dt * 24.0);
-    spring.bounce *= Math.max(0, 1.0 - dt * 12.0);
-    spring.tiltX += (targetTiltX - spring.tiltX) * Math.min(1, dt * 14.0);
-    spring.tiltY += (targetTiltY - spring.tiltY) * Math.min(1, dt * 14.0);
-    if (coreDragging) { targetTiltX *= 0.88; targetTiltY *= 0.88; }
-
-    let voiceEnergy = 0;
-    if (now - liveRmsTs < 700 && liveRms > 0.02) {
-      voiceEnergy = liveRms;
-    } else if (curState === "speaking") {
-      voiceEnergy = Math.max(0.18, 0.48 + 0.34 * Math.sin(t * 7.6) * Math.cos(t * 3.3) + 0.16 * Math.sin(t * 14.8));
-    } else if (curState === "listening") {
-      voiceEnergy = 0.30 + 0.20 * Math.sin(t * 4.6) + 0.10 * Math.sin(t * 9.2);
-    } else if (curState === "working") {
-      voiceEnergy = 0.36 + 0.14 * Math.sin(t * 8.8);
+  let t = 0, phase = 0, lastPaint = -Infinity, animationId = 0;
+  function scheduleFrame() {
+    if (!animationId && !document.hidden) animationId = requestAnimationFrame(animate);
+  }
+  function animate(now) {
+    animationId = 0;
+    if (document.hidden) return;
+    const moving = corePressed || coreDragging || hoveringCore || spring.bounce > .02;
+    const interval = moving ? 15 : (curState === "idle" ? 48 : 31);
+    if (motion.matches || now - lastPaint >= interval) renderFrame(now);
+    if (!motion.matches) scheduleFrame();
+  }
+  motion.addEventListener("change", scheduleFrame);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cancelAnimationFrame(animationId);
+      animationId = 0;
     } else {
-      voiceEnergy = 0.05 + 0.02 * Math.sin(t * 1.8) + spring.hover * 0.09 + (coreDragging ? 0.14 : 0);
+      lastPaint = -Infinity;
+      scheduleFrame();
     }
+  });
 
-    const k = Math.min(1, dt * 8.5);
-    const scaleMult = 1.0 + spring.hover * 0.055 - spring.press * 0.085 + spring.bounce * 0.05;
-    phys.radius += (target.radius * (1 + voiceEnergy * 0.08) * scaleMult - phys.radius) * k;
-    phys.speed += ((target.speed + spring.hover * 0.28 + (coreDragging ? 0.65 : 0)) - phys.speed) * k;
-    phys.jitter += (target.jitter - phys.jitter) * k;
-    phys.glow += ((target.glow + spring.hover * 0.18 + (coreDragging ? 0.22 : 0)) - phys.glow) * k;
-    phys.arcAlpha += ((target.arcAlpha + spring.hover * 0.16) - phys.arcAlpha) * k;
-    phys.synAlpha += ((target.synAlpha + spring.hover * 0.14) - phys.synAlpha) * k;
-    phys.waveAmp += (target.waveAmp * (0.65 + voiceEnergy * 0.85) - phys.waveAmp) * k;
+  function renderFrame(now) {
+    const tRender0 = performance.now();
+    const dt = Math.max(0, Math.min(.08, (now - lastPaint) / 1000));
+    lastPaint = now;
+    const target = STATE_CFG[curState];
+    const light = curSurface === "light";
+    const th = THEMES[curTheme][curSurface];
+    ensureOrbSprites(th, light);
+    const still = motion.matches;
+    const k = still ? 1 : Math.min(1, dt * 13);
+    spring.hover += ((hoveringCore ? 1 : 0) - spring.hover) * k;
+    spring.press += ((corePressed ? 1 : 0) - spring.press) * k;
+    spring.bounce *= still ? 0 : Math.max(0, 1 - dt * 14);
+    spring.tiltX += (targetTiltX - spring.tiltX) * k;
+    spring.tiltY += (targetTiltY - spring.tiltY) * k;
+    if (coreDragging) { targetTiltX *= .88; targetTiltY *= .88; }
+    phys.radius += (target.radius - phys.radius) * k;
+    phys.speed += (target.speed - phys.speed) * k;
+    if (!still) {
+      t += dt;
+      phase += dt * (phys.speed + spring.hover * .45 + (coreDragging ? .8 : 0));
+    }
+    const energy = still ? 0 : now - liveRmsTs < 650 ? Math.min(1, liveRms) : 0;
+    const scale = phys.radius * (1 + spring.hover * .05 - spring.press * .07 + spring.bounce * .055 + energy * .042);
+    const tilt = -.418 + (still ? 0 : Math.sin(t * .41) * .052 + spring.tiltY * .48);
+    const inclination = 1 + (still ? 0 : .1 * Math.sin(t * .58) + spring.tiltX * .55);
 
-    t += dt; rotY += dt * 0.56 * phys.speed; rotX = 0.28 + Math.sin(t * 0.52) * 0.16 + spring.tiltX;
-    const effRotY = rotY + spring.tiltY;
     ctx.clearRect(0, 0, W, H);
-    const R = phys.radius;
-
-    // 0. Cached Light-Desktop Deep-Space Optical Refractive Field (0 gradient allocation!)
-    if (isLight && bgLensSprite) {
-      ctx.globalCompositeOperation = "source-over";
-      const s = Math.min(1.0, (R * 1.78) / (CX - 8));
-      const dw = W * s, dh = H * s;
-      ctx.drawImage(bgLensSprite, CX - dw * 0.5, CY - dh * 0.5, dw, dh);
-    }
-
-    ctx.globalCompositeOperation = "lighter";
-
-    // 1. Cached Volumetric Quantum Corona Sprite
-    if (auraSprite) {
-      const sA = Math.min(1.0, (R * 1.62) / (CX - 8));
-      const dwA = W * sA, dhA = H * sA;
-      ctx.globalAlpha = Math.min(1.0, phys.glow);
-      ctx.drawImage(auraSprite, CX - dwA * 0.5, CY - dhA * 0.5, dwA, dhA);
-      ctx.globalAlpha = 1.0;
-    }
-
-    // Subtle rotating FUI conical radar sweep when active
-    if (curState !== "idle" || whisperOpen) {
-      const sweepA = (t * (curState === "working" ? 2.6 : 1.15)) % (Math.PI * 2);
-      const sweepR = R * 1.38;
-      ctx.fillStyle = rgba(curState === "speaking" ? th.goldA : th.cyanA, 0.10);
-      ctx.beginPath(); ctx.moveTo(CX, CY);
-      ctx.arc(CX, CY, sweepR, sweepA, sweepA + 0.65);
-      ctx.closePath(); ctx.fill();
-    }
-
-    // 2. Batched Outer Vernier Compass Ring (3 paths instead of 60!)
-    const vernierR = R * 1.44;
-    const vernierSpin = t * 0.14 * phys.speed;
-    const tickCount = 60;
-    if (isLight) ctx.globalCompositeOperation = "source-over";
-    const tickMajorCol = isLight ? [245, 158, 11] : th.goldA;
-    const tickMinorCol = isLight ? [2, 132, 199] : th.cyanA;
-    // Minor ticks batch
-    ctx.strokeStyle = rgba(tickMinorCol, 0.34 * phys.arcAlpha);
-    ctx.lineWidth = 1.05;
-    ctx.beginPath();
-    for (let i = 0; i < tickCount; i++) {
-      if (i % 5 === 0) continue;
-      const a = vernierSpin + (i / tickCount) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
-      ctx.moveTo(CX + ca * vernierR, CY + sa * vernierR);
-      ctx.lineTo(CX + ca * (vernierR + 2.6), CY + sa * (vernierR + 2.6));
-    }
-    ctx.stroke();
-    // Mid ticks batch
-    ctx.strokeStyle = rgba(tickMinorCol, 0.62 * phys.arcAlpha);
-    ctx.beginPath();
-    for (let i = 5; i < tickCount; i += 5) {
-      if (i % 15 === 0) continue;
-      const a = vernierSpin + (i / tickCount) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
-      ctx.moveTo(CX + ca * vernierR, CY + sa * vernierR);
-      ctx.lineTo(CX + ca * (vernierR + 5.2), CY + sa * (vernierR + 5.2));
-    }
-    ctx.stroke();
-    // Major ticks batch
-    ctx.strokeStyle = rgba(tickMajorCol, 0.90 * phys.arcAlpha);
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    for (let i = 0; i < tickCount; i += 15) {
-      const a = vernierSpin + (i / tickCount) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
-      ctx.moveTo(CX + ca * vernierR, CY + sa * vernierR);
-      ctx.lineTo(CX + ca * (vernierR + 9.0), CY + sa * (vernierR + 9.0));
-    }
-    ctx.stroke();
-    const brkR = vernierR + 12.5;
-    ctx.strokeStyle = rgba(tickMinorCol, (isLight ? 0.72 : 0.54) * phys.arcAlpha);
-    ctx.lineWidth = 1.45;
-    ctx.beginPath();
-    for (let q = 0; q < 4; q++) {
-      const qa = Math.PI * 0.25 + q * Math.PI * 0.5 + Math.sin(t * 0.7) * 0.04;
-      ctx.moveTo(CX + Math.cos(qa - 0.14) * brkR, CY + Math.sin(qa - 0.14) * brkR);
-      ctx.arc(CX, CY, brkR, qa - 0.14, qa + 0.14);
-    }
-    ctx.stroke();
-    if (isLight) ctx.globalCompositeOperation = "lighter";
-
-    // 3. Counter-Rotating Machined FUI Telemetry Arcs + Leading Lock Nodes (batched!)
+    ctx.save();
+    ctx.translate(CX, CY);
+    ctx.scale(W / 240 * scale, H / 240 * scale);
     ctx.lineCap = "round";
-    for (let f = 0; f < fuiArcs.length; f++) {
-      const fa = fuiArcs[f], ar = R * fa.r, rot = t * fa.speed * (0.7 + phys.speed * 0.65);
-      const col = fa.useGold ? th.gyroB : th.gyroA;
-      ctx.strokeStyle = rgba(col, 0.70 * phys.arcAlpha);
-      ctx.lineWidth = fa.width;
-      ctx.beginPath();
-      for (let s = 0; s < fa.spans.length; s++) {
-        const a0 = fa.spans[s][0] + rot, a1 = fa.spans[s][1] + rot;
-        ctx.moveTo(CX + Math.cos(a0) * ar, CY + Math.sin(a0) * ar);
-        ctx.arc(CX, CY, ar, a0, a1);
-      }
-      ctx.stroke();
-      ctx.fillStyle = rgba(th.coreInner, 0.88 * phys.arcAlpha);
-      ctx.beginPath();
-      for (let s = 0; s < fa.spans.length; s++) {
-        const a1 = fa.spans[s][1] + rot;
-        const tx = CX + Math.cos(a1) * ar, ty = CY + Math.sin(a1) * ar;
-        ctx.moveTo(tx + 2.2, ty);
-        ctx.arc(tx, ty, 2.2, 0, Math.PI * 2);
-      }
-      ctx.fill();
-    }
+    drawOrbit(th, false, light, phase, tilt, inclination);
+    ctx.drawImage(bgLens, -68, -68, 136, 136);
 
-    // 4. Batched 48-Channel Radial Audio-Spectrum Equalizer Halo (2 paths instead of 48!)
-    const eqCount = 48, eqBaseR = R * 0.98;
-    const eqAlpha = Math.min(0.92, 0.36 + voiceEnergy * 0.68 + (curState === "working" ? 0.25 : 0));
-    ctx.lineWidth = 2.0;
-    for (let pass = 0; pass < 2; pass++) {
-      const wantGold = (pass === 0);
-      ctx.strokeStyle = rgba(wantGold ? th.waveB : th.waveA, eqAlpha);
-      ctx.beginPath();
-      for (let b = 0; b < eqCount; b++) {
-        const useGoldBar = (curState === "speaking") ? (b % 3 !== 0) : (b % 4 === 0);
-        if (useGoldBar !== wantGold) continue;
-        const a = (b / eqCount) * Math.PI * 2 - t * 0.22;
-        const harm = Math.abs(Math.sin(a * 4 + t * 6.4) * 0.55 + Math.cos(a * 7 - t * 9.2) * 0.45);
-        const thinkWave = curState === "working" ? (0.45 + 0.55 * Math.max(0, Math.sin(a * 3 - t * 7.5))) : 0;
-        const barLen = 2.4 + (voiceEnergy * 24.0 * (0.35 + harm * 0.95)) + thinkWave * 11.0;
-        const ca = Math.cos(a), sa = Math.sin(a);
-        ctx.moveTo(CX + ca * eqBaseR, CY + sa * eqBaseR);
-        ctx.lineTo(CX + ca * (eqBaseR + barLen), CY + sa * (eqBaseR + barLen));
-      }
-      ctx.stroke();
+    // Independent moving traces identify listening, processing and speaking.
+    const turn = phase * .53;
+    for (let i = 0; i < 3; i++) {
+      const a = turn + i * TAU / 3;
+      ring(ctx, 33, rgba(th.cyanA, .88), 1.4, a, a + 1.15);
+      ring(ctx, 22, rgba(th.gyroA, .9), .9, -a, -a + 1.48);
+      ring(ctx, 18, rgba(i === 1 ? th.goldA : th.cyanA, .92), .95, a + .42, a + 1.06);
     }
-
-    // 5. Three Orthogonal 3D Perspective Holographic Gimbals (batched per gimbal!)
-    const fov = 520;
-    for (let g = 0; g < gimbals.length; g++) {
-      const gb = gimbals[g], spin = t * gb.speed * phys.speed;
-      const segSpan = ((Math.PI * 2) / gb.segs) - gb.gap;
-      ctx.strokeStyle = rgba(gb.cyan ? th.cyanA : th.goldA, 0.76 * phys.arcAlpha);
-      ctx.lineWidth = gb.width;
-      ctx.beginPath();
-      for (let sg = 0; sg < gb.segs; sg++) {
-        const aStart = spin + sg * ((Math.PI * 2) / gb.segs);
-        for (let s = 0; s <= 18; s++) {
-          const a = aStart + (s / 18) * segSpan;
-          const [rx1, ry1, rz1] = rot3D(
-            Math.cos(a) * R * gb.r, Math.sin(a) * R * gb.r, 0,
-            gb.tiltX + rotX * 0.6, gb.tiltY + effRotY * 0.55
-          );
-          const sc = fov / (fov + rz1), px = CX + rx1 * sc, py = CY + ry1 * sc;
-          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-      }
-      ctx.stroke();
-    }
-
-    // 6. Batched 3D Geodesic Neural Lattice + Traveling Synaptic Photon Pulses
-    const proj = new Array(nodes.length);
-    for (let i = 0; i < nodes.length; i++) {
-      const n = nodes[i], breathe = 1 + Math.sin(t * 2.6 + n.phase) * (0.035 + phys.jitter * 0.32 + voiceEnergy * 0.14);
-      const [rx, ry, rz] = rot3D(
-        n.bx * R * breathe, n.by * R * breathe, n.bz * R * breathe,
-        rotX, effRotY + (n.shell < 0.55 ? -effRotY * 1.5 : 0)
-      );
-      const sc = fov / (fov + rz);
-      proj[i] = { x: CX + rx * sc, y: CY + ry * sc, z: rz, sc, shell: n.shell, isCyan: n.isCyan, size: n.size * sc };
-    }
-    // 4-bucket batched edges (front/back × cyan/gold -> 4 draw calls instead of ~180!)
-    ctx.lineWidth = 0.9;
-    const eBuckets = [[], [], [], []];
-    for (let e = 0; e < edges.length; e++) {
-      const p1 = proj[edges[e][0]], p2 = proj[edges[e][1]];
-      const isFront = (p1.z + p2.z) < 0;
-      const bIdx = (edges[e][2] ? 0 : 2) + (isFront ? 0 : 1);
-      eBuckets[bIdx].push(p1, p2);
-    }
-    const eStyles = [
-      rgba(th.cyanA, 0.44 * phys.synAlpha),
-      rgba(th.cyanA, 0.18 * phys.synAlpha),
-      rgba(th.goldA, 0.44 * phys.synAlpha),
-      rgba(th.goldA, 0.18 * phys.synAlpha),
-    ];
-    for (let b = 0; b < 4; b++) {
-      const arr = eBuckets[b];
-      if (!arr.length) continue;
-      ctx.strokeStyle = eStyles[b];
-      ctx.beginPath();
-      for (let i = 0; i < arr.length; i += 2) {
-        ctx.moveTo(arr[i].x, arr[i].y);
-        ctx.lineTo(arr[i + 1].x, arr[i + 1].y);
-      }
-      ctx.stroke();
-    }
-    // Batched synaptic photons (2 paths instead of 18!)
-    const photonDir = curState === "working" ? -1.8 : (curState === "speaking" ? 1.6 : 0.75);
-    for (let pass = 0; pass < 2; pass++) {
-      const wantCyan = (pass === 0);
-      ctx.fillStyle = rgba(wantCyan ? th.coreInner : th.goldA, 0.90);
-      ctx.beginPath();
-      for (let pIdx = 0; pIdx < photons.length; pIdx++) {
-        const ph = photons[pIdx];
-        if (pass === 0) ph.pos = (ph.pos + dt * ph.speed * photonDir + 10.0) % 1.0;
-        if (ph.cyan !== wantCyan) continue;
-        const ed = edges[ph.edgeIdx];
-        const aPt = proj[ed[0]], bPt = proj[ed[1]];
-        const px = aPt.x + (bPt.x - aPt.x) * ph.pos;
-        const py = aPt.y + (bPt.y - aPt.y) * ph.pos;
-        const pr = 1.9 * ((aPt.sc + bPt.sc) * 0.5);
-        ctx.moveTo(px + pr, py);
-        ctx.arc(px, py, pr, 0, Math.PI * 2);
-      }
-      ctx.fill();
-    }
-    // Batched nodes (3 color buckets instead of 84!)
-    const nCols = [rgba(th.cyanA, 0.74), rgba(th.coreInner, 0.84), rgba(th.goldA, 0.72)];
-    for (let bucket = 0; bucket < 3; bucket++) {
-      ctx.fillStyle = nCols[bucket];
-      ctx.beginPath();
-      for (let i = 0; i < proj.length; i++) {
-        const p = proj[i];
-        const b = p.isCyan ? 0 : (p.shell < 0.55 ? 1 : 2);
-        if (b !== bucket) continue;
-        const nr = Math.max(0.95, p.size * (0.85 + voiceEnergy * 0.34));
-        ctx.moveTo(p.x + nr, p.y);
-        ctx.arc(p.x, p.y, nr, 0, Math.PI * 2);
-      }
-      ctx.fill();
-    }
-
-    // 7. Stark Arc-Reactor Inner Containment Turbine (1 batched path) & Cached White-Hot Singularity Core
-    const turbR = R * (0.43 + voiceEnergy * 0.05);
-    ctx.strokeStyle = rgba(th.cyanA, 0.78);
-    ctx.lineWidth = 2.0;
+    const eqCount = 48;
     ctx.beginPath();
-    for (let seg = 0; seg < 6; seg++) {
-      const sa = -t * 1.35 * phys.speed + seg * (Math.PI / 3);
-      ctx.moveTo(CX + Math.cos(sa) * turbR, CY + Math.sin(sa) * turbR);
-      ctx.arc(CX, CY, turbR, sa, sa + 0.34);
+    for (let i = 0; i < eqCount; i++) {
+      const a = TAU * i / eqCount;
+      const strength = .5 + .25 * Math.sin(a * 5 + phase * 4.5) + .25 * Math.cos(a * 3 - phase * 2.8);
+      const r = 26.5 + (target.wave + energy * 3.3) * strength;
+      ctx.moveTo(25 * Math.cos(a), 25 * Math.sin(a));
+      ctx.lineTo(r * Math.cos(a), r * Math.sin(a));
     }
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = rgba(curState === "speaking" ? th.goldA : th.cyanA, curState === "idle" ? .44 : .94);
     ctx.stroke();
+    drawOrbit(th, true, light, phase, tilt, inclination);
+    const heart = 36 * (1 + (still ? 0 : .05 * Math.sin(2.1 * t) + energy * .16));
+    ctx.drawImage(heartSprite, -heart, -heart, heart * 2, heart * 2);
+    ctx.restore();
 
-    const pulse = 1.0 + 0.06 * Math.sin(t * (curState === "idle" ? 2.4 : 6.5));
-    const heartD = R * (0.38 + voiceEnergy * 0.08) * pulse * 2.0;
-    if (heartSprite) {
-      ctx.drawImage(heartSprite, CX - heartD * 0.5, CY - heartD * 0.5, heartD, heartD);
-    }
-
-    ctx.globalCompositeOperation = "source-over";
     // Rolling performance telemetry
     const renderMs = performance.now() - tRender0;
     perfStats.frameMsSum += renderMs;
     perfStats.frameCnt += 1;
     perfStats.paintCount += 1;
+    perfStats.rendered += 1;
     if (now - perfStats.lastFpsTs >= 600) {
       perfStats.fps = (perfStats.paintCount * 1000.0) / Math.max(1, now - perfStats.lastFpsTs);
       perfStats.avgRenderMs = perfStats.frameMsSum / Math.max(1, perfStats.frameCnt);
@@ -1790,7 +1585,6 @@
       perfStats.frameCnt = 0;
       perfStats.lastFpsTs = now;
     }
-    if (!manualOnly) requestAnimationFrame(renderFrame);
   }
 
   const sp = new URLSearchParams(location.search);
@@ -1804,12 +1598,12 @@
       state: sp.get("state"),
       kicker: `TIANSHU · ${sp.get("state").toUpperCase()}`,
       text: sp.get("text") || "我在，请讲。直接说出指令或按 ⌥Space 输入。",
-      sub: "Mark-IV 量子全息核 · Cantina FUI 光学投影"
+      sub: "双击磁堆打开控制台"
     });
   }
   if (sp.get("whisper") === "1") setWhisper(true, false);
-  renderFrame(performance.now(), true);
-  requestAnimationFrame(renderFrame);
+  renderFrame(performance.now());
+  scheduleFrame();
 })();
 </script>
 </body>

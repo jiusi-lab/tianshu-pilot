@@ -5,6 +5,9 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="${ROOT_DIR}/desktop/macos/OmniPilotBar.m"
 UI_DIR="${ROOT_DIR}/desktop/macos/ui"
 SCRIPTS_SRC="${ROOT_DIR}/scripts"
+APP_VERSION="$(cd "${SCRIPTS_SRC}" && python3 -B -c 'from version import OMNI_VERSION; print(OMNI_VERSION)')"
+[[ "$APP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid application version" >&2; exit 1; }
+APP_BUILD="${APP_VERSION//./}"
 DIST_APP_DIR="${ROOT_DIR}/dist/OmniPilot.app"
 LSREG="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
@@ -90,7 +93,7 @@ PYEOF
 fi
 rm -rf "$(dirname "${ICONSET_DIR}")"
 
-cat > "${APP_DIR}/Contents/Info.plist" << 'EOF'
+cat > "${APP_DIR}/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -110,9 +113,9 @@ cat > "${APP_DIR}/Contents/Info.plist" << 'EOF'
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>1.0.0</string>
+  <string>${APP_VERSION}</string>
   <key>CFBundleVersion</key>
-  <string>100</string>
+  <string>${APP_BUILD}</string>
   <key>LSMinimumSystemVersion</key>
   <string>13.0</string>
   <key>NSHighResolutionCapable</key>
@@ -155,10 +158,10 @@ else
   codesign --force --sign - "${APP_DIR}" >/dev/null 2>&1 || true
   SIGN_MODE="ad-hoc (installed outside ~/Desktop; run 'bash scripts/setup_local_codesign.sh --trust' for System Admin Trust)"
 fi
-if [[ -x "${LSREG}" ]]; then
+if [[ "${INSTALL_TO_APPLICATIONS}" == "1" && -x "${LSREG}" ]]; then
   "${LSREG}" -f "${APP_DIR}" >/dev/null 2>&1 || true
 fi
 if [[ "${INSTALL_TO_APPLICATIONS}" == "1" ]] && [[ -f "${ROOT_DIR}/scripts/build_jarvis_hud.sh" ]]; then
-  bash "${ROOT_DIR}/scripts/build_jarvis_hud.sh" || true
+  bash "${ROOT_DIR}/scripts/build_jarvis_hud.sh"
 fi
 echo "Built native Liquid-Glass macOS app bundle: ${APP_DIR} ($(du -sh "${APP_DIR}" | awk '{print $1}'), binary $(stat -f%z "${BIN_DIR}/OmniPilot") bytes, signed: ${SIGN_MODE})"

@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple
 from urllib.parse import urlsplit
 
-from chunk_runner import ChunkRunner, resolve_step_target
+from chunk_runner import ChunkRunner, _input_divider_y_norm, resolve_step_target
 from deterministic_handlers import (
     _FINDER_FOLDER_ALIASES,
     _apply_calculator_plan,
@@ -52,6 +52,7 @@ from deterministic_handlers import (
     _verified_folder,
 )
 from jev_safety_gate import MESSAGING_APP_PATTERNS
+from messaging_groups import GroupSend, GroupView, group_draft, group_header, group_row, group_view, parse_group_send
 from live_steer import build_gemini_live_pcm_audio_chunk
 from ocr_engine import (
      extract_header_roi_ocr_boxes,
@@ -1484,6 +1485,9 @@ def extract_messaging_recipient_from_goal(goal: str) -> Optional[str]:
     g = (goal or "").strip()
     if not g:
         return None
+    group = parse_group_send(g)
+    if group:
+        return group.query
     patterns = (
         r"(?:给|向|跟)([^\s，,。:：发说传告诉留言消息]{1,14}?)(?:发(?:送|一个|一条|一句|消息|个)?|说|留言)",
         r"发(?:送|消息)?给([^\s，,。:：]{1,14})",
@@ -1503,6 +1507,9 @@ def extract_messaging_message_from_goal(goal: str) -> Optional[str]:
     g = (goal or "").strip()
     if not g:
         return None
+    group = parse_group_send(g)
+    if group:
+        return group.body
     patterns = (
         r"(?:给|向|跟)[^\s，,。:：发说传告诉留言消息]{1,14}?(?:发(?:送|一个|一条|一句|消息|个)?|说|留言)\s*[:：]?\s*(.+)$",
         r"发(?:送|消息)?给[^\s，,。:：]{1,14}\s*[:：，,]?\s*(.+)$",
@@ -1851,6 +1858,25 @@ _GENERATIVE_MSG_PAYLOAD_RE = re.compile(
 )
 
 
+def group_preflight(group: GroupSend, app: Optional[str], permission: Optional[str],
+                    scene: str = "office", ax_only: bool = False) -> str:
+    """Return a reason to pause before waking, focusing or capturing a desktop client."""
+    if group.review_reason:
+        return group.review_reason
+    if permission == "readonly":
+        return "当前为只读权限，未操作群聊。"
+    if ax_only or scene == "game":
+        return "当前模式无法核实群聊，请切回日常模式并允许操作微信窗口。未发送。"
+    if app:
+        from drivers.macos_driver import expand_macos_app_aliases
+        if (not re.fullmatch(MESSAGING_APP_PATTERNS, app.strip(), flags=re.I)
+                or (group.app and group.app.lower() not in expand_macos_app_aliases(app))):
+            return "目标应用与群聊指令不符，请核对聊天应用。未发送。[GROUP_APP_MISMATCH]"
+    if not group_draft(group, _GENERATIVE_MSG_PAYLOAD_RE):
+        return "群消息包含未完成的写作要求，请用引号指定完整正文。未发送。"
+    return ""
+
+
 def _save_copilot_frame(frame: Optional[FramePacket], out_path: Path, as_png: bool = False) -> str:
     """Persist an in-memory FramePacket cleanly for replay_report.html (skips privacy-masked frames)."""
     if frame is None or getattr(frame, "privacy_masked", False) or not getattr(frame, "image_bytes", b""):
@@ -1875,6 +1901,71 @@ def _save_copilot_frame(frame: Optional[FramePacket], out_path: Path, as_png: bo
         return ""
 
 
+def _group_header_now(runner: ChunkRunner, frame: FramePacket, group: GroupSend, selected: str) -> str:
+    """Only a matching group title with membership evidence can authorize a draft."""
+    if frame.privacy_masked:
+        return ""
+    roi = (0.14, 0.0, 0.8, 0.12)
+    boxes = extract_header_roi_ocr_boxes(frame, roi_norm=roi)
+    if boxes:
+        return group_header(frame, boxes, group, selected)
+    if hasattr(runner.driver, "dump_ocr_boxes"):
+        try:
+            boxes = runner.driver.dump_ocr_boxes(app_name=runner.target_app, force_refresh=True, roi_norm=roi)
+        except (OSError, RuntimeError, TypeError, ValueError):
+            boxes = []
+        if boxes:
+            return group_header(frame, boxes, group, selected)
+    return ""
+
+
+def _empty_group_search_box(runner: ChunkRunner, frame: FramePacket):
+    """Only focus the empty top-left search field. Cmd+F can open chat history."""
+    if frame.privacy_masked:
+        return None
+    roi = (0, 0, .36, .12)
+    boxes = extract_header_roi_ocr_boxes(frame, roi_norm=roi)
+    if not boxes and hasattr(runner.driver, "dump_ocr_boxes"):
+        try:
+            boxes = runner.driver.dump_ocr_boxes(app_name=runner.target_app, force_refresh=True, roi_norm=roi)
+        except (OSError, RuntimeError, TypeError, ValueError):
+            return None
+    hits = [b.center for b in boxes if re.sub(r"\s+", "", b.text).casefold() in ("搜索", "search")
+            and 32 <= b.center[0] - frame.logical_origin_x <= min(300, frame.logical_w * .32)
+            and 10 <= b.center[1] - frame.logical_origin_y <= 54]
+    return hits[0] if len(hits) == 1 else None
+
+
+def _group_search_result(runner: ChunkRunner, frame: FramePacket, target: GroupSend):
+    if frame.privacy_masked:
+        return "unreadable", None, ""
+    result = ("unreadable", None, "")
+    for boxes in _iter_messaging_sidebar_box_sets(runner, frame, roi_norm=(0.02, 0.04, 0.36, 0.94)):
+        verdict, hit, title = group_row(frame, boxes, target)
+        if verdict == "ambiguous":
+            return verdict, None, ""
+        if hit:
+            if result[1] and (abs(result[1][1] - hit[1]) > 12 or result[2] != title):
+                return "ambiguous", None, ""
+            result = verdict, hit, title
+        elif not result[1] and verdict != "unreadable":
+            result = verdict, None, ""
+    return result
+
+
+def _read_group_view(runner: ChunkRunner, frame: FramePacket, group: GroupSend, selected: str, message: str):
+    """Use the same observation for the group title, composer and message history."""
+    if frame.privacy_masked:
+        return GroupView()
+    boxes = extract_ocr_boxes_from_frame(frame)
+    if not boxes and hasattr(runner.driver, "dump_ocr_boxes"):
+        try:
+            boxes = runner.driver.dump_ocr_boxes(app_name=runner.target_app, force_refresh=True)
+        except (OSError, RuntimeError, TypeError, ValueError):
+            return GroupView()
+    return group_view(frame, boxes, group, selected, message, _input_divider_y_norm(frame) or 0.72)
+
+
 def _try_silky_messaging_fast_path(
     runner: ChunkRunner,
     goal: str,
@@ -1888,7 +1979,7 @@ def _try_silky_messaging_fast_path(
 
     Eliminates 3-4 remote VLM round-trips (20-30s) and multiple focus flashes while strictly preserving:
       1) 3-tier permission_mode (`readonly` blocks writes immediately; `standard` checks preauth; `full` allows non-catastrophic send)
-      2) Exact 1-on-1 contact resolution (forbids group chats / bots / ambiguous duplicates)
+      2) Separate exact-match rules for direct contacts and explicitly named group chats
       3) Independent right-pane header verification before drafting or sending
       4) Select-all + replace before pasting (zero duplicate/triple-pasted drafts)
       5) Post-send chat-area OCR readback verification before returning `PASS`
@@ -1902,7 +1993,12 @@ def _try_silky_messaging_fast_path(
     expected_message = extract_messaging_message_from_goal(goal)
     if not expected_recipient or not expected_message:
         return None
-    if _GENERATIVE_MSG_PAYLOAD_RE.search(expected_message):
+    group = parse_group_send(goal)
+    if group:
+        expected_message = group_draft(group, _GENERATIVE_MSG_PAYLOAD_RE)
+        if not expected_message:
+            return None
+    elif _GENERATIVE_MSG_PAYLOAD_RE.search(expected_message):
         return None
     if not (
         hasattr(runner.driver, "send_hotkey")
@@ -1935,7 +2031,7 @@ def _try_silky_messaging_fast_path(
                 td = dict(td)
                 if brief and not td.get("step_brief"):
                     td["step_brief"] = brief
-                if evidence_dir is not None and snap_f is not None and not td.get("frame_snapshot"):
+                if not group and evidence_dir is not None and snap_f is not None and not td.get("frame_snapshot"):
                     seq_n = int(session_state.get("_step_snap_seq", 0)) + 1
                     session_state["_step_snap_seq"] = seq_n
                     safe_sid = re.sub(r"[^A-Za-z0-9_-]+", "_", str(td.get("step_id") or f"STEP_{seq_n}"))[:36]
@@ -2003,8 +2099,26 @@ def _try_silky_messaging_fast_path(
             "只读已拦截",
         )
 
+    selected_title = ""
+    recipient_kind = "群聊" if group else "联系人"
+
+    def verify_title(observed):
+        if not group:
+            return verify_messaging_recipient_header(runner, observed, expected_recipient)
+        title = _group_header_now(runner, observed, group, selected_title)
+        return bool(title), title or "未确认群名和人数"
+
     t_v0 = time.perf_counter()
-    ok_hdr, hdr_txt = verify_messaging_recipient_header(runner, frame, expected_recipient)
+    ok_hdr, hdr_txt = verify_title(frame)
+    auth = getattr(runner, "human_authorized_actions", ())
+    confirming = group and any(tok.startswith("confirm_group_draft") for tok in auth)
+    if group and ok_hdr:
+        selected_title = hdr_txt
+    if confirming:
+        from urllib.parse import unquote
+        bound_title = next((unquote(t.split(":", 1)[1]) for t in auth if t.startswith("confirm_group_draft:")), "")
+        if not ok_hdr or (bound_title and bound_title != selected_title):
+            return _pack("REVIEW", "确认时群聊已变化，请重新核对。未发送。[GROUP_CONFIRM_CHANGED]", "请核对群聊")
     verify_ms_acc += (time.perf_counter() - t_v0) * 1000.0
     mod = "cmd" if getattr(runner.driver, "platform_name", "") == "macos" else "ctrl"
     cur_f = frame
@@ -2023,7 +2137,7 @@ def _try_silky_messaging_fast_path(
 
         if not ok_hdr:
             # 0. Escape stale '搜索聊天记录' popup modal if it was left open in front of WeChat!
-            if _is_wechat_chat_history_modal_frame(cur_f):
+            if not group and _is_wechat_chat_history_modal_frame(cur_f):
                 close_hist = ActionStep(step_id="MSG-CLOSE-HIST-MODAL", action="hotkey", keys=[mod, "w"], expected_change="none", settle_ms=220)
                 _collect(runner.execute_steps([close_hist], assertions=[], prefetched_frame=cur_f), f"{mod}+w")
                 cur_f = runner.driver.capture_frame(app_name=runner.target_app)
@@ -2031,26 +2145,36 @@ def _try_silky_messaging_fast_path(
                 notes.append("CLOSED_STALE_CHAT_HISTORY_MODAL")
 
             write_pilot_hud_status(
-                hud_path, active=True, goal=goal, thought=f"正在快速定位联系人「{expected_recipient}」",
+                hud_path, active=True, goal=goal, thought=f"正在搜索{recipient_kind}「{expected_recipient}」",
                 step_label=f"定位 {expected_recipient[:12]}", mode=scene_mode, round_idx=1, status="RUN",
             )
-            hk_step = ActionStep(step_id="MSG-SEARCH-HK", action="hotkey", keys=[mod, "f"], expected_change="none", settle_ms=130)
-            r_hk = runner.execute_steps([hk_step], assertions=[], prefetched_frame=cur_f)
-            hk_cnt, cbs_hk = _collect(r_hk, f"{mod}+f")
-            if cbs_hk or r_hk.get("status") in ("FAIL", "ERROR") or hk_cnt <= 0:
-                cb_list.extend(cbs_hk or [str(r_hk.get("verdict_reason") or "search_hotkey_failed")])
-                return _pack("REVIEW", f"无法唤起搜索框（{cb_list[0]}），已安全停止。", "搜索失败")
+            if group:
+                cur_f = latest_frame = _capture_sharp_dropdown_frame(runner)
+                field = _empty_group_search_box(runner, cur_f)
+                if not field:
+                    return _pack("REVIEW", "无法确认空白搜索框，请回到聊天列表并清空搜索。未输入或发送。[GROUP_OCR_UNAVAILABLE]", "请检查搜索框")
+                p_step = ActionStep(step_id="MSG-SEARCH-PASTE", action="paste_text", text=expected_recipient,
+                                    selector={"logical_desktop": list(field), "clear_before_type": False},
+                                    expected_change="none", settle_ms=420)
+            else:
+                hk_step = ActionStep(step_id="MSG-SEARCH-HK", action="hotkey", keys=[mod, "f"], expected_change="none", settle_ms=130)
+                r_hk = runner.execute_steps([hk_step], assertions=[], prefetched_frame=cur_f)
+                hk_cnt, cbs_hk = _collect(r_hk, f"{mod}+f")
+                if cbs_hk or r_hk.get("status") in ("FAIL", "ERROR") or hk_cnt <= 0:
+                    cb_list.extend(cbs_hk or [str(r_hk.get("verdict_reason") or "search_hotkey_failed")])
+                    return _pack("REVIEW", f"无法唤起搜索框（{cb_list[0]}），已安全停止。", "搜索失败")
 
-            chk_search_f = getattr(runner, "last_observed_frame", None)
-            if chk_search_f is not None and _is_wechat_chat_history_modal_frame(chk_search_f):
-                _collect(runner.execute_steps([ActionStep(step_id="MSG-ESC-HIST", action="hotkey", keys=[mod, "w"], expected_change="none", settle_ms=200)], assertions=[]), f"{mod}+w")
-                chk_search_f = runner.driver.capture_frame(app_name=runner.target_app)
-                sx_bar = chk_search_f.logical_origin_x + min(155.0, chk_search_f.logical_w * 0.14)
-                sy_bar = chk_search_f.logical_origin_y + 38.0
-                _collect(runner.execute_steps([ActionStep(step_id="MSG-CLICK-TOP-SEARCH", action="click", selector={"logical_desktop": [round(sx_bar, 2), round(sy_bar, 2)]}, expected_change="none", settle_ms=140)], assertions=[]), "top_search_box")
+                chk_search_f = getattr(runner, "last_observed_frame", None)
+                if chk_search_f is not None and _is_wechat_chat_history_modal_frame(chk_search_f):
+                    _collect(runner.execute_steps([ActionStep(step_id="MSG-ESC-HIST", action="hotkey", keys=[mod, "w"], expected_change="none", settle_ms=200)], assertions=[]), f"{mod}+w")
+                    chk_search_f = runner.driver.capture_frame(app_name=runner.target_app)
+                    sx_bar = chk_search_f.logical_origin_x + min(155.0, chk_search_f.logical_w * 0.14)
+                    sy_bar = chk_search_f.logical_origin_y + 38.0
+                    _collect(runner.execute_steps([ActionStep(step_id="MSG-CLICK-TOP-SEARCH", action="click", selector={"logical_desktop": [round(sx_bar, 2), round(sy_bar, 2)]}, expected_change="none", settle_ms=140)], assertions=[]), "top_search_box")
 
-            p_step = ActionStep(step_id="MSG-SEARCH-PASTE", action="paste_text", text=expected_recipient, expected_change="none", settle_ms=420)
-            r_p = runner.execute_steps([p_step], assertions=[], prefetched_frame=getattr(runner, "last_observed_frame", None) or cur_f)
+                p_step = ActionStep(step_id="MSG-SEARCH-PASTE", action="paste_text", text=expected_recipient, expected_change="none", settle_ms=420)
+            search_frame = cur_f if group else (getattr(runner, "last_observed_frame", None) or cur_f)
+            r_p = runner.execute_steps([p_step], assertions=[], prefetched_frame=search_frame)
             p_cnt, cbs_p = _collect(r_p, expected_recipient[:24])
             if cbs_p or r_p.get("status") in ("FAIL", "ERROR") or p_cnt <= 0:
                 cb_list.extend(cbs_p or [str(r_p.get("verdict_reason") or "search_paste_failed")])
@@ -2058,7 +2182,27 @@ def _try_silky_messaging_fast_path(
 
             drop_f = _capture_sharp_dropdown_frame(runner, max_long_edge=3200)
             latest_frame = drop_f
-            snapped_xy = resolve_messaging_dropdown_contact_point(runner, drop_f, expected_recipient)
+            if group:
+                verdict, snapped_xy, selected_title = _group_search_result(runner, drop_f, group)
+                for delay in (0.18, 0.32):
+                    if verdict in ("unique", "ambiguous"):
+                        break
+                    time.sleep(delay)
+                    drop_f = latest_frame = _capture_sharp_dropdown_frame(runner)
+                    verdict, snapped_xy, selected_title = _group_search_result(runner, drop_f, group)
+                if not snapped_xy:
+                    code, explanation = {
+                        "ambiguous": ("GROUP_AMBIGUOUS", "找到多个同名群，请先手动打开目标群再重试"),
+                        "not_found": ("GROUP_NOT_FOUND", "没有找到名称完全匹配的群聊，请核对群名或先打开群聊"),
+                        "unreadable": ("GROUP_OCR_UNAVAILABLE", "无法读取群聊搜索结果，请展开微信窗口后重试"),
+                    }[verdict]
+                    notes.append(code)
+                    assertions_out.append({"assertion_id": "GROUP-UNIQUE-MATCH", "kind": "group_unique",
+                                           "expected": expected_recipient, "observed": code,
+                                           "passed": False, "must_pass": True})
+                    return _pack("REVIEW", f"「{expected_recipient}」{explanation}。未发送。[{code}]", "请核对群聊")
+            else:
+                snapped_xy = resolve_messaging_dropdown_contact_point(runner, drop_f, expected_recipient)
             if snapped_xy is None:
                 for _wait_s in (0.14, 0.22):
                     time.sleep(_wait_s)
@@ -2092,8 +2236,8 @@ def _try_silky_messaging_fast_path(
             c_cnt, cbs_c = _collect(r_c, expected_recipient[:24])
             if cbs_c or r_c.get("status") in ("FAIL", "ERROR") or c_cnt <= 0:
                 cb_list.extend(cbs_c or [str(r_c.get("verdict_reason") or "contact_click_failed")])
-                return _pack("REVIEW", f"切换联系人点击受阻（{cb_list[0]}），已安全停止。", "切换受阻")
-            notes.append(f"CONTACT_CLICKED: 已精准切入「{expected_recipient}」")
+                return _pack("REVIEW", f"切换{recipient_kind}点击受阻（{cb_list[0]}），已安全停止。", "切换受阻")
+            notes.append(f"CONTACT_CLICKED: 已点击{recipient_kind}「{expected_recipient}」，等待标题核验")
 
             try:
                 cur_f = runner.driver.capture_frame(app_name=runner.target_app, max_long_edge=2560)
@@ -2101,7 +2245,7 @@ def _try_silky_messaging_fast_path(
                 cur_f = runner.driver.capture_frame(app_name=runner.target_app)
             latest_frame = cur_f
             t_vh = time.perf_counter()
-            ok_hdr, hdr_txt = verify_messaging_recipient_header(runner, cur_f, expected_recipient)
+            ok_hdr, hdr_txt = verify_title(cur_f)
             if not ok_hdr:
                 time.sleep(0.18)
                 try:
@@ -2109,7 +2253,7 @@ def _try_silky_messaging_fast_path(
                 except TypeError:
                     cur_f = runner.driver.capture_frame(app_name=runner.target_app)
                 latest_frame = cur_f
-                ok_hdr, hdr_txt = verify_messaging_recipient_header(runner, cur_f, expected_recipient)
+                ok_hdr, hdr_txt = verify_title(cur_f)
             verify_ms_acc += (time.perf_counter() - t_vh) * 1000.0
             if not ok_hdr:
                 cb_list.append(f"BLOCK_WRONG_CHAT_RECIPIENT: header=[{hdr_txt}] != {expected_recipient}")
@@ -2123,6 +2267,20 @@ def _try_silky_messaging_fast_path(
                 })
                 return _pack("REVIEW", f"BLOCK_WRONG_CHAT_RECIPIENT: 当前会话标题仍为 [{hdr_txt}]，与「{expected_recipient}」不符，已阻止输入与发送！", "收件人不符")
 
+        reuse_draft = False
+        if group:
+            # Recheck after focus changes. Never clear an unrelated draft.
+            cur_f = latest_frame = _capture_sharp_dropdown_frame(runner)
+            view = _read_group_view(runner, cur_f, group, selected_title, expected_message)
+            if not view.title:
+                return _pack("REVIEW", "未能复核群名和人数，未输入或发送。[BLOCK_WRONG_CHAT_RECIPIENT]", "请核对群聊")
+            if view.in_history:
+                return _pack("REVIEW", "群聊中已有相同内容，请核对记录。未重复发送。[GROUP_DUPLICATE]", "请核对记录")
+            reuse_draft = view.draft == "same"
+            if confirming and not reuse_draft:
+                return _pack("REVIEW", "原草稿已被更改或清空，未发送。[GROUP_CONFIRM_CHANGED]", "请核对草稿")
+            if not reuse_draft and view.draft != "empty":
+                return _pack("REVIEW", "输入框已有其他内容，已保留原草稿，未发送。[GROUP_EXISTING_DRAFT]", "请核对草稿")
         assertions_out.append({
             "assertion_id": "RECIPIENT-HEADER",
             "kind": "ocr_header_exact",
@@ -2132,31 +2290,38 @@ def _try_silky_messaging_fast_path(
             "must_pass": True,
         })
 
-        # Header independently verified == expected_recipient -> cleanly replace draft (zero triple-paste!)
-        write_pilot_hud_status(
-            hud_path, active=True, goal=goal, thought=f"已确认「{expected_recipient}」单聊，正在填入草稿",
-            step_label="填入草稿", mode=scene_mode, round_idx=1, status="RUN",
-        )
-        draft_step = ActionStep(
-            step_id="MSG-DRAFT",
-            action="paste_text",
-            selector={"below_divider_x_norm": 0.55, "norm_1000": [550, 840], "clear_before_type": True},
-            text=expected_message,
-            expected_change="none",
-            settle_ms=110,
-        )
-        r_draft = runner.execute_steps([draft_step], assertions=[], prefetched_frame=cur_f)
-        d_cnt, cbs_d = _collect(r_draft, expected_message[:24])
-        if cbs_d or r_draft.get("status") in ("FAIL", "ERROR") or d_cnt <= 0:
-            cb_list.extend(cbs_d or [str(r_draft.get("verdict_reason") or "draft_paste_failed")])
-            return _pack("REVIEW", f"草稿填入受阻（{cb_list[0]}），已停止发送。", "草稿受阻")
+        if not reuse_draft:
+            write_pilot_hud_status(
+                hud_path, active=True, goal=goal, thought=f"已确认{recipient_kind}「{expected_recipient}」，正在填入草稿",
+                step_label="填入草稿", mode=scene_mode, round_idx=1, status="RUN",
+            )
+            draft_step = ActionStep(
+                step_id="MSG-DRAFT",
+                action="paste_text",
+                selector={"below_divider_x_norm": 0.55, "norm_1000": [550, 840], "clear_before_type": group is None},
+                text=expected_message,
+                expected_change="none",
+                settle_ms=110,
+            )
+            r_draft = runner.execute_steps([draft_step], assertions=[], prefetched_frame=cur_f)
+            d_cnt, cbs_d = _collect(r_draft, expected_message[:24])
+            if cbs_d or r_draft.get("status") in ("FAIL", "ERROR") or d_cnt <= 0:
+                cb_list.extend(cbs_d or [str(r_draft.get("verdict_reason") or "draft_paste_failed")])
+                return _pack("REVIEW", f"草稿填入受阻（{cb_list[0]}），已停止发送。", "草稿受阻")
+            cur_f = getattr(runner, "last_observed_frame", None) or cur_f
+        if group:
+            cur_f = latest_frame = _capture_sharp_dropdown_frame(runner)
+            view = _read_group_view(runner, cur_f, group, selected_title, expected_message)
+            if not view.title:
+                return _pack("REVIEW", "填入草稿后群聊标题变化，未发送。[BLOCK_WRONG_CHAT_RECIPIENT]", "群聊已变化")
+            if view.draft != "same":
+                return _pack("REVIEW", "无法核对群聊输入框的完整草稿，请检查内容。未发送。[GROUP_DRAFT_UNVERIFIED]", "请核对草稿")
         session_state["msg_drafted"] = True
-        cur_f = getattr(runner, "last_observed_frame", None) or cur_f
         assertions_out.append({
             "assertion_id": "DRAFT-FILLED",
             "kind": "input_paste_dedup",
             "expected": expected_message[:40],
-            "observed": f"pasted_cleanly({expected_message[:40]})",
+            "observed": "verified_existing_draft" if reuse_draft else f"pasted_cleanly({expected_message[:40]})",
             "passed": True,
             "must_pass": True,
         })
@@ -2164,14 +2329,28 @@ def _try_silky_messaging_fast_path(
         # Fail-closed external messaging send gate: respect `permission_mode == "full"` OR explicit `send` authorization
         send_preauthorized = (
             getattr(runner, "permission_mode", "standard") == "full"
-            or any(
-                tok in ("*", "send", "enter", "return") or "发送" in tok
-                for tok in getattr(runner, "human_authorized_actions", ())
-            )
+            or ("send" in auth if group else any(
+                tok in ("*", "send", "enter", "return") or "发送" in tok for tok in auth
+            ))
         )
         if not send_preauthorized:
             paused_before_send = True
         else:
+            if group and reuse_draft:
+                focus_step = ActionStep(step_id="MSG-FOCUS-DRAFT", action="click",
+                                        selector={"below_divider_x_norm": 0.55, "norm_1000": [550, 840]},
+                                        expected_change="none", settle_ms=100)
+                focused = runner.execute_steps([focus_step], assertions=[], prefetched_frame=cur_f)
+                count, blocked = _collect(focused, "focus_draft")
+                if blocked or count <= 0 or focused.get("status") in ("FAIL", "ERROR"):
+                    return _pack("REVIEW", "无法聚焦原草稿，未发送。[GROUP_CONFIRM_CHANGED]", "请核对草稿")
+            if group:
+                cur_f = latest_frame = _capture_sharp_dropdown_frame(runner)
+                view = _read_group_view(runner, cur_f, group, selected_title, expected_message)
+                if not view.title or view.draft != "same":
+                    return _pack("REVIEW", "发送前群聊或草稿变化，未发送。[GROUP_CONFIRM_CHANGED]", "请核对草稿")
+                if view.in_history:
+                    return _pack("REVIEW", "群聊中已有相同内容，未重复发送。[GROUP_DUPLICATE]", "请核对记录")
             send_step = ActionStep(
                 step_id="MSG-SEND",
                 action="hotkey",
@@ -2196,7 +2375,13 @@ def _try_silky_messaging_fast_path(
                 except TypeError:
                     sent_f = runner.driver.capture_frame(app_name=runner.target_app)
                 latest_frame = sent_f
-                sent_ok = _is_expected_message_visible_in_chat(runner, sent_f, expected_message)
+                def receipt(observed):
+                    if not group:
+                        return _is_expected_message_visible_in_chat(runner, observed, expected_message)
+                    view = _read_group_view(runner, observed, group, selected_title, expected_message)
+                    return bool(view.title and view.in_history and not view.failed and view.draft == "empty")
+
+                sent_ok = receipt(sent_f)
                 if not sent_ok:
                     time.sleep(0.22)
                     try:
@@ -2204,7 +2389,7 @@ def _try_silky_messaging_fast_path(
                     except TypeError:
                         sent_f2 = runner.driver.capture_frame(app_name=runner.target_app)
                     latest_frame = sent_f2
-                    sent_ok = _is_expected_message_visible_in_chat(runner, sent_f2, expected_message)
+                    sent_ok = receipt(sent_f2)
                 verify_ms_acc += (time.perf_counter() - t_vs) * 1000.0
                 if evidence_dir is not None and traces:
                     # Update MSG-SEND snapshot to the verified post-send bubble frame so timeline shows the green sent bubble!
@@ -2219,9 +2404,13 @@ def _try_silky_messaging_fast_path(
                     "passed": bool(sent_ok),
                     "must_pass": True,
                 })
+                if group:
+                    if sent_ok:
+                        return _pack("PASS", "群消息已发送，已在聊天记录中核对。", "已发送")
+                    return _pack("REVIEW", "已尝试发送群消息，但暂未核对到回执。请先检查聊天记录，避免重复发送。", "待核验回执")
                 if sent_ok:
                     return _pack("PASS", f"已向「{expected_recipient}」发送：{expected_message[:40]}", "已发送")
-                return _pack("REVIEW", f"已触发发送给「{expected_recipient}」，但暂未在消息记录区读回「{expected_message[:32]}」，请人工复核。", "待核验回执")
+                return _pack("REVIEW", f"已触发发送给「{expected_recipient}」，但暂未在消息记录区核对到回执「{expected_message[:32]}」，请人工复核。", "待核验回执")
 
     if paused_before_send:
         cb_list.append("SAFETY_BLOCK@MSG-SEND:l3_fail_closed_require_human_confirm:messaging_app_enter_send")
@@ -2233,6 +2422,13 @@ def _try_silky_messaging_fast_path(
             "passed": False,
             "must_pass": True,
         })
+        if group:
+            pending = _pack(
+                "REVIEW", f"已核对群聊「{selected_title}」，尚未发送。请确认草稿：{expected_message} [safety_gate_paused]",
+                "请确认群消息",
+            )
+            pending["pending_group_title"] = selected_title
+            return pending
         return _pack(
             "REVIEW",
             f"已切到「{expected_recipient}」单聊并填好草稿「{expected_message[:40]}」，为防误发已暂停；点击「单次授权放行」或在权限菜单切至「完全权限」即可发送。[safety_gate_paused]",
@@ -2648,24 +2844,7 @@ def dispatch_ndjson_token_stream(
                                 snapped_contact_xy = retry_pt
                                 break
                     if snapped_contact_xy is None:
-                        # Keep a local, ephemeral snapshot for diagnosis: the
-                        # rendered screenshot alone cannot tell which OCR box
-                        # made the resolution ambiguous.
-                        try:
-                            Path("/tmp/omni_contact_not_unique_frame.jpg").write_bytes(cur_f.image_bytes)
-                            _ocr_now = extract_ocr_boxes_from_frame(cur_f)
-                            Path("/tmp/omni_contact_not_unique_debug.json").write_text(json.dumps({
-                                "frame_size": [cur_f.frame_w, cur_f.frame_h],
-                                "logical_size": [cur_f.logical_w, cur_f.logical_h],
-                                "logical_origin": [cur_f.logical_origin_x, cur_f.logical_origin_y],
-                                "expected": expected_recipient,
-                                "boxes": [
-                                    {"text": b.text, "center": list(b.center), "bounds": list(b.logical_bounds)}
-                                    for b in _ocr_now
-                                ],
-                            }, ensure_ascii=False))
-                        except Exception:
-                            pass
+                        # Keep chat screenshots and OCR text out of shared temp files.
                         round_notes.append("CONTACT_NOT_UNIQUE: 未定位到唯一匹配的联系人，已取消点击。")
                         break
                     step = dataclasses.replace(
@@ -3690,7 +3869,9 @@ def run_copilot_loop(
 ) -> Dict[str, Any]:
     explicit_key_env = (api_key_env or "").strip()
     eff_hud = hud_path
-    if backend == "gemini_live_ws":
+    chat_app = bool(re.search(MESSAGING_APP_PATTERNS, str(runner.target_app or ""), flags=re.I))
+    group_request = parse_group_send(goal)
+    if backend == "gemini_live_ws" and not group_request:
         eff_ws_env = resolve_default_api_key_env("gemini_live_ws", explicit_key_env)
         api_key = resolve_api_key_from_env_or_zshrc(eff_ws_env, prefer_env=True)
         if not api_key:
@@ -3739,7 +3920,7 @@ def run_copilot_loop(
 
         traces_final = list(out.get("step_trace") or flat_step_traces)
         out["step_trace"] = traces_final
-        if out.get("status") == "PASS" and traces_final and not out.get("trajectory_replayed"):
+        if out.get("status") == "PASS" and traces_final and not chat_app and not out.get("trajectory_replayed"):
             try:
                 from subgoal_chainer import TrajectoryCache
                 app_or_u = str((getattr(runner.driver, "last_page_meta", None) or {}).get("url") or runner.target_app or "")
@@ -3792,7 +3973,8 @@ def run_copilot_loop(
         }
 
         if ev_dir is not None:
-            last_f = session_state.get("_last_frame_obj") or getattr(runner, "last_observed_frame", None)
+            # A chat report needs the checks and step results, not the private chat history.
+            last_f = None if group_request else (session_state.get("_last_frame_obj") or getattr(runner, "last_observed_frame", None))
             init_f = session_state.get("_initial_frame_obj")
             before_png = ev_dir / "frame_before.png"
             after_png = ev_dir / "frame_after.png"
@@ -3831,6 +4013,39 @@ def run_copilot_loop(
         "_evidence_dir": str(ev_dir) if ev_dir is not None else None,
         "_step_snap_seq": 0,
     }
+
+    # Handle explicit group sends before URL navigation, cached actions or model setup.
+    # The local chat frame and requested text need not leave this machine.
+    if group_request:
+        def pause_group(why):
+            write_pilot_hud_status(eff_hud, active=False, goal=goal, thought=why,
+                                   step_label="群聊已暂停", mode=scene_mode, round_idx=0, status="REVIEW")
+            return _finalize_loop_result({"status": "REVIEW", "reason": why, "rounds": [], "rounds_executed": 0})
+
+        paused = group_preflight(group_request, runner.target_app, getattr(runner, "permission_mode", "standard"),
+                                 scene_mode, getattr(runner, "ax_only", False))
+        if paused:
+            return pause_group(paused)
+        if not chat_app:
+            return pause_group("请明确指定聊天应用，未发送。[GROUP_APP_MISMATCH]")
+        if runner.steer_channel is not None and runner.steer_channel.poll() is not None:
+            return pause_group("已收到暂停或目标变更指令，未操作群聊。")
+        write_pilot_hud_status(eff_hud, active=True, goal=goal, thought="正在核对群聊窗口",
+                               step_label="核对群聊", mode=scene_mode, round_idx=1, status="RUN")
+        try:
+            initial = _capture_sharp_dropdown_frame(runner)
+            if initial.privacy_masked:
+                return pause_group("当前窗口受隐私保护，未操作群聊。")
+            win_bounds_meta = [initial.logical_origin_x, initial.logical_origin_y, initial.logical_w, initial.logical_h]
+            session_state["_initial_frame_obj"] = initial
+            outcome = _try_silky_messaging_fast_path(runner, goal, initial, eff_hud, scene_mode, session_state, ev_dir)
+        except (RuntimeError, OSError) as exc:
+            if "USER_HID_BUSY_DEFERRED" in str(exc):
+                return pause_group("检测到键盘或鼠标正在使用，已暂停。请稍后重试。[USER_HID_BUSY_DEFERRED]")
+            return pause_group(f"群聊操作中断，请先核对聊天记录和草稿，再决定是否重试。[{type(exc).__name__}]")
+        if outcome is None:
+            return pause_group("当前驱动无法核对目标群聊，未发送。")
+        return _finalize_loop_result(outcome)
 
     # Generalized <1 ms Zero-LLM Instant Command Layer (scroll / tabs / reload / zoom / repeat / single-intent domain open)
     # Skips VLM network RTT (~2.2 s) & works even without any configured VLM endpoint/key while preserving all safety gates!
@@ -4143,7 +4358,7 @@ def run_copilot_loop(
                     tuple((str(n.get("role") or ""), str(n.get("name") or ""), bool(n.get("focused"))) for n in tree[:48]),
                 )
 
-            if r_idx == 1 and not is_game and not bool(session_state.get("_trajectory_attempted")):
+            if r_idx == 1 and not is_game and not is_msg_loop and not bool(session_state.get("_trajectory_attempted")):
                 session_state["_trajectory_attempted"] = True
                 try:
                     from subgoal_chainer import TrajectoryCache

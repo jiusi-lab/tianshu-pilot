@@ -1,4 +1,4 @@
-# Tianshu (`tianshu-pilot` v1.0.0) CLI 与进阶能力参考手册
+# Tianshu (`tianshu-pilot` v1.1.0) CLI 与进阶能力参考手册
 
 > 由精简后的 [`SKILL.md`](../SKILL.md) 按需展开（渐进式披露，避免每次激活技能加载 31 KB 长文）。
 
@@ -70,7 +70,7 @@ python3 <SKILL_DIR>/scripts/workbench.py key-vault status
 
 # 陌生画布/工具栏零点击悬停采词 & 团队零泄漏便携包
 python3 <SKILL_DIR>/scripts/workbench.py --platform auto learn-lexicon --output ./visual_lexicon/app.json --roi "0.0,0.0,1.0,0.18"
-python3 <SKILL_DIR>/scripts/workbench.py portable-pack --output ./dist/tianshu-pilot-v1.0.0-portable.zip
+python3 <SKILL_DIR>/scripts/workbench.py portable-pack --output ./dist/tianshu-pilot-v1.1.0-portable.zip
 ```
 
 ### 端侧语音守护进程与锁屏夜航

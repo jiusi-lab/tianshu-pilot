@@ -227,6 +227,160 @@ class EncodePilToRamCrossPlatformContractTest(unittest.TestCase):
             self.assertEqual(decoded.format, "PNG")
 
 
+class CaptureRoutingTest(unittest.TestCase):
+    def test_cold_tree_budget_preserves_content_and_warm_limit(self):
+        budget = _mac_mod._within_ax_budget
+        self.assertTrue(budget(.26, 9, 60, True))
+        self.assertTrue(budget(.32, 39, 60, True))
+        self.assertFalse(budget(.26, 9, 60, False))
+        self.assertFalse(budget(.35, 48, 60, True))
+        self.assertFalse(budget(.35, 12, 12, True))
+        self.assertFalse(budget(.86, 27, 60, True))
+        self.assertTrue(budget(.92, 2, 60, False))
+        self.assertFalse(budget(1.46, 1, 60, True))
+
+    def _driver(self, engine="", ping=None, version="15.7.2", locked=False):
+        import os
+        from unittest import mock
+        quartz = mock.Mock()
+        quartz.CGSessionCopyCurrentDictionary.return_value = {"CGSSessionScreenIsLocked": locked}
+        quartz.CGPreflightScreenCaptureAccess.return_value = True
+        quartz.CGDisplayCopyDisplayMode.return_value = None
+        for patcher in (
+            mock.patch.dict(os.environ, {"OMNI_MACOS_CAPTURE_ENGINE": engine, "OMNI_SIMULATE_SCREEN_LOCKED": ""}),
+            mock.patch.multiple(_mac_mod, Quartz=quartz, HAS_QUARTZ=True, AppKit=None, HAS_NATIVE_AX=True),
+            mock.patch.object(_mac_mod._platform, "mac_ver", return_value=(version, (), "")),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        driver = _mac_mod.MacOSDriver()
+        driver._realtime_frontmost_pid_and_name = lambda: (999, "Fixture")
+        driver._host_bridge_rpc = mock.Mock(return_value=ping)
+        return driver
+
+    def test_foreground_activation_ignores_larger_windows_with_same_title(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        driver = self._driver()
+        driver.background_mode = False
+        def win(pid, name, title, width):
+            return SimpleNamespace(pid=pid, app_name=name, title=title, bounds=(0, 0, width, 650))
+        driver.list_windows = lambda: [win(12, "Chrome", "微信", 1690), win(13, "企业微信", "微信", 1420),
+                                       win(14, "微信", "微信", 1010)]
+        driver._realtime_frontmost_pid_and_name = lambda: (14, "微信")
+        driver._focus_by_title_bar_click = mock.Mock(return_value=False)
+        with mock.patch.object(_mac_mod, "AX", None), mock.patch.object(_mac_mod.subprocess, "run") as launch, \
+                mock.patch.object(_mac_mod.time, "sleep"):
+            driver.focus_app("WeChat")
+        driver._focus_by_title_bar_click.assert_not_called()
+        launch.assert_not_called()
+
+    def test_healthy_sck_beats_a_stalling_authorized_quartz_call(self):
+        driver = self._driver(ping={"ok": True, "app_scr": True, "sck_available": True})
+        for _ in range(2):
+            self.assertTrue(driver.doctor()["host_bridge_active"])
+            self.assertTrue(driver._use_host_capture_bridge)
+        _mac_mod.Quartz.CGWindowListCreateImage.assert_not_called()
+        driver._host_bridge_rpc.return_value = None
+        self.assertEqual(driver.doctor()["screen_capture_mode"], "quartz_direct")
+
+    def test_first_capture_without_doctor_avoids_deprecated_api(self):
+        from unittest import mock
+        driver = self._driver(ping={"ok": True, "app_scr": True, "sck_available": True})
+        driver.list_windows = lambda: [mock.Mock(is_frontmost=True, window_id="32", bounds=(2, 3, 400, 300))]
+        driver._capture_cgimage_via_host_bridge = mock.Mock(return_value="image")
+        _mac_mod.Quartz.CGImageGetWidth.return_value = 400
+        self.assertEqual(driver._capture_target_cgimage()[0], "image")
+        _mac_mod.Quartz.CGWindowListCreateImage.assert_not_called()
+
+    def test_unavailable_bridge_locked_screen_and_explicit_engine(self):
+        healthy = {"ok": True, "app_scr": True, "sck_available": True}
+        for engine, ping, locked in [
+                ("", None, False), ("", dict(healthy, app_scr=False), False),
+                ("", dict(healthy, sck_available=False), False),
+                ("", healthy, True), ("screencapture", healthy, False), ("quartz", healthy, False)]:
+            with self.subTest(engine=engine, ping=ping, locked=locked):
+                driver = self._driver(engine, ping, locked=locked)
+                doc = driver.doctor()
+                self.assertFalse(doc["host_bridge_active"])
+                if engine == "screencapture":
+                    self.assertEqual(doc["screen_capture_mode"], "screencapture_cli_fallback")
+                if locked or engine:
+                    driver._host_bridge_rpc.assert_not_called()
+
+
+    def test_bridge_loss_falls_back_only_with_local_permission_for_same_window(self):
+        from unittest import mock
+        for permitted in (True, False):
+            with self.subTest(permitted=permitted):
+                driver = self._driver(ping={"ok": True, "app_scr": True, "sck_available": True})
+                driver.background_mode = False
+                _mac_mod.Quartz.CGPreflightScreenCaptureAccess.return_value = permitted
+                self.assertTrue(driver.doctor()["host_bridge_active"])
+                driver._host_bridge_rpc.return_value = None
+                driver.list_windows = lambda: [mock.Mock(is_frontmost=True, window_id="32", bounds=(2, 3, 400, 300))]
+                driver._capture_cgimage_via_screencapture_cli = mock.Mock(return_value="recovered")
+                _mac_mod.Quartz.CGImageGetWidth.return_value = 400
+                if permitted:
+                    self.assertEqual(driver._capture_target_cgimage()[0], "recovered")
+                    driver._capture_cgimage_via_screencapture_cli.assert_called_once_with(
+                        window_id=32, bounds=(2, 3, 400, 300), mode="window")
+                else:
+                    with self.assertRaises(RuntimeError):
+                        driver._capture_target_cgimage()
+                    driver._capture_cgimage_via_screencapture_cli.assert_not_called()
+                _mac_mod.Quartz.CGWindowListCreateImage.assert_not_called()
+
+
+    def test_chat_capture_does_not_match_other_application_titles(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        driver = self._driver(ping={"ok": True, "app_scr": True, "sck_available": True})
+        def window(pid, owner, title):
+            return SimpleNamespace(pid=pid, app_name=owner, title=title, window_id=str(pid),
+                                   bounds=(0, 0, 780, 540), is_frontmost=False)
+        windows = [window(7, "Browser", "微信"), window(8, "企业微信", "会话"), window(9, "微信", "群聊")]
+        driver.list_windows = lambda: windows
+        driver._capture_cgimage_via_host_bridge = mock.Mock(return_value="image")
+        _mac_mod.Quartz.CGImageGetWidth.return_value = 780
+        self.assertEqual(driver._resolve_target_pid("WeChat"), 9)
+        self.assertEqual(driver._resolve_target_pid("企业微信"), 8)
+        self.assertEqual(driver._capture_target_cgimage("WeChat")[5].pid, 9)
+        self.assertEqual(driver._capture_target_cgimage("企业微信")[5].pid, 8)
+        self.assertEqual(driver._capture_target_cgimage("WeChat")[-1], windows)
+        windows.pop()
+        self.assertEqual(driver._resolve_target_pid("WeChat"), 0)
+        with self.assertRaisesRegex(RuntimeError, "ENV_TARGET_WINDOW_NOT_FOUND"):
+            driver._capture_target_cgimage("WeChat")
+
+
+class PopoverOCRTest(unittest.TestCase):
+    def test_search_popover_uses_composited_pixels_and_roi_coordinates(self):
+        """Run the macOS popup PNG conversion on every host, including Linux CI."""
+        from unittest.mock import Mock, patch
+
+        driver = _mac_mod.MacOSDriver()
+        driver._capture_target_cgimage = Mock(return_value=(object(), -20, 60, 100, 80, object(), 0))
+        driver._has_front_same_pid_popovers = Mock(return_value=True)
+        driver._composite_same_pid_popovers = lambda img, win: Image.new("RGBA", img.size, "red")
+        quartz, vision, foundation = Mock(), Mock(), Mock()
+        quartz.CGImageGetWidth.return_value = 200
+        quartz.CGImageGetHeight.return_value = 160
+        quartz.CGImageGetBytesPerRow.return_value = 800
+        quartz.CGDataProviderCopyData.return_value = bytes(800 * 160)
+        handler = vision.VNImageRequestHandler.alloc.return_value.initWithData_options_.return_value
+        handler.performRequests_error_.return_value = (True, None)
+        vision.VNRecognizeTextRequest.alloc.return_value.init.return_value.results.return_value = []
+        with patch.multiple(_mac_mod, HAS_VISION_OCR=True, Quartz=quartz, Vision=vision, Foundation=foundation):
+            result = driver._get_vision_observations("WeChat", roi_norm=(0, 0.25, 0.5, 0.75))
+        self.assertEqual(result[2:], (-20, 80, 50, 40))
+        png, size = foundation.NSData.dataWithBytes_length_.call_args.args
+        self.assertEqual(len(png), size)
+        with Image.open(io.BytesIO(png)) as img:
+            self.assertEqual(img.size, (100, 80))
+            self.assertEqual(img.getpixel((0, 0)), (255, 0, 0))
+
+
 @unittest.skipUnless(QUARTZ_AVAILABLE, "requires macOS Quartz")
 class MacOSLiveCaptureTest(unittest.TestCase):
     """Runs only on a Mac with a working ScreenCaptureKit proxy; skips on stalls / missing grants."""
@@ -240,15 +394,21 @@ class MacOSLiveCaptureTest(unittest.TestCase):
 
         drv = MacOSDriver(background_mode=True, background_target_app="Finder")
         doc = drv.doctor()
-        if not doc.get("screen_recording"):
+        if not doc["screen_recording_authorized"]:
             self.skipTest("macOS Screen Recording permission not granted on this host")
         t_pid = drv._resolve_target_pid("Finder")
         if t_pid <= 0 or not any(w.pid == t_pid for w in drv.list_windows()):
             self.skipTest("no visible Finder window on this host")
-        # Runtime 200 ms stall probe: a deadlocked ScreenCaptureKit proxy must SKIP, never fail.
-        finished, frame, _ = _call_with_timeout(lambda: drv.capture_frame(max_long_edge=320), 0.2)
-        if not finished:
+        # The 200 ms deadlock probe applies only to the deprecated direct call.
+        # A bridge request has a bounded RPC timeout. Exercise its real payload
+        # contract and fail on timeout rather than silently skipping the test.
+        native_rpc = doc.get("host_bridge_active", False)
+        finished, frame, err = _call_with_timeout(lambda: drv.capture_frame(max_long_edge=320), 5.0 if native_rpc else 0.2)
+        if not finished and not native_rpc:
             self.skipTest("CGWindowListCreateImage stalled on this host")
+        self.assertTrue(finished, "ScreenCaptureKit host bridge exceeded 5s")
+        if err:
+            raise err
         self.assertIsNotNone(frame)
         self.assertEqual(frame.mime_type, "image/jpeg")
         self.assertLessEqual(max(frame.frame_w, frame.frame_h), 320)
@@ -256,9 +416,12 @@ class MacOSLiveCaptureTest(unittest.TestCase):
             self.assertEqual(decoded.size, (frame.frame_w, frame.frame_h))
 
         # One warm call, then a second frame must stay within the same contract (no regressions).
-        finished2, frame2, _ = _call_with_timeout(lambda: drv.capture_frame(max_long_edge=896), 5.0)
-        if not finished2:
+        finished2, frame2, err = _call_with_timeout(lambda: drv.capture_frame(max_long_edge=896), 5.0)
+        if not finished2 and not native_rpc:
             self.skipTest("CGWindowListCreateImage stalled on this host")
+        self.assertTrue(finished2, "Warm ScreenCaptureKit capture exceeded 5s")
+        if err:
+            raise err
         self.assertEqual(max(frame2.frame_w, frame2.frame_h), 896)
         with Image.open(io.BytesIO(frame2.image_bytes)) as decoded:
             self.assertEqual(decoded.size, (frame2.frame_w, frame2.frame_h))
@@ -295,7 +458,7 @@ class MacOSLiveUITreeTest(unittest.TestCase):
         from drivers.macos_driver import MacOSDriver
 
         drv = MacOSDriver(background_mode=True, background_target_app=app)
-        if not drv.doctor().get("accessibility"):
+        if not drv.doctor()["accessibility_authorized"]:
             self.skipTest("macOS Accessibility permission not granted on this host")
         t_pid = drv._resolve_target_pid(app)
         if t_pid <= 0:
@@ -338,7 +501,7 @@ class MacOSLiveUITreeTest(unittest.TestCase):
 
         drv = MacOSDriver(background_mode=True, background_target_app="Finder")
         doc = drv.doctor()
-        if not doc.get("accessibility"):
+        if not doc["accessibility_authorized"]:
             self.skipTest("macOS Accessibility permission not granted on this host")
         t_pid = drv._resolve_target_pid("Finder")
         if t_pid <= 0 or not any(w.pid == t_pid for w in drv.list_windows()):

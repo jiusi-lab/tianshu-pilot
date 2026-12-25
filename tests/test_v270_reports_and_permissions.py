@@ -281,11 +281,13 @@ class TestV271VoiceDoctorAndToolbar(unittest.TestCase):
         self.assertIn('id="browserPopover"', ui_html)
         self.assertIn('browserEngine: "web"', ui_html)
         self.assertIn('cfg.browser_engine || "web"', ui_html)
-        # v2.8.2: Compact Dynamic-Island pill live voice caption & inline run button
-        self.assertIn('id="compactVoiceStrip"', ui_html)
-        self.assertIn('id="cVoiceRunBtn"', ui_html)
-        self.assertIn('updateCompactVoiceCaption(txt, "hearing")', ui_html)
-        self.assertIn('updateCompactVoiceCaption(txt, "final")', ui_html)
+        # One console window. The independent desktop orb replaces the mini panel.
+        for old in ('id="collapseBtn"', 'id="compactVoiceStrip"', 'id="cVoiceRunBtn"',
+                    "setCompact(", "STATE.compact", "updateCompactVoiceCaption"):
+            self.assertNotIn(old, ui_html)
+        for current in ('id="hideBtn"', 'id="btnInlineDictate"', 'id="chipVoice"',
+                        "commitOwnerDictationText(", 'postNative("hide")'):
+            self.assertIn(current, ui_html)
         # v2.9.0: BYOKB optional local KB input + pure-skill zero-app bootstrap
         self.assertIn('id="cfgKbDir"', ui_html)
         self.assertTrue((repo_root / "scripts" / "setup_skill.sh").is_file())

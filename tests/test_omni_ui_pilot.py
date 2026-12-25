@@ -2131,6 +2131,7 @@ class TestOmniUiPilot(unittest.TestCase):
         import json as _json
         import threading as _th
         import time as _time
+        from concurrent.futures import ThreadPoolExecutor
         from unittest.mock import patch
         from omni_daemon import OmniWarmDaemon, query_daemon
 
@@ -2156,7 +2157,7 @@ class TestOmniUiPilot(unittest.TestCase):
                 return _FakeModelsResp()
             raise AssertionError("Should not invoke /chat/completions when /models reports unloaded lazy_load!")
 
-        with patch("urllib.request.urlopen", side_effect=_fake_urlopen):
+        with patch("stream_copilot._urlopen_lan_safe", side_effect=_fake_urlopen):
             res_lazy = d_local.handle_request({
                 "op": "test-model",
                 "endpoint": "http://127.0.0.1:19999/v1/chat/completions",
@@ -2173,41 +2174,54 @@ class TestOmniUiPilot(unittest.TestCase):
             srv = OmniWarmDaemon(socket_path=sock_p, pid_path=pid_p, idle_timeout_sec=10.0)
             t_srv = _th.Thread(target=srv.serve_forever, daemon=True)
             t_srv.start()
-            for _ in range(40):
-                if sock_p.exists():
+            # bind() creates the socket file before listen() can accept a client.
+            deadline = _time.monotonic() + 3.0
+            while True:
+                try:
+                    ready = query_daemon({"op": "ping"}, socket_path=sock_p, timeout_sec=1.0)
                     break
-                _time.sleep(0.02)
-            self.assertTrue(sock_p.exists())
+                except (FileNotFoundError, ConnectionRefusedError):
+                    if _time.monotonic() >= deadline or not t_srv.is_alive():
+                        raise
+                    _time.sleep(0.01)
+            self.assertTrue(ready.get("ok"), ready)
+
+            probe_started = _th.Event()
+            release_probe = _th.Event()
 
             def _slow_urlopen(req, timeout=10):
                 if req.full_url.endswith("/chat/completions"):
-                    _time.sleep(0.55)
+                    probe_started.set()
+                    if not release_probe.wait(3):
+                        raise TimeoutError("test did not release the blocked model probe")
                     return _FakeModelsResp()
                 raise RuntimeError("no /models")
 
-            slow_out = {}
-            with patch("urllib.request.urlopen", side_effect=_slow_urlopen):
-                def _run_slow():
-                    slow_out["res"] = query_daemon(
-                        {"op": "test-model", "endpoint": "http://127.0.0.1:19999/v1/chat/completions", "model": "demo"},
-                        socket_path=sock_p,
-                        timeout_sec=5.0,
-                    )
-                t_slow = _th.Thread(target=_run_slow)
-                t_slow.start()
-                _time.sleep(0.08)
-                t_p0 = _time.perf_counter()
-                pong = query_daemon({"op": "ping"}, socket_path=sock_p, timeout_sec=1.0)
-                ping_ms = (_time.perf_counter() - t_p0) * 1000.0
-                self.assertTrue(pong.get("ok"))
-                self.assertLess(ping_ms, 250.0, f"ping must not block behind slow test-model, got {ping_ms:.1f}ms")
-                t_slow.join(timeout=3.0)
-                self.assertTrue(slow_out.get("res", {}).get("ok"))
+            with patch("stream_copilot._urlopen_lan_safe", side_effect=_slow_urlopen), ThreadPoolExecutor(1) as pool:
+                slow = pool.submit(
+                    query_daemon,
+                    {"op": "test-model", "endpoint": "http://127.0.0.1:19999/v1/chat/completions", "model": "demo"},
+                    socket_path=sock_p,
+                    timeout_sec=5.0,
+                )
+                try:
+                    if not probe_started.wait(2):
+                        self.fail(f"model probe did not start: {slow.result(timeout=1.0)}")
+                    t_p0 = _time.perf_counter()
+                    pong = query_daemon({"op": "ping"}, socket_path=sock_p, timeout_sec=1.0)
+                    ping_ms = (_time.perf_counter() - t_p0) * 1000.0
+                    self.assertTrue(pong.get("ok"))
+                    self.assertLess(ping_ms, 250.0, f"ping must not block behind slow test-model, got {ping_ms:.1f}ms")
+                finally:
+                    release_probe.set()
+                reply = slow.result(timeout=3.0)
+                self.assertTrue(reply.get("ok"), reply)
 
             # 3) Simulate another daemon taking over pid_p -> exiting srv must NOT delete sock_p
             pid_p.write_text("999999", encoding="utf-8")
             query_daemon({"op": "shutdown"}, socket_path=sock_p, timeout_sec=2.0)
             t_srv.join(timeout=3.0)
+            self.assertFalse(t_srv.is_alive(), "test daemon failed to shut down")
             self.assertTrue(sock_p.exists(), "Superseded daemon must NOT delete a newer owner's socket file!")
 
     def test_41_voice_expanded_wake_words_and_live_file_wiring(self) -> None:

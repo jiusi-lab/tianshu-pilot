@@ -28,23 +28,29 @@ if [[ -z "$PY_SYS" ]]; then
   exit 1
 fi
 
-if [[ ! -x "${VENV_DIR}/bin/python3" ]]; then
-  "${PY_SYS}" -m venv "${VENV_DIR}"
-fi
-
-VENV_PY="${VENV_DIR}/bin/python3"
-if ! "${VENV_PY}" -c "import PIL" >/dev/null 2>&1 || { [[ "$(uname -s)" == "Darwin" ]] && ! "${VENV_PY}" -c "import Quartz, ApplicationServices, Vision" >/dev/null 2>&1; }; then
-  "${VENV_PY}" -m pip install --disable-pip-version-check -q -r "${SKILL_DIR}/requirements.txt"
-fi
-
-if [[ "${WITH_WEB}" == "1" ]]; then
-  if ! "${VENV_PY}" -c "import playwright" >/dev/null 2>&1; then
-    "${VENV_PY}" -m pip install --disable-pip-version-check -q "playwright>=1.45.0"
+ensure_runtime() {
+  local directory="$1" py="$1/bin/python3"
+  if [[ ! -x "${py}" ]]; then
+    "${PY_SYS}" -m venv "${directory}"
   fi
+  if ! "${py}" -c "import PIL" >/dev/null 2>&1 || { [[ "$(uname -s)" == "Darwin" ]] && ! "${py}" -c "import Quartz, ApplicationServices, Vision" >/dev/null 2>&1; }; then
+    "${py}" -m pip install --require-virtualenv --disable-pip-version-check -q -r "${SKILL_DIR}/requirements.txt"
+  fi
+  if [[ "${WITH_WEB}" == "1" ]] && ! "${py}" -c "import playwright" >/dev/null 2>&1; then
+    "${py}" -m pip install --require-virtualenv --disable-pip-version-check -q "playwright>=1.45.0"
+  fi
+}
+
+ensure_runtime "${VENV_DIR}"
+VENV_PY="${VENV_DIR}/bin/python3"
+if [[ "${WITH_WEB}" == "1" ]]; then
   "${VENV_PY}" -m playwright install chromium
 fi
 
 if [[ "${WITH_APP}" == "1" && "$(uname -s)" == "Darwin" ]]; then
+  # The packaged app cannot locate the checkout's .venv once copied to /Applications.
+  # Keep the desktop interpreter usable even if the extracted archive is moved.
+  ensure_runtime "${HOME}/.local/share/omni-ui-pilot/venv"
   bash "${SKILL_DIR}/scripts/build_macos_app.sh"
 fi
 

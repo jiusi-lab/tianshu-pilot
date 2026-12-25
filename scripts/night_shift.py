@@ -37,11 +37,14 @@ import sys
 import threading
 import time
 import urllib.request
+import uuid
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlsplit
 
 _CAFFEINATE_LOCK = threading.Lock()
+_DEFERRED_EDIT_LOCK = threading.Lock()
+_REPLAYING_QUEUES = set()
 _CAFFEINATE_REFCOUNT = 0
 _CAFFEINATE_PROC: Optional[subprocess.Popen] = None
 
@@ -570,8 +573,7 @@ def enqueue_deferred_unlock_task(
     extra_req: Optional[Dict[str, Any]] = None,
     queue_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    items = list_deferred_unlock_tasks(queue_path)
-    did = f"def-{int(time.time() * 1000) % 10000000}"
+    did = f"def-{uuid.uuid4().hex}"
     safe_extra = {}
     if isinstance(extra_req, dict):
         for k in ("permission_mode", "background_mode", "atomic_restore", "max_rounds"):
@@ -587,19 +589,28 @@ def enqueue_deferred_unlock_task(
         "queued_at": round(time.time(), 2),
         "queued_time_str": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
-    items.append(rec)
-    _save_deferred_list(items, queue_path)
+    with _DEFERRED_EDIT_LOCK:
+        items = list_deferred_unlock_tasks(queue_path)
+        items.append(rec)
+        _save_deferred_list(items, queue_path)
     return rec
 
 
-def clear_deferred_unlock_tasks(deferred_id: str = "", queue_path: Optional[Path] = None) -> Dict[str, Any]:
-    items = list_deferred_unlock_tasks(queue_path)
-    if not deferred_id or deferred_id.lower() == "all":
-        _save_deferred_list([], queue_path)
-        return {"ok": True, "removed": len(items), "remaining": 0}
-    kept = [x for x in items if x.get("deferred_id") != deferred_id]
-    _save_deferred_list(kept, queue_path)
-    return {"ok": True, "removed": len(items) - len(kept), "remaining": len(kept)}
+def clear_deferred_unlock_tasks(
+    deferred_id: str = "", queue_path: Optional[Path] = None, *, expected_ids: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    with _DEFERRED_EDIT_LOCK:
+        if _deferred_queue_path(queue_path).resolve() in _REPLAYING_QUEUES:
+            return {"ok": False, "error": "replay_active", "removed": 0}
+        items = list_deferred_unlock_tasks(queue_path)
+        if expected_ids is not None:
+            ids = [x.get("deferred_id") for x in items]
+            if not ids or not all(ids) or ids != expected_ids:
+                return {"ok": False, "error": "queue_changed", "removed": 0, "remaining": len(items)}
+        clear_all = not deferred_id or deferred_id.lower() == "all"
+        kept = [] if clear_all else [x for x in items if x.get("deferred_id") != deferred_id]
+        _save_deferred_list(kept, queue_path)
+        return {"ok": True, "removed": len(items) - len(kept), "remaining": len(kept)}
 
 
 def replay_deferred_unlock_tasks(
@@ -608,28 +619,37 @@ def replay_deferred_unlock_tasks(
 ) -> Dict[str, Any]:
     if is_macos_screen_locked():
         return {"ok": False, "error": "screen_still_locked", "replayed": 0}
-    items = list_deferred_unlock_tasks(queue_path)
-    if not items:
-        return {"ok": True, "replayed": 0, "results": []}
+    path = _deferred_queue_path(queue_path).resolve()
+    with _DEFERRED_EDIT_LOCK:
+        if path in _REPLAYING_QUEUES:
+            return {"ok": False, "error": "replay_active", "replayed": 0}
+        items = list_deferred_unlock_tasks(path)
+        if not items:
+            return {"ok": True, "replayed": 0, "results": []}
+        _REPLAYING_QUEUES.add(path)
+    # Dispatch can take minutes and can itself enqueue work. Never hold the edit
+    # lock across a task, or replace the queue with an obsolete snapshot.
     results: List[Dict[str, Any]] = []
-    still_locked_items: List[Dict[str, Any]] = []
-    for it in items:
-        res = dict(dispatch_fn(it) or {})
-        if res.get("deferred_until_unlock"):
-            still_locked_items.append(it)
-        results.append({
-            "deferred_id": it.get("deferred_id"),
-            "goal": it.get("goal"),
-            "status": res.get("status"),
-            "verdict_reason": res.get("verdict_reason", ""),
-        })
-    _save_deferred_list(still_locked_items, queue_path)
-    return {
-        "ok": True,
-        "replayed": len(results),
-        "remaining": len(still_locked_items),
-        "results": results,
-    }
+    try:
+        for it in items:
+            res = dict(dispatch_fn(it) or {})
+            if not res.get("deferred_until_unlock"):
+                with _DEFERRED_EDIT_LOCK:
+                    current = list_deferred_unlock_tasks(path)
+                    if it in current:
+                        current.remove(it)
+                        _save_deferred_list(current, path)
+            results.append({
+                "deferred_id": it.get("deferred_id"),
+                "goal": it.get("goal"),
+                "status": res.get("status"),
+                "verdict_reason": res.get("verdict_reason", ""),
+            })
+        return {"ok": True, "replayed": len(results),
+                "remaining": len(list_deferred_unlock_tasks(path)), "results": results}
+    finally:
+        with _DEFERRED_EDIT_LOCK:
+            _REPLAYING_QUEUES.discard(path)
 
 
 def _remote_targets_path(config_path: Optional[Path] = None) -> Path:

@@ -14,6 +14,7 @@ Key properties for 8GB M2 Mac:
 from __future__ import annotations
 
 import base64
+import io
 import json
 import math
 import os
@@ -112,8 +113,9 @@ def expand_macos_app_aliases(app_name: Optional[str]) -> Tuple[str, ...]:
     if not raw:
         return ()
     out = [raw]
+    exact = next((grp for grp in _MACOS_APP_SYNONYM_GROUPS if raw in grp), None)
     for grp in _MACOS_APP_SYNONYM_GROUPS:
-        if raw in grp or any(g in raw for g in grp):
+        if grp == exact or (exact is None and any(g in raw for g in grp)):
             for item in grp:
                 if item not in out:
                     out.append(item)
@@ -145,6 +147,14 @@ def classify_empty_capture_error(screen_recording_granted: bool, screen_locked: 
         "ENV_SCREEN_RECORDING_DENIED: CGWindowListCreateImage returned an empty image and the screen "
         "recording grant is missing. Grant 系统设置 → 隐私与安全性 → 屏幕录制 to the host app, then retry."
     )
+
+
+def _within_ax_budget(elapsed: float, count: int, limit: int, cold: bool) -> bool:
+    if elapsed <= .22:
+        return True
+    if count < 8:
+        return elapsed < 1.45
+    return cold and elapsed < .85 and count < min(limit, 48)
 
 
 class MacOSDriver:
@@ -180,13 +190,14 @@ class MacOSDriver:
         self._ocr_cache_map: Dict[Tuple[Any, ...], Tuple[float, Tuple[List[Any], Any, float, float, float, float]]] = {}
         self._ax_element_cache: Dict[str, Any] = {}
         self._use_host_capture_bridge: bool = False
+        self._capture_route_checked = False
         self._use_screencapture_cli_fallback: bool = (
             os.environ.get("OMNI_MACOS_CAPTURE_ENGINE", "").strip().lower() == "screencapture"
         )
         self._screen_capture_mode: str = (
             "screencapture_cli_fallback" if self._use_screencapture_cli_fallback else "quartz_direct"
         )
-        # macOS Sequoia 15: ensure WindowServer NSApplication bootstrap (Prohibited = no Dock icon) so CGWindowListCreateImage never stalls 30s
+        # Bootstrap the WindowServer connection without a Dock icon.
         if AppKit is not None and threading.current_thread() is threading.main_thread():
             try:
                 ns_app = AppKit.NSApplication.sharedApplication()
@@ -248,6 +259,28 @@ class MacOSDriver:
                 s.close()
             except Exception:
                 pass
+
+    def _select_host_bridge(self, direct_allowed: bool) -> bool:
+        """Prefer the authorized host on modern macOS even when preflight says yes.
+
+        Preflight describes permission only. The deprecated Quartz XPC call can
+        still block for 30 seconds on the first frame. Never probe on every ROI.
+        """
+        self._capture_route_checked = True
+        engine = os.environ.get("OMNI_MACOS_CAPTURE_ENGINE", "").strip().lower()
+        major = _platform.mac_ver()[0].split(".")[0]
+        modern = major.isdigit() and int(major) >= 15
+        self._use_host_capture_bridge = False
+        if direct_allowed and (engine in ("quartz", "quartz_direct", "screencapture")
+                               or not (modern or os.environ.get("OMNI_HOST_CAPTURE_SOCK"))):
+            return False
+        ping = self._host_bridge_rpc({"op": "ping"}, timeout=0.45 if direct_allowed else 1.5)
+        self._use_host_capture_bridge = bool(
+            ping and ping.get("ok") and ping.get("app_scr") and ping.get("sck_available", True)
+        )
+        if self._use_host_capture_bridge:
+            self._screen_capture_mode = "host_app_sck_bridge"
+        return self._use_host_capture_bridge
 
     def _png_bytes_to_cgimage(self, png_bytes: bytes) -> Any:
         if not HAS_QUARTZ or Quartz is None or not png_bytes:
@@ -425,7 +458,6 @@ class MacOSDriver:
         screen_locked = False
         scale_factor = 1.0
         capture_mode = "denied"
-        host_bridge_ping: Optional[Dict[str, Any]] = None
         if HAS_QUARTZ:
             sess = Quartz.CGSessionCopyCurrentDictionary() or {}
             screen_locked = bool(sess.get("CGSSessionScreenIsLocked", False))
@@ -463,23 +495,15 @@ class MacOSDriver:
                     screen_ok = True
                     capture_mode = "quartz_direct"
 
-            # macOS 14-26.5 Tahoe child-Python TCC split fix:
-            # When child python3 fails CGPreflightScreenCaptureAccess(), seamlessly bridge ScreenCaptureKit
-            # frames via OmniPilot.app (which holds native App-bundle ScreenCapture TCC = 1).
-            if not screen_ok and not screen_locked:
-                host_bridge_ping = self._host_bridge_rpc({"op": "ping"}, timeout=1.5)
-                if host_bridge_ping and host_bridge_ping.get("ok") and host_bridge_ping.get("app_scr"):
+            if not screen_locked:
+                if self._select_host_bridge(screen_ok):
                     screen_ok = True
-                    self._use_host_capture_bridge = True
                     capture_mode = "host_app_sck_bridge"
-                elif self._probe_real_quartz_capture():
+                elif not screen_ok and self._probe_real_quartz_capture():
                     screen_ok = True
-                    self._use_host_capture_bridge = False
                     capture_mode = "quartz_real_probe"
-                else:
-                    self._use_host_capture_bridge = False
-            elif screen_ok:
-                self._use_host_capture_bridge = False
+                elif screen_ok and self._use_screencapture_cli_fallback:
+                    capture_mode = "screencapture_cli_fallback"
             self._screen_capture_mode = capture_mode
 
         reason = "ok"
@@ -834,11 +858,16 @@ class MacOSDriver:
             if len(owners) != 1:
                 raise RuntimeError('ERR_BG_FOCUS_NOT_ACQUIRED: ambiguous or missing owner')
             return owners.pop()
-        # Fast-path 1: direct Quartz CGWindowOwnerName match (always real-time even without NSRunLoop!)
+        # Prefer an exact owner over a helper process or an unrelated title.
+        # In particular, 企业微信 is a different application from 微信.
+        exact_chat = "wechat" in aliases or "wecom" in aliases
         for w in visible_wins:
-            own_l = (w.app_name or "").lower()
-            if any(al == own_l or al in own_l for al in aliases):
+            if (w.app_name or "").lower() in aliases:
                 return w.pid
+        if not exact_chat:
+            for w in visible_wins:
+                if any(al in (w.app_name or "").lower() for al in aliases):
+                    return w.pid
         if HAS_NATIVE_AX and AppKit is not None:
             # Pump the run loop only before the NSWorkspace fallback: it is a fixed ~5 ms sleep and the
             # Quartz CGWindowList fast path above is real-time without it.
@@ -860,7 +889,7 @@ class MacOSDriver:
                 loc_l, exe_l, bnd_l = loc_nm.lower(), exe_nm.lower(), bnd_id.lower()
                 if any(al in (loc_l, exe_l, bnd_l) for al in aliases):
                     (regular_exact if is_reg else other_hits).append(pid)
-                elif any(al in f"{loc_l} {exe_l} {bnd_l}" for al in aliases):
+                elif not exact_chat and any(al in f"{loc_l} {exe_l} {bnd_l}" for al in aliases):
                     (regular_sub if is_reg else other_hits).append(pid)
             for bucket in (regular_exact, regular_sub, other_hits):
                 for pid in bucket:
@@ -869,6 +898,8 @@ class MacOSDriver:
             for bucket in (regular_exact, regular_sub, other_hits):
                 if bucket:
                     return bucket[0]
+        if exact_chat:
+            return 0
         for w in visible_wins:
             if any(al in w.app_name.lower() or al in w.title.lower() for al in aliases):
                 return w.pid
@@ -882,6 +913,9 @@ class MacOSDriver:
             raise RuntimeError(
                 "ENV_MACOS_SCREEN_LOCKED: macOS screen is locked (Quartz returns blank frames while locked); unlock screen to run desktop GUI"
             )
+        if not self._capture_route_checked and not self._use_host_capture_bridge:
+            preflight = getattr(Quartz, "CGPreflightScreenCaptureAccess", None)
+            self._select_host_bridge(not callable(preflight) or bool(preflight()))
         wins = self.list_windows()
         target_win: Optional[WindowMeta] = None
         eff_app = (app_name or self.background_target_app or "").strip() or None
@@ -890,27 +924,30 @@ class MacOSDriver:
             aliases = expand_macos_app_aliases(eff_app)
             if self.strict_background:
                 target_win = self._check_bound_window(wins, t_pid)
+            candidates = [w for w in wins if w.pid == t_pid] if t_pid > 0 else wins
+            if "wechat" in aliases or "wecom" in aliases:
+                candidates = [w for w in candidates if w.app_name.lower() in aliases]
             # 1) Prefer exact main-window title match first (e.g. '微信' / 'WeChat' main window over detached '微信 (窗口)' sub-window!)
-            for w in (() if target_win else wins):
+            for w in (() if target_win else candidates):
                 t_clean = (w.title or "").strip().lower()
                 if t_clean and t_clean in aliases:
                     target_win = w
                     break
             # 2) Next prefer title substring match (excluding detached '(窗口)' sub-windows when main window exists)
             if target_win is None:
-                for w in wins:
+                for w in candidates:
                     t_low = (w.title or "").lower()
                     if any(al in t_low for al in aliases) and "(窗口)" not in t_low:
                         target_win = w
                         break
             if target_win is None:
-                for w in wins:
+                for w in candidates:
                     if any(al in (w.title or "").lower() for al in aliases):
                         target_win = w
                         break
             if target_win is None:
                 # Pick the largest primary layer-0 window of target_pid so a small 280x320 search popover never hijacks target_win!
-                pid_cands = [w for w in wins if (t_pid > 0 and w.pid == t_pid) or any(al in w.app_name.lower() for al in aliases)]
+                pid_cands = [w for w in candidates if t_pid > 0 or w.app_name.lower() in aliases]
                 if pid_cands:
                     target_win = max(pid_cands, key=lambda w: w.bounds[2] * w.bounds[3])
             if target_win is None:
@@ -946,13 +983,18 @@ class MacOSDriver:
                     bounds=(lx, ly, lw, lh),
                     mode="window",
                 )
-            if (cg_img is None or Quartz.CGImageGetWidth(cg_img) == 0) and not self._use_host_capture_bridge:
+            # A healthy ping cannot guarantee the next frame. Only use the
+            # signed window-specific fallback with local recording permission.
+            preflight = getattr(Quartz, "CGPreflightScreenCaptureAccess", None)
+            if ((cg_img is None or Quartz.CGImageGetWidth(cg_img) == 0)
+                    and (not self._use_host_capture_bridge or (callable(preflight) and preflight()))):
                 cg_img = self._capture_cgimage_via_screencapture_cli(
                     window_id=int(target_win.window_id),
                     bounds=(lx, ly, lw, lh),
                     mode="window",
                 )
-            if (cg_img is None or Quartz.CGImageGetWidth(cg_img) == 0) and not self.background_mode:
+            if ((cg_img is None or Quartz.CGImageGetWidth(cg_img) == 0)
+                    and not self.background_mode and not eff_app and not self._use_host_capture_bridge):
                 if self._use_screencapture_cli_fallback and not self._use_host_capture_bridge:
                     cg_img = self._capture_cgimage_via_screencapture_cli(
                         window_id=0,
@@ -1731,14 +1773,11 @@ class MacOSDriver:
             if not seed_roots:
                 seed_roots = [root]
 
-            # Adaptive time budget: a healthy tree finishes well under 220 ms. Only a genuinely sparse
-            # or cold-waking WKWebView/Electron app (< 8 nodes discovered yet) may stretch to 1.45 s
-            # so a single ~0.9 s initial IPC wake-up never aborts with 0 nodes right before child nodes dequeue.
-            _SOFT_BUDGET_S = 0.22
-            _HARD_BUDGET_S = 1.45
-            _MIN_NODES_BEFORE_STRETCH = 8
+            # A cold AX service may return toolbar buttons before it has even
+            # reached the content pane. Allow the first traversal of each PID
+            # extra time, but stop the extension as soon as enough nodes arrive.
+            cold = getattr(self, "_last_ax_tree_pid", None) != target_pid
             t_start = time.perf_counter()
-            t_deadline = t_start + _SOFT_BUDGET_S
             queue = _deque((el, 0) for el in seed_roots)
             visited_count = 0
             max_visits = max(480, max_nodes * 10)
@@ -1746,11 +1785,8 @@ class MacOSDriver:
             _cf_equal_fn = getattr(_CF, "CFEqual", None) if _CF is not None else None
 
             while queue and len(nodes) < max_nodes and visited_count < max_visits:
-                if time.perf_counter() > t_deadline:
-                    if len(nodes) < _MIN_NODES_BEFORE_STRETCH and t_deadline < t_start + _HARD_BUDGET_S:
-                        t_deadline = t_start + _HARD_BUDGET_S
-                    else:
-                        break
+                if not _within_ax_budget(time.perf_counter() - t_start, len(nodes), max_nodes, cold):
+                    break
                 el, depth = queue.popleft()
                 if el is None or depth > 24:
                     continue
@@ -1856,6 +1892,8 @@ class MacOSDriver:
                     for child in list(children)[:90]:
                         queue.append((child, depth + 1))
 
+            if nodes:
+                self._last_ax_tree_pid = target_pid
             self.last_tree_meta = {
                 "truncated": bool(len(nodes) >= max_nodes or visited_count >= max_visits or bool(queue)),
                 "visited_count": visited_count,
@@ -1980,22 +2018,27 @@ class MacOSDriver:
             return
         target_win: Optional[WindowMeta] = None
         aliases = expand_macos_app_aliases(app_name)
-        if aliases:
-            # Several processes expose tiny menu-bar/tooltip strips (WeChat owns a
-            # 64x42 status item next to its 1444x953 main window); always pick the
-            # largest real window so the focus point lands on actual content.
-            candidates = []
+        def matches_window(w: WindowMeta) -> bool:
+            owner = (w.app_name or "").lower()
+            if "wechat" in aliases or "wecom" in aliases:
+                return owner in aliases
+            return any(al in (w.title or "").lower() or al in owner for al in aliases)
+
+        def main_window() -> Optional[WindowMeta]:
+            matches = []
             for w in self.list_windows():
-                if any(al in w.title.lower() or al in w.app_name.lower() for al in aliases):
-                    try:
-                        area = float(w.bounds[2]) * float(w.bounds[3])
-                    except Exception:
-                        area = 0.0
-                    if area >= 200.0 * 150.0:
-                        candidates.append((area, w))
-            if candidates:
-                candidates.sort(key=lambda item: item[0], reverse=True)
-                target_win = candidates[0][1]
+                if not matches_window(w):
+                    continue
+                try:
+                    area = float(w.bounds[2]) * float(w.bounds[3])
+                except (TypeError, ValueError, IndexError):
+                    continue
+                if area >= 200 * 150:
+                    matches.append((area, w))
+            return max(matches, key=lambda pair: pair[0])[1] if matches else None
+
+        if aliases:
+            target_win = main_window()
         t_pid = target_win.pid if target_win else self._resolve_target_pid(app_name)
         if target_win is None and aliases:
             # Qt apps closed to the tray (or localized Chinese app names like '系统设置' / '页问浏览器')
@@ -2017,18 +2060,7 @@ class MacOSDriver:
             open_target = _open_alias_map.get((app_name or "").strip().lower(), app_name)
             subprocess.run(["open", "-a", open_target], capture_output=True, timeout=4, check=False)
             for _ in range(40):
-                sized = []
-                for w in self.list_windows():
-                    if any(al in w.title.lower() or al in w.app_name.lower() for al in aliases):
-                        try:
-                            area = float(w.bounds[2]) * float(w.bounds[3])
-                        except Exception:
-                            area = 0.0
-                        if area >= 200.0 * 150.0:
-                            sized.append((area, w))
-                if sized:
-                    sized.sort(key=lambda item: item[0], reverse=True)
-                    target_win = sized[0][1]
+                target_win = main_window()
                 if target_win is not None:
                     break
                 time.sleep(0.03)
@@ -2129,7 +2161,7 @@ class MacOSDriver:
             click_win = target_win
             if click_win is None and aliases:
                 for w in self.list_windows():
-                    if aliases and any(al in w.title.lower() or al in w.app_name.lower() for al in aliases):
+                    if matches_window(w):
                         click_win = w
                         break
             if self._focus_by_title_bar_click(click_win):

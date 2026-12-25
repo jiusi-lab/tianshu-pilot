@@ -31,10 +31,8 @@ from typing import Any, Dict, List, Optional, Tuple
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
-try:
-    from version import OMNI_VERSION as SERVER_VERSION
-except Exception:
-    SERVER_VERSION = "3.8.0"
+from version import OMNI_VERSION as SERVER_VERSION
+
 SERVER_NAME = "omni-ui-pilot-mcp"
 PROTOCOL_VERSION = "2025-03-26"
 MAX_HEADROOM_BYTES = 28 * 1024
@@ -331,6 +329,18 @@ def resolve_butler_non_intrusive_route(
             "background_mode": False,
             "keep_browser_open": explicit_keep,
             "route_reason": "explicit_foreground_macos",
+        }
+
+    # A link in the message is text to be drafted, not a navigation request.
+    from messaging_groups import parse_group_send
+    group = parse_group_send(clean_goal)
+    if group and group.app and not clean_app:
+        return {
+            "platform": "macos",
+            "app": group.app,
+            "background_mode": True,
+            "keep_browser_open": False,
+            "route_reason": "native_group_message",
         }
 
     if clean_app and _NATIVE_DESKTOP_APP_RE.search(clean_app) and not _BROWSER_APP_RE.search(clean_app):

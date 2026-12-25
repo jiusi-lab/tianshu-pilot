@@ -759,7 +759,23 @@ def cmd_copilot(args: argparse.Namespace) -> int:
                 drv.close()
             print(json.dumps(ro_res, ensure_ascii=False, indent=2))
             return 0 if ro_res.get("status") == "PASS" else 2
+    auth_raw = str(getattr(args, "human_authorized_actions", "") or "").strip()
+    auth_set = {x.strip().lower() for x in auth_raw.split(",") if x.strip()} if auth_raw else set()
     if drv.platform_name == "macos":
+        from messaging_groups import parse_group_send
+        group = parse_group_send(goal_text)
+        if group:
+            from jev_safety_gate import resolve_permission_mode
+            from stream_copilot import group_preflight
+            permission, _ = resolve_permission_mode(getattr(args, "permission_mode", None), auth_set)
+            paused = group_preflight(group, eff_app or group.app, permission, scene_mode)
+            if paused:
+                if not args.keep_session and hasattr(drv, "close"):
+                    drv.close()
+                print(json.dumps({"ok": False, "status": "REVIEW", "verdict_reason": paused,
+                                  "executed_step_count": 0, "total_step_count": 0, "rounds_executed": 0,
+                                  "resolved_app": eff_app or group.app}, ensure_ascii=False))
+                return 2
         doc_pre = drv.doctor()
         if doc_pre.get("screen_locked"):
             msg_l = "Mac 当前处于锁屏状态，请先解锁屏幕后再执行桌面操控"
@@ -798,8 +814,6 @@ def cmd_copilot(args: argparse.Namespace) -> int:
         if vdm_c.status().get("running"):
             steer_path_c = vdm_c.steer_file
     steer_chan = LiveSteerChannel(steer_path_c) if steer_path_c else None
-    auth_raw = str(getattr(args, "human_authorized_actions", "") or "").strip()
-    auth_set = {x.strip().lower() for x in auth_raw.split(",") if x.strip()} if auth_raw else set()
     eff_profile = "game_pilot" if scene_mode == "game" else getattr(args, "scene_profile", "office_qa")
     runner = ChunkRunner(
         driver=drv,

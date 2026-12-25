@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tianshu-pilot"
-version = "1.0.0"
+version = "1.1.0"
 description = "天枢 TIANSHU (Omni-UI-Pilot) — Cross-OS Realtime Desktop Copilot, Dual-Transport Butler MCP Server, Locked-Screen Night-Shift & Anti-False-Green Native/Canvas UI QA Engine"
 readme = "README.md"
 license = {text = "MIT"}

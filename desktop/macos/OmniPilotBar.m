@@ -120,6 +120,7 @@
     NSString *root = [self detectRepoRoot];
     NSString *home = NSHomeDirectory();
     NSArray<NSString *> *cands = @[
+        [home stringByAppendingPathComponent:@".local/share/omni-ui-pilot/venv/bin/python3"],
         [root stringByAppendingPathComponent:@".venv/bin/python3"],
         [root stringByAppendingPathComponent:@"venv/bin/python3"],
         [home stringByAppendingPathComponent:@".qoder/skills/omni-ui-pilot/.venv/bin/python3"],
@@ -189,6 +190,11 @@
     if (d) {
         id obj = [NSJSONSerialization JSONObjectWithData:d options:0 error:nil];
         if ([obj isKindOfClass:[NSDictionary class]]) [self.settings addEntriesFromDictionary:(NSDictionary *)obj];
+    }
+    id configuredPython = self.settings[@"python_bin"];
+    if (![configuredPython isKindOfClass:[NSString class]] ||
+        ![[NSFileManager defaultManager] isExecutableFileAtPath:configuredPython]) {
+        self.settings[@"python_bin"] = [self detectPythonBin];
     }
     NSString *bundledWb = [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"scripts/workbench.py"];
     NSString *curWb = self.settings[@"workbench_script"] ?: @"";
@@ -306,6 +312,16 @@
 
 #pragma mark - Native C POSIX AF_UNIX Warm Daemon RPC
 
+static BOOL omniWriteAllFD(int fd, const uint8_t *bytes, size_t len) {
+    size_t sent = 0;
+    while (sent < len) {
+        ssize_t n = write(fd, bytes + sent, len - sent);
+        if (n <= 0) return NO;
+        sent += (size_t)n;
+    }
+    return YES;
+}
+
 - (NSDictionary *)sendWarmDaemonRPC:(NSDictionary *)payload timeoutSec:(int)timeoutSec {
     NSString *sp = [self socketPath];
     if (![[NSFileManager defaultManager] fileExistsAtPath:sp]) return nil;
@@ -330,7 +346,7 @@
     if (!reqData) { close(fd); return nil; }
     NSMutableData *wire = [reqData mutableCopy];
     [wire appendBytes:"\n" length:1];
-    if (write(fd, wire.bytes, wire.length) <= 0) { close(fd); return nil; }
+    if (!omniWriteAllFD(fd, wire.bytes, wire.length)) { close(fd); return nil; }
     NSMutableData *buf = [NSMutableData data];
     char chunk[8192];
     ssize_t n = 0;
@@ -339,22 +355,17 @@
         if (memchr(chunk, '\n', (size_t)n) != NULL) break;
     }
     close(fd);
-    if (buf.length == 0) return nil;
-    id parsed = [NSJSONSerialization JSONObjectWithData:buf options:0 error:nil];
-    return [parsed isKindOfClass:[NSDictionary class]] ? (NSDictionary *)parsed : nil;
+    id parsed = buf.length ? [NSJSONSerialization JSONObjectWithData:buf options:0 error:nil] : nil;
+    if ([parsed isKindOfClass:[NSDictionary class]]) return parsed;
+    // The request was written in full. No reply does not mean no action took place.
+    if ([payload[@"op"] isEqual:@"copilot"] && [payload[@"goal"] containsString:@"群"]) {
+        return @{@"ok": @NO, @"status": @"REVIEW",
+                 @"verdict_reason": @"未收到群聊任务的执行结果。请先检查聊天记录和草稿，避免重复发送。"};
+    }
+    return nil;
 }
 
 #pragma mark - Native Host Capture & Window Bridge (macOS 14-26.5 Tahoe ScreenCaptureKit + Quartz)
-
-static BOOL omniWriteAllFD(int fd, const uint8_t *bytes, size_t len) {
-    size_t sent = 0;
-    while (sent < len) {
-        ssize_t n = write(fd, bytes + sent, len - sent);
-        if (n <= 0) return NO;
-        sent += (size_t)n;
-    }
-    return YES;
-}
 
 - (NSDictionary *)captureViaHostBridgeForWindowId:(CGWindowID)winId rect:(CGRect)reqRect mode:(NSString *)mode {
     __block CGImageRef captured = NULL;
@@ -1568,6 +1579,9 @@ static BOOL omniWriteAllFD(int fd, const uint8_t *bytes, size_t len) {
             @"history": self.history,
             @"retry_payload": req
         } mutableCopy];
+        for (NSString *field in @[@"executed_step_count", @"total_step_count", @"pending_group_title"]) {
+            if (resp[field] && resp[field] != [NSNull null]) out[field] = resp[field];
+        }
         [self emitToJS:@"onRunResult" payload:out];
         // On REVIEW / ERROR (e.g., safety approval or permission needed), bring the main bar back cleanly & hide top orb so they NEVER overlap!
         if (![status isEqualToString:@"PASS"] && !self.panel.isVisible) {

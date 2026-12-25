@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -36,7 +37,7 @@ from subgoal_chainer import (
     save_paused_browser_session,
     split_composite_subgoals,
 )
-from version import OMNI_VERSION
+from version import OMNI_RELEASE_TAG, OMNI_VERSION
 
 
 class _DummyUploadDriver:
@@ -96,7 +97,16 @@ class _DummyLowDpiMessagingDriver:
 
 class TestV380FullUpgrade(unittest.TestCase):
     def test_01_unified_version_and_mcp_version(self) -> None:
-        self.assertEqual(OMNI_VERSION, "1.0.0")
+        self.assertRegex(OMNI_VERSION, r"^\d+\.\d+\.\d+$")
+        self.assertEqual(OMNI_RELEASE_TAG, "v" + OMNI_VERSION)
+        project = (SKILL_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        version = re.search(r'^version\s*=\s*"([^"]+)"', project, re.M)
+        self.assertIsNotNone(version)
+        self.assertEqual(version[1], OMNI_VERSION)
+        script = (SCRIPT_DIR / "build_macos_app.sh").read_text(encoding="utf-8")
+        self.assertIn("from version import OMNI_VERSION", script)
+        self.assertIn("<string>${APP_VERSION}</string>", script)
+        self.assertIn("<string>${APP_BUILD}</string>", script)
         self.assertEqual(omni_mcp_server.SERVER_VERSION, OMNI_VERSION)
 
     def test_02_domain_permission_fence_and_readonly_upload_block(self) -> None:

@@ -1,5 +1,6 @@
 # Tianshu Pilot (`tianshu-pilot` v1.0.0) — Reproducible Dual-Track Benchmarks
 
+> Historical measurements taken on v1.0.0. For a current result, rerun the benchmark command below on your own host.
 > Generated directly by [`scripts/run_benchmarks.py`](./scripts/run_benchmarks.py) on **Darwin 24.6.0 (arm64)**, Python `3.9.6`.
 > **Scope note:** Track A measures local engine micro-benchmarks and a deterministic headless Playwright Web QA sandbox (`$0`, zero external API calls); Track B measures remote headless/greeter routing, shell safety, and MCP anti-spoof guardrails. These numbers do **not** measure end-to-end cross-app VLM or continuous video-streaming latency (which depend on your chosen cloud/local model).
 > Reproduce on your own machine anytime:

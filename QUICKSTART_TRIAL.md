@@ -1,4 +1,4 @@
-# 天枢 TIANSHU (`tianshu-pilot`) 30 秒试用上手指南（v1.0.0）
+# 天枢 TIANSHU (`tianshu-pilot`) 30 秒试用上手指南（v1.1.0）
 
 跨端实时视觉副驾、双通道管家 MCP Server（`stdio` + 本地 `HTTP Bearer`）、锁屏夜航与防假绿 UI 自动化引擎：
 - **免装桌面 App 即可开跑**：直接作为 **Agent Skill** 或 **7 工具 MCP Server** 接入 Claude Code / Cursor / Codex / Antigravity / Qoder / 自研 MCP/HTTP 平台；
@@ -23,7 +23,7 @@ bash scripts/setup_skill.sh --with-web
 # 等价手动命令：.venv/bin/pip install ".[web]" && .venv/bin/playwright install chromium
 ```
 
-> 也可直接从 [Releases v1.0.0](https://github.com/jiusi-lab/tianshu-pilot/releases/tag/v1.0.0) 下载 `tianshu-pilot-v1.0.0-portable.zip` 解压后执行 `bash scripts/setup_skill.sh`。
+> 也可直接从 [Releases v1.1.0](https://github.com/jiusi-lab/tianshu-pilot/releases/tag/v1.1.0) 下载 `tianshu-pilot-v1.1.0-portable.zip` 解压后执行 `bash scripts/setup_skill.sh`。
 
 ### 2. 一键开箱自检
 
@@ -60,14 +60,18 @@ bash scripts/setup_skill.sh --with-web
 
 ---
 
-## 方式二（可选）：原生 macOS 控制台 + 3D 悬浮球 (`OmniPilot.app`)
+## 方式二（可选）安装 macOS 主控制台和桌面磁堆
 
-约 `200 KB` Objective-C 原生壳，零 Electron，整套常驻 `~42.8 MB` 内存、空闲 `0%` CPU，BYOM API Key 直存 macOS Login Keychain：
+先退出正在运行的天枢，再运行以下命令。
 
 ```bash
 bash scripts/setup_skill.sh --with-desktop-app
 open /Applications/OmniPilot.app
 ```
+
+安装脚本会给控制台和磁堆准备共用的 Python 环境，位置在 `~/.local/share/omni-ui-pilot/venv`。命令行仍使用项目内的 `.venv`。如果以前手动指定过 Python，天枢会保留可执行的路径。若体检报告缺少依赖，请在模型设置里将 Python 路径改为上述共用环境下的 `bin/python3`。
+
+开启磁堆后，按 `⌥ Space` 可以输入指令，双击磁堆可以回到主控制台。第一次试用群聊时，建议选择「受控操作」。核对草稿后再确认发送。需要等待、定时或预览的请求会暂停，请勿把暂停当作已经预约。
 
 ---
 
@@ -108,7 +112,7 @@ ANTHROPIC_API_KEY="sk-ant-..." .venv/bin/python3 scripts/workbench.py \
 1. **只装 Skill/MCP 需要配大模型 API Key 吗？**
    - 当你在 Claude Code / Cursor / Antigravity / Qoder 里把天枢当工具调用时，**宿主 AI 自己就是大脑**，执行 `omni_observe` / `omni_act_batch` / `run-recipe` / `night-shift` / 瞬时命令 **无需填写任何 API Key**。
 2. **没有 TypeSafe Jev Key 会有功能折损吗？**
-   - `v1.0.0` 内置可插拔 L2 安全决策器：未配置 `TYPESAFE_API_KEY` 时可设置 `OMNI_SAFETY_DECIDER=openai_structured|anthropic_structured|gemini_structured`（或 `auto` 自动复用已有 BYOM Key）执行严格 JSON 安全裁决，异常自动 fail-closed 回退 L3。
+   - `v1.1.0` 内置可插拔 L2 安全决策器：未配置 `TYPESAFE_API_KEY` 时可设置 `OMNI_SAFETY_DECIDER=openai_structured|anthropic_structured|gemini_structured`（或 `auto` 自动复用已有 BYOM Key）执行严格 JSON 安全裁决，异常自动 fail-closed 回退 L3。
 3. **没有 Tabbit 浏览器能用吗？**
    - 完全可以！未安装 `tabbit-cli` 时自动无缝切换至标准 Playwright / Chrome / Edge / CDP 驱动。
 4. **遇到问题去哪里反馈？**

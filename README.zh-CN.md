@@ -1,23 +1,34 @@
-# 天枢 · TIANSHU (`tianshu-pilot` v1.0.0)
+# 天枢 · TIANSHU (`tianshu-pilot` v1.1.0)
 
-**跨端实时视觉副驾 · 双通道管家 MCP（Stdio + HTTP Bearer）· 锁屏夜航无人值守 · 防假绿原生/画布 UI 自动化引擎**
+**用自然语言操作桌面应用，运行跨端界面测试，再用执行记录核对结果。**
 
 [English](./README.md) | [实测基准 BENCHMARKS.md](./BENCHMARKS.md) | [30 秒试用上手](./QUICKSTART_TRIAL.md) | [SKILL.md (Agent 技能规范)](./SKILL.md) | [防假绿四门禁规约](./references/anti-false-green-qa-spec.md) | [跨平台驱动矩阵](./references/cross-os-driver-matrix.md)
 
 [![CI](https://github.com/jiusi-lab/tianshu-pilot/actions/workflows/ci.yml/badge.svg)](https://github.com/jiusi-lab/tianshu-pilot/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-0ea5e9.svg)](https://github.com/jiusi-lab/tianshu-pilot/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/Release-v1.1.0-0ea5e9.svg)](https://github.com/jiusi-lab/tianshu-pilot/releases/tag/v1.1.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](./pyproject.toml)
 [![Platforms](https://img.shields.io/badge/OS-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20HarmonyOS%20NEXT%20%7C%20Web-0f766e.svg)](#整体架构)
 
 <p align="center">
-  <img src="./docs/assets/social-preview.png" alt="天枢 TIANSHU tianshu-pilot v1.0.0 — 真实 3D 桌面磁堆悬浮 HUD、零依赖 MCP 与离线时间轴 QA 战报" width="920" />
+  <img src="./docs/assets/social-preview.png" alt="天枢 v1.1.0 的主控制台和桌面磁堆，深空配色" width="920" />
 </p>
+
+[查看深色界面](./docs/assets/social-preview.png) · [查看浅色界面](./docs/assets/desktop-light.png) · [下载 v1.1.0](https://github.com/jiusi-lab/tianshu-pilot/releases/tag/v1.1.0)
+
+## v1.1.0 桌面更新
+
+- **磁堆**开启后，天枢会在启动时检查它是否出现在屏幕上。按 `⌥ Space` 打开对话，双击磁堆返回主控制台。控制台不再缩成第二个浮窗。
+- **微信群聊**支持包含自我介绍的指令，例如 `打开微信给星河研发群里发送：明天见，并介绍一下你自己`。天枢先核对群名和人数，再填写草稿。需要逐字发送时，请用引号包住正文。
+- **受控操作**会在主控制台显示草稿，等你确认后再发送。如果从磁堆发起，请到微信核对草稿并手动发送。**仅可查看**不会输入文字。**完全权限**会在核对通过后直接发送。
+- **执行反馈**显示实际操作步数和暂停原因。遇到同名群、已有其他草稿或无法核实的窗口，天枢会暂停。若无法核实发送结果，请先检查聊天记录，以免重复发送。
+
+## 项目简介
 
 **天枢（`tianshu-pilot`）** 是一套面向真实研发与测试场景的开源桌面/Web UI 自动化引擎、零外部 SDK **MCP Server**（同时支持 `stdio` 与本地 `HTTP + Bearer`）与 **Agent Skill**：补齐纯浏览器脚本触达不到的**原生桌面 C/S 软件、系统弹窗、跨应用串联、Shadow DOM / iframe / 零 DOM `<canvas>` 编辑器**，并解决“**AI 干活时抢鼠标**”和“**下班锁屏后回归任务就中断**”两个日常痛点。
 
 - **纯技能 / MCP 模式免装桌面 App**：30 秒直接接入 **Claude Code / Cursor / Codex / Antigravity / Qoder** 或任意自研 MCP/HTTP 平台。
-- **可选原生 macOS 桌面外壳（`OmniPilot.app`）**：零 Electron（`~200 KB` Objective-C 原生壳），整套常驻 **`~42.8 MB` 内存**、空闲 **`0%` CPU**。
+- **可选 macOS 客户端**。编译 `OmniPilot.app` 后可使用主控制台和桌面磁堆。
 
 <p align="center">
   <img src="./docs/assets/demo-workflow.gif" alt="天枢 tianshu-pilot 离线 HTML 战报 12 帧实景回放（examples/web_qa_sandbox/admin_console_qa.json）" width="920" />
@@ -40,9 +51,9 @@
 
 ---
 
-## 与主流方案客观对比（v1.0.0）
+## 功能对照
 
-| 能力维度 | 天枢 `tianshu-pilot` (`v1.0.0`) | `OpenAI Skydive`（商业标杆） | `Freefall` (`v0.3.0`) | `Playwright` / `Stagehand` | `UI-TARS-desktop` |
+| 能力维度 | 天枢 `tianshu-pilot` (`v1.1.0`) | `OpenAI Skydive`（商业标杆） | `Freefall` (`v0.3.0`) | `Playwright` / `Stagehand` | `UI-TARS-desktop` |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **开源协议、成本与模型自由** | **MIT 开源免费；零 SDK 原生支持 `anthropic` / `openai_responses` / `gemini_rest` / `gemini_live_ws` / `openai_compat`（含离线 Ollama/vLLM）+ 免 Key 订阅桥接（`claude_cli` / `codex_cli`）+ 可插拔 L2 安全决策器** | 闭源绑定 ChatGPT 订阅（Pro `$100–$500/月` 或 Business Premium，按周计视音频额度），仅限 OpenAI 云端闭源模型，不可离线/自换模型 | MIT 开源；多模型原生 + Codex CLI + 多决策模型 | Apache/MIT 开源；多模型（JS/TS SDK） | Apache-2.0 开源；OpenAI 兼容 VLM |
 | **交互延迟与 1ms 瞬时命令** | **中英文泛化 `< 1 ms` 零 LLM 瞬时命令（`p50 = 0.006 ms`，`$0`）+ AX/DOM 确定性快路径 + 120Hz 原生零 IPC 悬浮球（0 px 位移、点空白自动收起）** | **原生实时视频流 + 语音打断，连续视觉操作体验极快**（但持续推流消耗订阅额度） | `< 1 ms` 本地瞬时命令 | 确定性脚本极快；AI 步骤受 LLM 延迟约束 | 依赖 VLM 轮询（`0.8–2.0 s/步`） |
@@ -102,7 +113,7 @@ bash scripts/setup_skill.sh --with-web
 # 等价手动命令：.venv/bin/pip install ".[web]" && .venv/bin/playwright install chromium
 ```
 
-也可以直接从 [GitHub Releases (`v1.0.0`)](https://github.com/jiusi-lab/tianshu-pilot/releases/tag/v1.0.0) 下载经零泄漏扫描校验的便携包 `tianshu-pilot-v1.0.0-portable.zip`。
+也可以直接从 [GitHub Releases (`v1.1.0`)](https://github.com/jiusi-lab/tianshu-pilot/releases/tag/v1.1.0) 下载便携包和对应的 SHA-256 校验文件，压缩包名为 `tianshu-pilot-v1.1.0-portable.zip`。
 
 ### 2. 一键开箱体检（`onboard-check`）
 
@@ -143,7 +154,7 @@ OMNI_MCP_HTTP_TOKEN="$(openssl rand -hex 24)" \
 
 ---
 
-## 核心能力实战（v1.0.0）
+## 核心能力实战（v1.1.0）
 
 ### 1. 原生多协议模型 & 免 Jev Key 可插拔安全决策器
 
@@ -203,14 +214,14 @@ open /Applications/OmniPilot.app
 ## 本地自测、基准复现与零泄漏打包
 
 ```bash
-# 运行全部 339 项单元、文档卫生与防假绿门禁测试（无宿主 GUI/TCC 的无头 CI 中约 17 项硬件用例自动 skip）
+# 运行单元、文档和回归测试。依赖本机窗口和权限的测试会报告跳过原因。
 python3 -B -m unittest discover -s tests -p "test_*.py" -v
 
 # 复现本机实测基准并刷新 BENCHMARKS.md
 python3 -B scripts/run_benchmarks.py --out BENCHMARKS.md
 
 # 导出经 DLP 严格扫描校验的便携包 + .sha256
-python3 -B scripts/workbench.py portable-pack --output dist/tianshu-pilot-v1.0.0-portable.zip
+python3 -B scripts/workbench.py portable-pack --output dist/tianshu-pilot-v1.1.0-portable.zip
 ```
 
 ## 开源协议

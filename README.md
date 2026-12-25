@@ -1,22 +1,33 @@
-# 天枢 · TIANSHU (`tianshu-pilot` v1.0.0)
+# 天枢 · TIANSHU (`tianshu-pilot` v1.1.0)
 
-**Cross-OS Realtime Desktop Copilot, Butler MCP Server (Stdio + Bearer HTTP), Locked-Screen Night-Shift & Anti-False-Green Native/Canvas UI QA Engine**
+**Control desktop apps with natural language, run cross-platform UI tests and check the results in a replay report.**
 
 [简体中文](./README.zh-CN.md) | [Benchmarks](./BENCHMARKS.md) | [30s Trial Quickstart (中文)](./QUICKSTART_TRIAL.md) | [SKILL.md (Agent Skill Spec)](./SKILL.md) | [Anti-False-Green QA Spec](./references/anti-false-green-qa-spec.md) | [Cross-OS Driver Matrix](./references/cross-os-driver-matrix.md)
 
 [![CI](https://github.com/jiusi-lab/tianshu-pilot/actions/workflows/ci.yml/badge.svg)](https://github.com/jiusi-lab/tianshu-pilot/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-0ea5e9.svg)](https://github.com/jiusi-lab/tianshu-pilot/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/Release-v1.1.0-0ea5e9.svg)](https://github.com/jiusi-lab/tianshu-pilot/releases/tag/v1.1.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](./pyproject.toml)
 [![Platforms](https://img.shields.io/badge/OS-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20HarmonyOS%20NEXT%20%7C%20Web-0f766e.svg)](#architecture)
 
 <p align="center">
-  <img src="./docs/assets/social-preview.png" alt="Tianshu tianshu-pilot v1.0.0 — Real 3D Desktop Orb HUD, Zero-SDK MCP & Offline Timeline QA Preview" width="920" />
+  <img src="./docs/assets/social-preview.png" alt="Tianshu v1.1.0 desktop console and orb in dark mode" width="920" />
 </p>
+
+[Dark preview](./docs/assets/social-preview.png) · [Light preview](./docs/assets/desktop-light.png) · [Download v1.1.0](https://github.com/jiusi-lab/tianshu-pilot/releases/tag/v1.1.0)
+
+## Desktop changes in v1.1.0
+
+- **Orb visibility** is checked at startup when enabled. Press `⌥ Space` to enter a command or double-click the orb to return to the console. The redundant miniature console has been removed.
+- **WeChat groups** support explicit Chinese commands such as `打开微信给星河研发群里发送：明天见，并介绍一下你自己`. Tianshu verifies the group title and member count before drafting. Quote the message to keep the wording literal.
+- **Standard mode** asks for confirmation in the console. For requests made from the orb, check the draft and send it manually in WeChat. Read-only mode prevents typing. Full mode sends after verification.
+- **Execution feedback** shows how many actions ran and why a task paused. Ambiguous groups, unrelated drafts and uncertain results pause for review. Check the chat history before retrying an unverified send.
+
+## Overview
 
 **Tianshu (`tianshu-pilot`)** is an open-source GUI automation engine, zero-dependency **MCP Server** (`stdio` + localhost `HTTP + Bearer`), and **Agent Skill** built for real engineering & QA workflows where pure browser DOM scripts stop short: **native desktop C/S apps, OS dialogs, cross-app flows, complex Shadow DOM / iframe / zero-DOM `<canvas>` editors, and unattended overnight locked-screen regression suites**.
 
-Use it **purely as a CLI / Agent Skill / MCP Server** (no desktop app required) inside **Claude Code, Cursor, Codex, Antigravity, Qoder, or custom MCP/HTTP platforms**, or optionally compile the lightweight native macOS shell (`~200 KB` Objective-C, zero Electron, `~42.8 MB` total warm RAM on an 8 GB Mac).
+Use it **purely as a CLI / Agent Skill / MCP Server** (no desktop app required) inside **Claude Code, Cursor, Codex, Antigravity, Qoder, or custom MCP/HTTP platforms**, or build the optional native macOS console and orb.
 
 <p align="center">
   <img src="./docs/assets/demo-workflow.gif" alt="Direct 12-frame capture of tianshu-pilot offline HTML timeline report playing back examples/web_qa_sandbox/admin_console_qa.json" width="920" />
@@ -39,9 +50,9 @@ Use it **purely as a CLI / Agent Skill / MCP Server** (no desktop app required) 
 
 ---
 
-## Objective Comparison (`v1.0.0`)
+## Feature comparison
 
-| Capability | `tianshu-pilot` (`v1.0.0`) | `OpenAI Skydive` (Commercial) | `Freefall` (`v0.3.0`) | `Playwright` / `Stagehand` | `UI-TARS-desktop` |
+| Capability | `tianshu-pilot` (`v1.1.0`) | `OpenAI Skydive` (Commercial) | `Freefall` (`v0.3.0`) | `Playwright` / `Stagehand` | `UI-TARS-desktop` |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **License, Cost & Model Freedom** | **MIT Open Source; zero-SDK native `anthropic` / `openai_responses` / `gemini_rest` / `gemini_live_ws` / `openai_compat` (incl. air-gapped Ollama/vLLM) + key-free `claude_cli` / `codex_cli` subscription bridges + pluggable L2 Safety Decider** | Closed-source, requires ChatGPT Pro (`$100–$500/mo`) or Business Premium (weekly streaming quota), proprietary OpenAI cloud model only — no BYOM or offline mode | MIT Open Source; multi-provider native + Codex CLI + decision models | Apache/MIT; multi-LLM (JS/TS SDK) | Apache-2.0; OpenAI-compatible VLM |
 | **Latency & `<1 ms` Instant Commands** | **Bilingual `< 0.01 ms` zero-LLM parse (`p50 0.006 ms`, `$0`) + deterministic AX/DOM fast-paths + native 120Hz zero-IPC floating orb (0px shift, click-outside auto-dismiss)** | **Real-time continuous desktop video & voice-interrupt streaming (very fast live feel, burns weekly streaming quota)** | `< 1 ms` instant local commands | Deterministic code fast; AI steps bound by LLM RTT | VLM polling (`0.8–2.0 s/step`) |
@@ -101,7 +112,7 @@ bash scripts/setup_skill.sh --with-web
 # Equivalent: .venv/bin/pip install ".[web]" && .venv/bin/playwright install chromium
 ```
 
-Or download the verified zero-leak archive from [Releases (`v1.0.0`)](https://github.com/jiusi-lab/tianshu-pilot/releases/tag/v1.0.0).
+Or download the portable archive and SHA-256 checksum from [Releases (`v1.1.0`)](https://github.com/jiusi-lab/tianshu-pilot/releases/tag/v1.1.0).
 
 ### 2. Run One-Command Readiness Check (`onboard-check`)
 
@@ -142,7 +153,7 @@ OMNI_MCP_HTTP_TOKEN="$(openssl rand -hex 24)" \
 
 ---
 
-## Key Workflows (`v1.0.0`)
+## Key Workflows (`v1.1.0`)
 
 ### 1. Native Multi-Model VLM & Pluggable L2 Safety Decider
 
@@ -201,14 +212,14 @@ open /Applications/OmniPilot.app
 ## Development, Benchmarks & Verification
 
 ```bash
-# Run full unit, doc-hygiene & anti-false-green test suite (339 tests; 17 host-GUI/TCC tests auto-skip in headless CI)
+# Run the full suite. Tests that require desktop access report skips on headless hosts.
 python3 -B -m unittest discover -s tests -p "test_*.py" -v
 
 # Reproduce local benchmarks & regenerate BENCHMARKS.md
 python3 -B scripts/run_benchmarks.py --out BENCHMARKS.md
 
 # Build verified zero-leak portable zip + .sha256
-python3 -B scripts/workbench.py portable-pack --output dist/tianshu-pilot-v1.0.0-portable.zip
+python3 -B scripts/workbench.py portable-pack --output dist/tianshu-pilot-v1.1.0-portable.zip
 ```
 
 ## License

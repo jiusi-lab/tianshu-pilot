@@ -2,9 +2,8 @@
 # -*- coding: utf-8 -*-
 """Zero-Idle-CPU Warm Unix-Socket Resident Daemon for Omni-UI-Pilot (`omni_daemon.py`).
 
-Eliminates the ~550ms Python + Quartz + Vision + PIL cold-start import latency on every CLI or
-`OmniPilot.app` invocation:
-  - Pre-imports OS drivers, ChunkRunner, and HTML report generator ONCE at startup.
+Keeps the local control channel available while heavier services warm up.
+  - Loads drivers and OCR on demand, then reuses the imported modules across tasks.
   - Blocks inside OS kernel `select.select()` with 0.0% idle CPU and exits automatically after
     `idle_timeout_sec` (default 1800s = 30 min) with full socket & PID cleanup.
   - Strictly user-scoped Unix domain socket (`0600` permissions, `/tmp/omni-ui-pilot-<uid>.sock`).
@@ -31,15 +30,27 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from PIL import Image
 
-from chunk_runner import NON_AX_APP_RE, ChunkRunner
-from drivers import create_driver
-from html_report_generator import generate_html_replay_report
-from live_steer import LiveSteerChannel, VoiceDaemonManager
-from protocol import ActionStep, ReobserveAssertion
-from stream_copilot import resolve_api_key_from_env_or_zshrc, run_copilot_loop
-from visual_grounding import discover_hover_tooltips
+# Importing the driver factory and planner also loads Quartz and Vision on macOS.
+# The menu bar must be able to ping the daemon and restore the orb before OCR is needed.
+def VoiceDaemonManager() -> Any:
+    from live_steer import VoiceDaemonManager as Manager
+    return Manager()
+
+
+def create_driver(*args: Any, **kwargs: Any) -> Any:
+    from drivers import create_driver as factory
+    return factory(*args, **kwargs)
+
+
+def run_copilot_loop(*args: Any, **kwargs: Any) -> Dict[str, Any]:
+    from stream_copilot import run_copilot_loop as run
+    return run(*args, **kwargs)
+
+
+def resolve_api_key_from_env_or_zshrc(*args: Any, **kwargs: Any) -> str:
+    from stream_copilot import resolve_api_key_from_env_or_zshrc as resolve
+    return resolve(*args, **kwargs)
 
 
 def jarvis_hud_pid_path() -> Path:
@@ -58,33 +69,69 @@ def jarvis_hud_bin_path() -> Path:
     return cands[0]
 
 
+def _is_hud_process(pid: int, binary: Path) -> bool:
+    # A recycled PID must never be treated as a HUD or receive SIGTERM.
+    if not 1 < pid <= 0x7fffffff or sys.platform != "darwin":
+        return False
+    import ctypes
+    buf = ctypes.create_string_buffer(4096)
+    size = ctypes.CDLL("/usr/lib/libproc.dylib").proc_pidpath(pid, buf, len(buf))
+    return size > 0 and Path(os.fsdecode(buf.value)).resolve() == binary.resolve()
+
+
+def _hud_visible(pid: int) -> bool:
+    # A hidden panel still owns a status icon and may have an open menu.
+    import Quartz
+    windows = Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly,
+                                                Quartz.kCGNullWindowID)
+    return any(w.get("kCGWindowOwnerPID") == pid and w.get("kCGWindowAlpha", 0) > 0
+               and w.get("kCGWindowLayer") == Quartz.kCGFloatingWindowLevel
+               and w.get("kCGWindowBounds", {}).get("Height", 0) >= 120
+               for w in windows or ())
+
+
 def jarvis_hud_status() -> Dict[str, Any]:
     bp = jarvis_hud_bin_path()
-    pp = jarvis_hud_pid_path()
+    # The native helper publishes both markers. macOS can purge /tmp.
+    cache_pid = Path.home() / ".cache" / "omni-ui-pilot" / "jarvis_hud.pid"
     pid = 0
-    running = False
-    if pp.exists():
+    for marker in (jarvis_hud_pid_path(), cache_pid):
         try:
-            pid = int(pp.read_text(encoding="utf-8").strip())
-            if pid > 1:
-                os.kill(pid, 0)
-                running = True
-        except Exception:
-            running = False
-            pid = 0
+            candidate = int(marker.read_text(encoding="utf-8").strip())
+        except (OSError, ValueError):
+            continue
+        if _is_hud_process(candidate, bp):
+            pid = candidate
+            break
+    running = pid > 0
     return {
         "ok": True,
         "running": running,
+        "visible": running and _hud_visible(pid),
         "pid": pid,
-        "installed": bp.exists() and os.access(bp, os.X_OK),
+        "installed": bp.is_file() and os.access(bp, os.X_OK),
         "binary": str(bp),
     }
+
+
+def _wait_for_hud_window() -> Dict[str, Any]:
+    for _ in range(30):
+        time.sleep(0.08)
+        st = jarvis_hud_status()
+        if st["visible"]:
+            return st
+    return dict(st, ok=False, error="jarvis_hud_window_timeout")
 
 
 def start_jarvis_hud() -> Dict[str, Any]:
     st = jarvis_hud_status()
     if st["running"]:
-        return st
+        if st["visible"]:
+            return st
+        from AppKit import NSDistributedNotificationCenter
+        NSDistributedNotificationCenter.defaultCenter().postNotificationName_object_userInfo_deliverImmediately_(
+            "com.omnipilot.jarvis.show", None, None, True)
+        return _wait_for_hud_window()
     if sys.platform != "darwin":
         st["ok"] = False
         st["error"] = "jarvis_hud_macos_only"
@@ -104,36 +151,52 @@ def start_jarvis_hud() -> Dict[str, Any]:
             stderr=subprocess.DEVNULL,
             start_new_session=True,
         )
-        for _ in range(12):
-            time.sleep(0.1)
-            st = jarvis_hud_status()
-            if st["running"]:
-                return st
-        return jarvis_hud_status()
+        return _wait_for_hud_window()
     except Exception as exc:
         return {"ok": False, "running": False, "installed": True, "error": str(exc)}
 
 
 def stop_jarvis_hud() -> Dict[str, Any]:
-    pp = jarvis_hud_pid_path()
-    if pp.exists():
+    st = jarvis_hud_status()
+    if not st["running"]:
+        return st
+    try:
+        os.kill(st["pid"], signal.SIGTERM)
+    except ProcessLookupError:
+        return jarvis_hud_status()
+    except OSError:
+        return dict(st, ok=False, error="jarvis_hud_stop_failed")
+    for _ in range(20):
+        time.sleep(0.05)
+        if not _is_hud_process(st["pid"], Path(st["binary"])):
+            return jarvis_hud_status()
+    return dict(jarvis_hud_status(), ok=False, error="jarvis_hud_stop_timeout")
+
+
+# probe-remote is the installed WebKit shell's existing local control bridge.
+# Serialize its worker threads. A diagnostic/CLI request alone must not open a window.
+_hud_lock = threading.Lock()
+
+
+def _sync_hud(request: Dict[str, Any]) -> Dict[str, Any]:
+    action, enabled = request.get("__hud_action"), request.get("enabled")
+    if action not in ("restore", "toggle", "handoff") or not isinstance(enabled, bool):
+        return {"ok": False, "error": "invalid_hud_request"}
+    with _hud_lock:
         try:
-            pid = int(pp.read_text(encoding="utf-8").strip())
-            if pid > 1:
-                os.kill(pid, signal.SIGTERM)
-                for _ in range(10):
-                    time.sleep(0.05)
-                    try:
-                        os.kill(pid, 0)
-                    except OSError:
-                        break
-        except Exception:
-            pass
-        try:
-            pp.unlink()
-        except OSError:
-            pass
-    return jarvis_hud_status()
+            st = jarvis_hud_status()
+            # A close request may revive a crashed helper, never unhide or stop it.
+            if action == "handoff" and (st["running"] or not enabled):
+                return st
+            if action != "toggle" and os.environ.get("OMNI_NO_AUTO_JARVIS_HUD"):
+                return dict(st, auto_disabled=True)
+            if enabled and not st.get("visible"):
+                st = start_jarvis_hud()
+            elif not enabled and st["running"]:
+                st = stop_jarvis_hud()
+            return st
+        except (OSError, subprocess.SubprocessError, ImportError) as exc:
+            return {"ok": False, "error": "jarvis_hud_" + type(exc).__name__}
 
 
 def _verify_dictation_voiceprint(
@@ -460,6 +523,8 @@ def _has_visible_window_for_app(app_name: str, drv: Any) -> bool:
     for w in drv.list_windows():
         own_l = (getattr(w, "app_name", "") or "").lower()
         tit_l = (getattr(w, "title", "") or "").lower()
+        if ("wechat" in aliases or "wecom" in aliases) and own_l not in aliases:
+            continue
         if (t_pid > 0 and getattr(w, "pid", 0) == t_pid) or any(al in own_l or al in tit_l for al in aliases):
             return True
     return False
@@ -535,6 +600,7 @@ def _ensure_macos_app_window_visible(
 
 
 _DAEMON_APP_ALIASES: Tuple[Tuple[str, str], ...] = (
+    ("企业微信", "WeCom"),
     ("微信", "WeChat"),
     ("wechat", "WeChat"),
     ("计算器", "Calculator"),
@@ -561,7 +627,6 @@ _DAEMON_APP_ALIASES: Tuple[Tuple[str, str], ...] = (
     ("终端", "Terminal"),
     ("钉钉", "DingTalk"),
     ("飞书", "Feishu"),
-    ("企业微信", "WeCom"),
     ("vscode", "Visual Studio Code"),
     ("cursor", "Cursor"),
     ("金铲铲", "我的安卓"),
@@ -670,6 +735,18 @@ def detect_installed_browsers(host_platform: Optional[str] = None) -> List[Dict[
 def _infer_daemon_target_app(goal_text: str, drv: Any) -> Optional[str]:
     import re as _re_inf
 
+    from messaging_groups import parse_group_send
+    group = parse_group_send(goal_text)
+    if group:
+        if group.app:
+            return group.app
+        # Do not route by the text being sent. Only infer a unique visible client.
+        from drivers.macos_driver import expand_macos_app_aliases
+        names = {(getattr(w, "app_name", "") or "").strip().lower()
+                 for w in (drv.list_windows() if hasattr(drv, "list_windows") else [])}
+        clients = [app for app in ("WeChat", "WeCom", "DingTalk", "Feishu")
+                   if names.intersection(expand_macos_app_aliases(app))]
+        return clients[0] if len(clients) == 1 else None
     low = (goal_text or "").lower()
     for kw, app_nm in _DAEMON_APP_ALIASES:
         if kw in low:
@@ -771,6 +848,7 @@ def prepare_macos_target_session(
         _ensure_macos_app_window_visible(eff_app, drv)
 
     explicit_open = bool(_re_focus.search(r"^\s*(打开|启动|切到|切换到|进入|open|launch|switch\s+to)", goal or "", flags=_re_focus.IGNORECASE))
+    from chunk_runner import NON_AX_APP_RE
     is_non_ax_app = bool(eff_app and NON_AX_APP_RE.search(eff_app))
     session_restore_snap = None
     eff_bg = bool(bg)
@@ -827,6 +905,7 @@ def _degrade_non_ax_background_to_qt_lease(drv: Any, app: Optional[str], bg: boo
         return False
     if bool(getattr(drv, "atomic_restore_fallback", False)):
         return False
+    from chunk_runner import NON_AX_APP_RE
     if not NON_AX_APP_RE.search(str(app)):
         return False
     if not hasattr(drv, "snapshot_user_desktop_state"):
@@ -925,6 +1004,7 @@ def append_shared_history(
 
 
 def _load_recipe_dict(path: Path) -> Dict[str, Any]:
+    from protocol import ActionStep, ReobserveAssertion
     data = json.loads(path.read_text(encoding="utf-8"))
     steps: List[ActionStep] = []
     for i, raw in enumerate(data.get("steps") or []):
@@ -1029,15 +1109,25 @@ class OmniWarmDaemon:
         self._prewarmed_ts: float = 0.0
         self._watch_mgr: Optional[Any] = None
         self._sys_audio_mgr: Optional[Any] = None
-        if self.idle_timeout_sec >= 60.0:
-            try:
-                from asr_refiner import prewarm_gateway_audio_conn_async
-                cfg_b, vk_b = _load_omni_settings_and_key()
-                ep_b = str(cfg_b.get("endpoint") or "").strip()
-                k_b = vk_b or resolve_api_key_from_env_or_zshrc(str(cfg_b.get("api_key_env") or "OPENAI_API_KEY"))
-                prewarm_gateway_audio_conn_async(ep_b, k_b)
-            except Exception:
-                pass
+
+    def _prewarm_services(self) -> None:
+        try:
+            from kb_retriever import prewarm_dlp_env_cache_async
+            prewarm_dlp_env_cache_async()
+        except Exception:
+            pass
+        if self.idle_timeout_sec < 60.0:
+            return
+        # No configured endpoint means there is no connection to prewarm.
+        if not (Path.home() / ".config" / "omni-ui-pilot" / "settings.json").is_file():
+            return
+        try:
+            from asr_refiner import prewarm_gateway_audio_conn_async
+            cfg, key = _load_omni_settings_and_key()
+            prewarm_gateway_audio_conn_async(str(cfg.get("endpoint") or "").strip(), key)
+        except Exception:
+            # Optional warm-up must not prevent local operation.
+            pass
 
     def _get_sys_audio_mgr(self) -> Any:
         if self._sys_audio_mgr is None:
@@ -1195,7 +1285,6 @@ class OmniWarmDaemon:
             "duration_ms": dur_ms,
             "summary": summary,
         }
-        self._last_hud_orb_pref: Optional[bool] = None
 
     def _get_driver(
         self,
@@ -1537,6 +1626,7 @@ class OmniWarmDaemon:
                 kb_dir_cur = str(kb_p) if kb_p is not None else ""
             except Exception:
                 kb_dir_cur = ""
+            jh = jarvis_hud_status()
             return {
                 "ok": True,
                 "host_platform": host_plat,
@@ -1550,8 +1640,8 @@ class OmniWarmDaemon:
                 "adb_devices": adb_devices,
                 "ios_devices": ios_devices,
                 "mobile_toolchains": mobile_toolchains,
-                "jarvis_hud_running": bool(jarvis_hud_status().get("running", False)),
-                "jarvis_hud_installed": bool(jarvis_hud_status().get("installed", False)),
+                "jarvis_hud_running": bool(jh.get("running", False)),
+                "jarvis_hud_installed": bool(jh.get("installed", False)),
                 "recent_history": load_shared_history(limit=20),
                 "daemon_dispatch_ms": round((time.perf_counter() - t0) * 1000.0, 2),
             }
@@ -1571,6 +1661,15 @@ class OmniWarmDaemon:
 
         if op == "probe-remote":
             nodes_in = req.get("nodes") or []
+            if (isinstance(nodes_in, list) and len(nodes_in) == 1 and
+                    isinstance(nodes_in[0], dict) and "__hud_action" in nodes_in[0]):
+                node = nodes_in[0]
+                status = _sync_hud(node)
+                result = {"__hud_result": node.get("request_id"), "observed": time.monotonic()}
+                for key in ("ok", "installed", "running", "visible", "auto_disabled", "error"):
+                    if key in status:
+                        result[key] = status[key]
+                return {"ok": status["ok"], "probes": [result]}
             # Silent zero-TCC bridge for Main Console hot-UI voiceprint controls (works without rebuilding OmniPilot.app!)
             for nd in nodes_in:
                 if isinstance(nd, dict) and nd.get("__vp_action"):
@@ -1674,8 +1773,20 @@ class OmniWarmDaemon:
                         ns_res = self.handle_request({"op": "night-shift", "action": "deferred-replay"})
                         return {"ok": bool(ns_res.get("ok")), "probes": [], "night_shift": ns_res, "daemon_dispatch_ms": round((time.perf_counter() - t0) * 1000.0, 2)}
                     if v34_act == "night_deferred_clear":
-                        ns_res = self.handle_request({"op": "night-shift", "action": "deferred-clear"})
-                        return {"ok": True, "probes": [], "night_shift": ns_res, "daemon_dispatch_ms": round((time.perf_counter() - t0) * 1000.0, 2)}
+                        # The installed shell forwards only probes to the console.
+                        from night_shift import clear_deferred_unlock_tasks
+                        request_id = nd.get("request_id")
+                        ids = nd.get("expected_ids")
+                        if type(request_id) is not int or request_id < 1 or not isinstance(ids, list) or not ids:
+                            ns_res = {"ok": False, "error": "confirmation_required"}
+                        else:
+                            try:
+                                ns_res = clear_deferred_unlock_tasks(expected_ids=ids)
+                            except OSError:
+                                ns_res = {"ok": False, "error": "queue_write_failed"}
+                        ack = dict(ns_res, __deferred_clear_result=request_id)
+                        return {"ok": ns_res["ok"], "probes": [ack], "night_shift": ns_res,
+                                "daemon_dispatch_ms": round((time.perf_counter() - t0) * 1000.0, 2)}
 
                 if isinstance(nd, dict) and nd.get("__remote_action"):
                     r_act = str(nd.get("__remote_action") or "").strip().lower()
@@ -1966,27 +2077,17 @@ class OmniWarmDaemon:
                 doc["night_shift"] = {
                     "auth_vault_origins": list_auth_vault_metadata(),
                     "deferred_unlock_count": len(def_tasks),
+                    "deferred_unlock_ids": [task.get("deferred_id") for task in def_tasks],
                     "deferred_unlock_tasks": def_tasks[:5],
                     "remote_targets": list_remote_targets(probe=False),
                     "caffeinate": caffeinate_status(),
                 }
             except Exception:
                 doc["night_shift"] = {}
-            if sys.platform == "darwin" and not os.environ.get("OMNI_NO_AUTO_JARVIS_HUD"):
-                try:
-                    cfg_now, _ = _load_omni_settings_and_key()
-                    if "hud_orb" in cfg_now and jarvis_hud_bin_path().exists():
-                        want_hud = bool(cfg_now.get("hud_orb"))
-                        if self._last_hud_orb_pref is not None and want_hud != self._last_hud_orb_pref:
-                            if want_hud:
-                                start_jarvis_hud()
-                            else:
-                                stop_jarvis_hud()
-                        self._last_hud_orb_pref = want_hud
-                except Exception:
-                    pass
+            doc["jarvis_hud_observed"] = time.monotonic()
             jh = jarvis_hud_status()
             doc["jarvis_hud_running"] = bool(jh.get("running", False))
+            doc["jarvis_hud_visible"] = bool(jh.get("visible", False))
             doc["jarvis_hud_installed"] = bool(jh.get("installed", False))
             try:
                 from voiceprint_guard import voiceprint_status
@@ -2040,6 +2141,7 @@ class OmniWarmDaemon:
             return {"ok": True, "windows": items[:20]}
 
         if op == "inspect":
+            from PIL import Image
             plat = str(req.get("platform") or "auto")
             app = (req.get("app") or "").strip() or None
             bg = bool(req.get("background_mode", False))
@@ -2138,6 +2240,8 @@ class OmniWarmDaemon:
                 _cleanup_ephemeral_browser_driver(drv, keep_open=keep_browser_open)
 
         if op == "run-recipe":
+            from html_report_generator import generate_html_replay_report
+            from chunk_runner import ChunkRunner
             recipe_p = Path(str(req["recipe"])).resolve()
             loaded = _load_recipe_dict(recipe_p)
             meta = loaded["meta"]
@@ -2233,6 +2337,7 @@ class OmniWarmDaemon:
                     vdm = VoiceDaemonManager()
                     if vdm.status().get("running"):
                         steer_p = vdm.steer_file
+                from live_steer import LiveSteerChannel
                 steer_chan = LiveSteerChannel(steer_p) if steer_p else None
 
                 if target_app and drv.platform_name == "macos":
@@ -2426,6 +2531,8 @@ class OmniWarmDaemon:
             return {"ok": True, "paused_session": load_paused_browser_session()}
 
         if op == "copilot":
+            from html_report_generator import generate_html_replay_report
+            from chunk_runner import ChunkRunner, NON_AX_APP_RE
             goal = str(req.get("goal") or "").strip()
             orig_goal = goal
             if not str(req.get("human_authorized_actions") or "").strip():
@@ -2448,7 +2555,26 @@ class OmniWarmDaemon:
                 or str(req.get("target_alias") or "").strip()
                 or str(req.get("platform") or "").strip().lower() in ("linux", "windows", "harmonyos", "android", "ios")
             )
-            if not bool(req.get("_subgoal_stage", False)) and not _is_explicit_remote:
+            from messaging_groups import parse_group_send
+            group_message = parse_group_send(goal)
+            auth_raw = req.get("human_authorized_actions") or []
+            tokens = auth_raw.split(",") if isinstance(auth_raw, str) else auth_raw
+            auth_list = [str(x).strip() for x in tokens if str(x).strip()]
+            permission_mode = _resolve_req_permission_mode(req, auth_list)
+            if group_message and not _is_explicit_remote:
+                from stream_copilot import group_preflight
+                target = str(req.get("app") or group_message.app or "").strip()
+                paused = group_preflight(group_message, target, permission_mode,
+                                         str(req.get("scene_mode") or "office"), bool(req.get("ax_only")))
+                if paused:
+                    return {
+                        "ok": False, "warm_daemon": True, "status": "REVIEW",
+                        "platform": str(req.get("platform") or "auto"), "resolved_app": target,
+                        "verdict_reason": paused, "last_thought": paused, "permission_mode": permission_mode,
+                        "rounds": [], "rounds_executed": 0, "executed_step_count": 0, "total_step_count": 0,
+                        "daemon_dispatch_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    }
+            if not bool(req.get("_subgoal_stage", False)) and not _is_explicit_remote and not group_message:
                 try:
                     from subgoal_chainer import execute_chained_subgoals, split_composite_subgoals
                     subgoals = split_composite_subgoals(goal)
@@ -2528,7 +2654,7 @@ class OmniWarmDaemon:
             resumed_from_pause = False
             try:
                 from subgoal_chainer import build_resumed_goal, is_resume_paused_intent, load_paused_browser_session
-                if is_resume_paused_intent(goal, explicit_resume=bool(req.get("resume_paused", False))):
+                if not group_message and is_resume_paused_intent(goal, explicit_resume=bool(req.get("resume_paused", False))):
                     paused_rec = load_paused_browser_session()
                     if paused_rec and paused_rec.get("task_name"):
                         plat = str(paused_rec.get("platform") or "tabbit")
@@ -2547,7 +2673,7 @@ class OmniWarmDaemon:
                 is_macos_screen_locked,
                 resolve_locked_screen_route,
             )
-            if is_macos_screen_locked():
+            if not group_message and is_macos_screen_locked():
                 ls_route = resolve_locked_screen_route(
                     goal=goal,
                     app=app,
@@ -2895,9 +3021,8 @@ class OmniWarmDaemon:
 
                 steer_raw = req.get("steer_file")
                 steer_p = Path(str(steer_raw)) if steer_raw else None
+                from live_steer import LiveSteerChannel
                 steer_chan = LiveSteerChannel(steer_p) if steer_p else None
-                auth_raw = req.get("human_authorized_actions") or []
-                auth_list = [x.strip() for x in auth_raw.split(",") if x.strip()] if isinstance(auth_raw, str) else [str(x).strip() for x in auth_raw if str(x).strip()]
                 runner = ChunkRunner(
                     driver=drv,
                     qa_mode=False,
@@ -2911,7 +3036,7 @@ class OmniWarmDaemon:
                     scene_profile=("game_pilot" if scene_mode == "game" else str(req.get("scene_profile") or "office_qa")),
                     human_authorized_actions=auth_list,
                     auto_escalate_focus=not bg,
-                    permission_mode=_resolve_req_permission_mode(req, auth_list),
+                    permission_mode=permission_mode,
                     local_confirm_interactive=bool(req.get("local_confirm_interactive", False)),
                 )
                 endpoint = str(req.get("endpoint") or "")
@@ -3027,6 +3152,9 @@ class OmniWarmDaemon:
                         "verdict_reason": reason,
                         "last_thought": res.get("last_thought", ""),
                         "rounds_executed": res.get("rounds_executed", 0),
+                        "executed_step_count": res.get("executed_step_count"),
+                        "total_step_count": res.get("total_step_count"),
+                        "pending_group_title": res.get("pending_group_title", ""),
                         "duration_ms": dur_total_c,
                         "six_clocks_ms": res.get("six_clocks_ms") or {},
                         "checkpoints": res.get("checkpoints") or [],
@@ -3064,6 +3192,7 @@ class OmniWarmDaemon:
                 )
 
         if op == "learn-lexicon":
+            from visual_grounding import discover_hover_tooltips
             plat = str(req.get("platform") or "auto")
             app = (req.get("app") or "").strip() or None
             bg = bool(req.get("background_mode", True))
@@ -3478,15 +3607,6 @@ class OmniWarmDaemon:
     def serve_forever(self) -> None:
         if not hasattr(socket, "AF_UNIX"):
             raise RuntimeError("AF_UNIX sockets are not supported on this platform")
-        # macOS Sequoia 15: bootstrap NSApplication once on main thread before spawning accept/worker threads
-        if sys.platform == "darwin" and threading.current_thread() is threading.main_thread():
-            try:
-                import AppKit as _ak
-                ns_app = _ak.NSApplication.sharedApplication()
-                if ns_app is not None and hasattr(_ak, "NSApplicationActivationPolicyProhibited"):
-                    ns_app.setActivationPolicy_(_ak.NSApplicationActivationPolicyProhibited)
-            except Exception:
-                pass
         if self.socket_path.exists():
             try:
                 self.socket_path.unlink()
@@ -3535,6 +3655,18 @@ class OmniWarmDaemon:
         accept_thread = threading.Thread(target=_accept_loop, daemon=True)
         accept_thread.start()
         try:
+            # Accept health checks first. AppKit stays on the main thread and is
+            # initialized before this thread services the first capture request.
+            if sys.platform == "darwin" and threading.current_thread() is threading.main_thread():
+                try:
+                    import AppKit as _ak
+                    ns_app = _ak.NSApplication.sharedApplication()
+                    if ns_app is not None and hasattr(_ak, "NSApplicationActivationPolicyProhibited"):
+                        ns_app.setActivationPolicy_(_ak.NSApplicationActivationPolicyProhibited)
+                except Exception:
+                    pass
+            if threading.current_thread() is threading.main_thread():
+                threading.Thread(target=self._prewarm_services, daemon=True).start()
             # Main thread services UI/Quartz/AX/Vision queue (0% idle CPU via blocking Queue.get timeout)
             while not self._stop_flag:
                 if self._parent_bound:
@@ -3724,11 +3856,6 @@ def main() -> int:
     ap.add_argument("--idle-timeout-sec", type=float, default=1800.0)
     args = ap.parse_args()
     if args.serve:
-        try:
-            from kb_retriever import prewarm_dlp_env_cache_async
-            prewarm_dlp_env_cache_async()
-        except Exception:
-            pass
         OmniWarmDaemon(
             socket_path=Path(args.socket),
             pid_path=Path(args.pid_file),

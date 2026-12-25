@@ -1,9 +1,9 @@
 ---
 name: tianshu-pilot
-description: 跨端实时视觉副驾、零外部 SDK 双通道 MCP Server（Stdio + 本地 HTTP Bearer）、锁屏夜航无人值守与防假绿原生/画布 UI 自动化引擎 (`tianshu-pilot` v1.0.0)。统一覆盖 macOS、Windows（免装 Python 远程 SSH Session 0->1 穿透）、Linux/信创（X11 & Wayland 显式区分）、HarmonyOS NEXT 与 Web/CDP；内置内存级密码框涂黑（fail-closed）、<1ms 零 LLM 瞬时命令、L1->L2->L3 高危拦截与四道防假绿硬门禁（QA-1~QA-4）。当用户需要操控原生桌面/跨应用串联、处理浏览器沙箱外弹窗/UKey、操作零 DOM <canvas>、执行锁屏夜间回归或接入管家 MCP 时触发。
+description: 跨端实时视觉副驾、零外部 SDK 双通道 MCP Server（Stdio + 本地 HTTP Bearer）、锁屏夜航无人值守与防假绿原生/画布 UI 自动化引擎 (`tianshu-pilot` v1.1.0)。统一覆盖 macOS、Windows（免装 Python 远程 SSH Session 0->1 穿透）、Linux/信创（X11 & Wayland 显式区分）、HarmonyOS NEXT 与 Web/CDP；内置内存级密码框涂黑（fail-closed）、<1ms 零 LLM 瞬时命令、L1->L2->L3 高危拦截与四道防假绿硬门禁（QA-1~QA-4）。当用户需要操控原生桌面/跨应用串联、处理浏览器沙箱外弹窗/UKey、操作零 DOM <canvas>、执行锁屏夜间回归或接入管家 MCP 时触发。
 ---
 
-# 天枢 · TIANSHU (`tianshu-pilot` v1.0.0)
+# 天枢 · TIANSHU (`tianshu-pilot` v1.1.0)
 
 > 填补纯浏览器脚本触达不到的原生桌面 C/S 软件、OS 系统弹窗、跨应用串联与零 DOM `<canvas>` 编辑器，同时解决「AI 干活抢鼠标」与「锁屏后回归中断」。完整 CLI、桥接脚本与底层能力细则见 [`references/cli-and-capabilities-ref.md`](references/cli-and-capabilities-ref.md)。
 
@@ -53,5 +53,5 @@ python3 <SKILL_DIR>/scripts/workbench.py verify --record /tmp/omni_qa_run/execut
 # 零冷启动 MCP 调用 / 锁屏夜航 / 团队便携包
 python3 <SKILL_DIR>/scripts/omni_mcp_server.py --call omni_doctor --args '{"test_model_connectivity":true}'
 python3 <SKILL_DIR>/scripts/workbench.py night-shift run-batch --batch-file <SKILL_DIR>/examples/nightly_tasks.json
-python3 <SKILL_DIR>/scripts/workbench.py portable-pack --output ./dist/tianshu-pilot-v1.0.0-portable.zip
+python3 <SKILL_DIR>/scripts/workbench.py portable-pack --output ./dist/tianshu-pilot-v1.1.0-portable.zip
 ```
