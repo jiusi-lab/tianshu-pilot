@@ -33,13 +33,16 @@ def _keychain_disabled_by_env() -> bool:
 def _run_security_cmd(args: list[str], timeout_sec: float = 4.0) -> Tuple[int, str, str]:
     try:
         proc = subprocess.run(
-            ["security", *args],
+            ["/usr/bin/security" if sys.platform == "darwin" else "security", *args],
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
             timeout=timeout_sec,
             check=False,
         )
         return proc.returncode, (proc.stdout or "").strip(), (proc.stderr or "").strip()
+    except subprocess.TimeoutExpired:
+        return -2, "", "keychain_timeout"
     except Exception as exc:
         return -1, "", str(exc)
 
@@ -55,20 +58,33 @@ def mask_secret_preview(secret: str) -> str:
     return f"{s[:7]}••••••••••{s[-4:]}"
 
 
+class KeychainReadError(Exception):
+    """The user can retry an explicit, single Keychain read without changing credentials."""
+
+    def __init__(self, rc: int):
+        self.timed_out = rc == -2
+        super().__init__("钥匙串授权超时，请再次点击并在 60 秒内完成授权。" if self.timed_out
+                         else "未获得钥匙串授权，请重试或临时输入密钥。")
+
+
 def load_byom_api_key(
     *,
     service: str = KEYCHAIN_SERVICE,
     account: str = KEYCHAIN_ACCOUNT,
     fallback_path: Optional[Path] = None,
     prefer_keychain: bool = True,
+    interactive: bool = False,
 ) -> Tuple[str, str]:
     """Return `(secret, source)` where `source` is `'macos_keychain'`, `'file_vault'`, or `''`."""
     if prefer_keychain and _is_macos() and not _keychain_disabled_by_env():
         rc, out, _ = _run_security_cmd(
-            ["find-generic-password", "-s", service, "-a", account, "-w"]
+            ["find-generic-password", "-s", service, "-a", account, "-w"],
+            **({"timeout_sec": 60.0} if interactive else {}),
         )
         if rc == 0 and out:
             return out, "macos_keychain"
+        if interactive and rc != 44:
+            raise KeychainReadError(rc)
 
     fp = Path(fallback_path) if fallback_path is not None else DEFAULT_FILE_VAULT
     if fp.is_file():

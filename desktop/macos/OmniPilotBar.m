@@ -2028,13 +2028,14 @@ static BOOL omniWriteAllFD(int fd, const uint8_t *bytes, size_t len) {
     } else if ([act isEqualToString:@"fetchModels"]) {
         NSMutableDictionary *rpc = [@{
             @"op": @"list-models",
+            @"interactive_keychain": @YES,
             @"endpoint": msg[@"endpoint"] ?: (self.settings[@"endpoint"] ?: @""),
             @"api_key_env": msg[@"api_key_env"] ?: (self.settings[@"api_key_env"] ?: @"OPENAI_API_KEY")
         } mutableCopy];
         NSString *unsavedKey = [(msg[@"api_key"] ?: @"") stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
         if (unsavedKey.length > 0) rpc[@"api_key"] = unsavedKey;
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-            NSDictionary *res = [self sendWarmDaemonRPC:rpc timeoutSec:20];
+            NSDictionary *res = [self sendWarmDaemonRPC:rpc timeoutSec:115];
             BOOL ok = [res[@"ok"] boolValue];
             [self emitToJS:@"onModelsFetched" payload:@{
                 @"ok": @(ok),
@@ -2046,6 +2047,8 @@ static BOOL omniWriteAllFD(int fd, const uint8_t *bytes, size_t len) {
     } else if ([act isEqualToString:@"testModel"]) {
         NSMutableDictionary *rpc = [@{
             @"op": @"test-model",
+            @"interactive_keychain": @YES,
+            @"skip_catalog_probe": @YES,
             @"endpoint": msg[@"endpoint"] ?: (self.settings[@"endpoint"] ?: @""),
             @"model": msg[@"model"] ?: (self.settings[@"model"] ?: @""),
             @"api_key_env": msg[@"api_key_env"] ?: (self.settings[@"api_key_env"] ?: @"OPENAI_API_KEY")
@@ -2053,7 +2056,7 @@ static BOOL omniWriteAllFD(int fd, const uint8_t *bytes, size_t len) {
         NSString *unsavedKey = [(msg[@"api_key"] ?: @"") stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
         if (unsavedKey.length > 0) rpc[@"api_key"] = unsavedKey;
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-            NSDictionary *res = [self sendWarmDaemonRPC:rpc timeoutSec:50];
+            NSDictionary *res = [self sendWarmDaemonRPC:rpc timeoutSec:115];
             BOOL ok = [res[@"ok"] boolValue];
             [self emitToJS:@"onModelTestResult" payload:@{
                 @"ok": @(ok),

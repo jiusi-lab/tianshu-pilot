@@ -90,15 +90,16 @@ def normalize_openai_endpoints(endpoint: str) -> Tuple[str, str]:
     return ep + "/v1/chat/completions", ep + "/v1/models"
 
 
-def read_local_api_key_vault(vault_path: Optional[Path] = None) -> str:
+def read_local_api_key_vault(vault_path: Optional[Path] = None, *, interactive: bool = False) -> str:
     if vault_path is None:
         try:
             from keychain_vault import load_byom_api_key
-            sec, _ = load_byom_api_key(fallback_path=DEFAULT_API_KEY_VAULT)
+            sec, _ = load_byom_api_key(fallback_path=DEFAULT_API_KEY_VAULT, interactive=interactive)
             if sec:
                 return sec
         except Exception:
-            pass
+            if interactive:
+                raise
     p = vault_path or DEFAULT_API_KEY_VAULT
     try:
         if p.is_file():
@@ -128,6 +129,7 @@ def resolve_api_key_from_env_or_zshrc(
     direct_key: str = "",
     vault_path: Optional[Path] = None,
     prefer_env: bool = False,
+    interactive_keychain: bool = False,
 ) -> str:
     """Resolve API key: in-memory probe key -> (env/zshrc or 0600/Keychain vault depending on prefer_env)."""
     dk = (direct_key or "").strip()
@@ -156,7 +158,7 @@ def resolve_api_key_from_env_or_zshrc(
         if env_val:
             return env_val
 
-    vault_val = read_local_api_key_vault(vault_path)
+    vault_val = read_local_api_key_vault(vault_path, interactive=interactive_keychain)
     if vault_val:
         return vault_val
 
@@ -3138,7 +3140,7 @@ def stream_ndjson_steps_openai_compat(
                 image_b64=img_b64,
                 image_mime=frame.mime_type,
                 stream=True,
-                max_tokens=560,
+                max_tokens=320,
                 temperature=0.1,
             )
             return urllib.request.Request(t_url, data=t_body, headers=t_hdrs, method="POST")
@@ -3214,7 +3216,10 @@ def stream_ndjson_steps_openai_compat(
             ],
         }
         if is_oai_reasoning:
-            payload["max_completion_tokens"] = 560
+            # Action chunks are bounded to 1..6 short NDJSON lines. Keeping this
+            # cap tight avoids paying for long invisible reasoning after the
+            # first actionable token arrives.
+            payload["max_completion_tokens"] = 320
         else:
             payload["temperature"] = 0.1
             payload["max_tokens"] = 420
@@ -4875,6 +4880,40 @@ def run_copilot_loop(
                         "cb": s_res.get("circuit_breaker_events"),
                     }
                 )
+                if (
+                    stall_streak >= 2
+                    and not s_res.get("done")
+                    and not is_wait_only_round
+                    and not has_progress_note
+                    and not s_res.get("circuit_breaker_events")
+                    and not any(
+                        str(n).startswith(("CONTACT_NOT_UNIQUE:", "GUARD_SWITCH_CONTACT_FIRST:"))
+                        for n in notes_list
+                    )
+                ):
+                    # A repeated no-progress visual round is a deterministic
+                    # failure signal. Stop before spending another remote VLM
+                    # request on the same screen and leave the operator a
+                    # reviewable reason.
+                    latency_guard_reason = "连续两轮未产生界面变化，已暂停后续推理，避免重复操作和额外耗时。"
+                    notes_list.append("LATENCY_GUARD: repeated no-progress rounds")
+                    history[-1]["notes"] = notes_list
+                    write_pilot_hud_status(
+                        eff_hud, active=False, goal=goal,
+                        thought=latency_guard_reason,
+                        step_label="已暂停",
+                        mode=scene_mode,
+                        round_idx=r_idx,
+                        status="REVIEW",
+                    )
+                    return _finalize_loop_result({
+                        "status": "REVIEW",
+                        "reason": latency_guard_reason,
+                        "last_thought": last_thought or latency_guard_reason,
+                        "rounds_executed": len(history),
+                        "rounds": history,
+                        "skipped_idle_frames": skipped_idle_frames,
+                    })
                 if s_res.get("done"):
                     done_rsn = str(s_res.get("reason") or "done")
                     total_exec_so_far = sum(int(h.get("executed") or 0) for h in history)

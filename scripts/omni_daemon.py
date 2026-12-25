@@ -53,6 +53,20 @@ def resolve_api_key_from_env_or_zshrc(*args: Any, **kwargs: Any) -> str:
     return resolve(*args, **kwargs)
 
 
+def _probe_credential(req: Dict[str, Any], key_env: str, direct_key: str = "") -> Tuple[str, str]:
+    from keychain_vault import KeychainReadError
+    try:
+        key = resolve_api_key_from_env_or_zshrc(
+            key_env, direct_key=direct_key, prefer_env=direct_key.startswith("$"),
+            interactive_keychain=req.get("interactive_keychain") is True,
+        )
+        return key, ""
+    except KeychainReadError as exc:
+        return "", str(exc)
+    except Exception:
+        return "", "读取本机密钥失败，请检查钥匙串或环境变量。"
+
+
 def jarvis_hud_pid_path() -> Path:
     uid = os.getuid() if hasattr(os, "getuid") else 0
     return Path(f"/tmp/omni-jarvis-hud-{uid}.pid")
@@ -1412,7 +1426,9 @@ class OmniWarmDaemon:
             if not raw_ep:
                 return {"ok": False, "models": [], "message": "请先填写 Endpoint（例如 https://.../v1 或完整 /v1/chat/completions）"}
             _, models_ep = normalize_openai_endpoints(raw_ep)
-            api_key = resolve_api_key_from_env_or_zshrc(key_env, direct_key=direct_key)
+            api_key, error = _probe_credential(req, key_env, direct_key)
+            if error:
+                return {"ok": False, "models": [], "message": error}
             headers = {"Accept": "application/json"}
             if api_key:
                 headers["Authorization"] = f"Bearer {api_key}"
@@ -1508,7 +1524,9 @@ class OmniWarmDaemon:
             if not raw_ep:
                 return {"ok": False, "message": "请先填写模型 Endpoint（例如 https://.../v1 或 /v1/chat/completions）"}
             ep, models_ep = normalize_openai_endpoints(raw_ep)
-            api_key = resolve_api_key_from_env_or_zshrc(key_env, direct_key=direct_key)
+            api_key, error = _probe_credential(req, key_env, direct_key)
+            if error:
+                return {"ok": False, "message": error, "latency_ms": 0.0}
             headers = {"Content-Type": "application/json"}
             if api_key:
                 headers["Authorization"] = f"Bearer {api_key}"
